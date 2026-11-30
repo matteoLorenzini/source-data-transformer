@@ -217,6 +217,30 @@ class EnrichTests(unittest.TestCase):
         self.assertIsNone(root.find("person[@uri='fdb5']/authority"))
         self.assertFalse(any("Sartorio" in urllib.parse.unquote_plus(url) for url in apis.urls))
 
+    def test_confirmed_candidate_and_blocked_source(self):
+        registry = AuthorityRegistry(None)
+        registry.entries["e2dd"] = {"gnd": "T-100", "wikidata": "none"}
+        apis = FakeApis()
+        root, _, _ = self.run_enrich(registry, apis)
+        matz = root.find("person[@uri='e2dd']")
+        self.assertEqual({"gnd": "T-100"}, {a.get("type"): a.get("id") for a in matz.findall("authority")})
+        self.assertEqual("Lübeck", matz.findtext("birth_place"))
+        self.assertFalse(any("Q900" in url or "Friedrich" in urllib.parse.unquote_plus(url) for url in apis.urls
+                             if "wikidata" in url))
+
+    def test_registry_file_round_trip(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "a.yaml"
+            path.write_text("'e2dd': {gnd: 'T-100', wikidata: none}\n'fdb5': none\n", encoding="utf-8")
+            registry = AuthorityRegistry(path)
+            self.assertEqual({"gnd": "T-100", "wikidata": "none"}, registry.get("e2dd"))
+            self.assertIsNone(registry.get("fdb5"))
+            registry.add("x", "gnd", "T-9")
+            registry.save()
+            again = AuthorityRegistry(path)
+            self.assertEqual(({"gnd": "T-100", "wikidata": "none"}, None, {"gnd": "T-9"}),
+                             (again.get("e2dd"), again.get("fdb5"), again.get("x")))
+
     def test_conflict_when_years_differ(self):
         root = fromstring('<persons><person uri="x"><unique_id>x</unique_id><name>Giulio Aristide Sartorio</name>'
                           '<death_date source="sheet">1933</death_date></person></persons>')

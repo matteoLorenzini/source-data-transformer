@@ -22,6 +22,7 @@ Registry file::
     '1000': {gnd: '118502883', wikidata: Q95112}
     'e2ddbad22844': {gnd: '116819804'}
     '77f9c627045a': none           # never enrich this person
+    '8bbcf8c04fe0': {gnd: '…', wikidata: none}   # GND only, no Wikidata
 
 HTTP answers are cached (``--cache``), so a re-run makes no new requests; ``--offline`` uses only
 the registry and the cache.
@@ -435,8 +436,9 @@ class AuthorityRegistry:
     """Confirmed authority ids per Unique_ID (YAML), like the person id registry."""
 
     HEADER = """# Authority ids of the persons, keyed by Unique_ID (written by enrich_persons.py).
-# Automatic matches are added here; check them, correct an id by hand, or write  'Unique_ID': none
-# to never enrich a person. Ids here are used as they are, without searching again.
+# Automatic matches are added here; check them, correct an id by hand, confirm a candidate of
+# <out>_authority_candidates.csv by writing its id, write  'Unique_ID': none  to never enrich a person,
+# or  {wikidata: none}  to exclude one source. Ids here are used as they are, without searching again.
 """
 
     def __init__(self, path: Path | None):
@@ -452,12 +454,13 @@ class AuthorityRegistry:
             self.entries = {str(k): v for k, v in document.items()}
 
     def get(self, unique_id: str) -> dict[str, str] | None:
-        """None: never enrich; {}: unknown."""
+        """None: never enrich; {}: unknown; a value 'none' blocks one authority ({wikidata: none})."""
 
         value = self.entries.get(unique_id, {})
         if value is None or (isinstance(value, str) and value.strip().lower() == "none"):
             return None
-        return {k: str(v) for k, v in (value or {}).items() if v}
+        return {k: ("none" if v is None or str(v).strip().lower() == "none" else str(v).strip())
+                for k, v in (value or {}).items()}
 
     def add(self, unique_id: str, authority: str, identifier: str) -> None:
         entry = self.entries.setdefault(unique_id, {}) or {}
@@ -475,7 +478,8 @@ class AuthorityRegistry:
             if value is None or isinstance(value, str):
                 lines.append(f"'{key}': none")
             else:
-                inner = ", ".join(f"{k}: '{v}'" for k, v in sorted(value.items()) if v)
+                inner = ", ".join(f"{k}: none" if v is None or str(v).lower() == "none" else f"{k}: '{v}'"
+                                  for k, v in sorted(value.items()))
                 lines.append(f"'{key}': {{{inner}}}")
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.path.write_text(self.HEADER + "\n" + "\n".join(lines) + "\n", encoding="utf-8")
@@ -502,9 +506,10 @@ class Enricher:
             return
         birth, death = first_year(person.findtext("birth_date") or ""), first_year(person.findtext("death_date") or "")
         records: dict[str, Record] = {}
+        blocked = {authority for authority, identifier in known.items() if identifier == "none"}
         # 1. ids from the registry
         for authority, identifier in known.items():
-            if authority in self.sources:
+            if authority in self.sources and authority not in blocked:
                 record = self.sources[authority].get(identifier)
                 if record:
                     records[authority] = record
@@ -512,7 +517,7 @@ class Enricher:
         #    follows the links of records accepted later (the GND id of a Wikidata item).
         searched: set[str] = set()
         for authority in AUTHORITIES + AUTHORITIES:
-            if authority not in self.sources or authority in records:
+            if authority not in self.sources or authority in records or authority in blocked:
                 continue
             linked = next((r.links.get(authority) for r in records.values() if r.links.get(authority)), "")
             record = self.sources[authority].get(linked) if linked else None
