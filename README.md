@@ -35,6 +35,7 @@ script/
   xml_to_rdf.py             Entry point, workflow 3 (XML to RDF)
   add_missing_places.py     Entry point, workflow 4 (places)
   reconcile_persons.py      Entry point, person reconciliation (workflow 2)
+  merge_persons.py          Entry point, one persons XML from all the person lists
   run_pipeline.sh           Runs the dataset pipelines configured in config/pipelines/
   transformer/              Implementation package (see Code layout)
   xslt/                     XSLT stylesheets used by workflow 1
@@ -165,6 +166,24 @@ To reconcile `<name>_entities.xml` within workflow 1, add `--reconcile-persons` 
 - Candidates (initials such as `G. Rossi`, fuzzy matches above `--fuzzy-threshold`, default 0.88, and names shared by several spreadsheet rows) are never linked automatically. They are written to `<out>_person_candidates.csv`; confirm them by adding the extracted id or name to the `reconcile:` section of [script/config/person_reconciliation.yaml](script/config/person_reconciliation.yaml), and list homonyms that must stay separate under `distinct:`.
 - The step is deterministic and can be re-run: previous `unique_id` / `match` attributes are replaced.
 
+### Merging the person lists
+
+Persons come from several lists: the spreadsheet rows (`Person.xml`), every person the entity extraction finds in the texts (`persons.xml`: `<person id="..."><name>`, `subject="true"` for the subject of a biography) and other lists such as the artwork authors written by `xslt/artwork.xsl` (`person.xml`: `<persons><row><Author>`). `merge_persons.py` merges them into one XML, mapped by `mappings/e21_persons.yaml`:
+
+```bash
+uv run python merge_persons.py --sheet /path/to/Person.xml \
+  --persons /path/to/persons.xml --persons /path/to/artwork/person.xml \
+  --reconcile config/person_reconciliation.yaml --ids config/person_ids.yaml --out persons_merged.xml
+uv run python xml_to_rdf.py --mapping mappings/e21_persons.yaml --xml persons_merged.xml --out persons.rdf
+```
+
+- The same person in several lists becomes one `<person>`, matched with the person reconciliation rules above (the `reconcile:` and `distinct:` sections apply; initials and similar names only go to `<out>_person_candidates.csv`). Names that match no spreadsheet row are merged with each other when their normalized names are equal.
+- Every person gets a `<unique_id>` and the URI `person/{Unique_ID}`: the spreadsheet Unique_ID, or, for persons that are not in the spreadsheet, a random id (`<unique_id assigned="true">`) generated the first time the person is seen and stored in the id registry `config/person_ids.yaml` (`--ids`), keyed by the normalized name. Later runs reuse it, so the URIs do not change: commit the registry with the data. `reconcile_persons.py --ids` gives the timeline participants the same ids, so `e21_persons.yaml` and `e21_timeline.yaml` describe the same nodes. When a person is later added to the spreadsheet, its sheet Unique_ID is used instead. Without `--ids` the persons outside the spreadsheet keep `person/by-name/{id}`.
+- Each field keeps the value of the first list that has it (spreadsheet, then the `--persons` files in order) and records it in `@source`; differing values go to `<out>_conflicts.csv`. Every input is listed as a `<source type="sheet|text|artwork|list" file="..." ref="..."/>`.
+- `e21_persons.yaml` maps the person, identifier, appellations, birth and death (date and place, when either is known), biography and contribution (`E73`), role and occupations (`type/occupation/{id}`, as in the timeline). It gives the spreadsheet persons the same URIs as `e21.yaml`, which it replaces in the person pipeline.
+
+In the person pipeline (`script/run_pipeline.sh person`) the merge runs on each exported sheet with `PERSONS_XML`, `EXTRA_PERSONS` and `PERSON_IDS` of `person.conf` (the timeline reconciliation uses `PERSON_IDS` too); mappings read the result with the input `persons`.
+
 ## Workflow 3: XML to CIDOC-CRM RDF
 
 The XML to CIDOC-CRM step runs in Python (`rdflib`) from YAML mapping files, replacing the 3M/X3ML tool and its generator policy. A mapping file bundles the namespaces, the URI generators (the former generator policy), and the rules (the former X3ML). The mappings migrated from 3M are in `script/mappings/`: `e18.yaml` (catalog objects), `e21.yaml` (persons), `e53.yaml` (places and sites), `a8_a2.yaml` (stratigraphic units), and the `*_relations.yaml` files for the relation exports. `e22.yaml` maps the artwork export of `xslt/artwork.xsl` to `crm:E22_Human-Made_Object` records following the artwork reference template paths (identifiers with types, title as `E33_E41`, production with creator/technique/period, `E16` measurements with typed `E54` dimensions, locations, and `E33` descriptions for inscriptions, exhibitions, inventories, conservation, and bibliography); text values are kept as `rdfs:label`, and empty fields and `#VALUE!` placeholders are skipped. The key `source` (`main`, `relations`, or `entities`) selects which export a mapping reads. The header of `script/transformer/rdf_mapper.py` documents the format.
@@ -233,7 +252,7 @@ Tests for this step: `cd script; uv run python -m unittest discover -s tests`.
 
 ## Code layout
 
-`script/download_drive_excel.py` is a thin entry point. The implementation is in `script/transformer/`: `google_drive.py` (downloads and authentication), `source_xml.py` (worksheet to source XML), `xslt_runner.py` (stylesheet loading and exports), `entities.py` (entity JSON integration), `entity_tables.py` (per-domain entity files), `person_reconciliation.py` (links extracted persons to spreadsheet persons), `rdf_mapper.py` (XML to RDF mapping engine), and `cli.py` (argument parsing and orchestration). `script/xml_to_rdf.py` and `script/add_missing_places.py` are thin entry points for workflows 3 and 4.
+`script/download_drive_excel.py` is a thin entry point. The implementation is in `script/transformer/`: `google_drive.py` (downloads and authentication), `source_xml.py` (worksheet to source XML), `xslt_runner.py` (stylesheet loading and exports), `entities.py` (entity JSON integration), `entity_tables.py` (per-domain entity files), `person_reconciliation.py` (links extracted persons to spreadsheet persons), `person_merge.py` (one persons XML from all the person lists), `rdf_mapper.py` (XML to RDF mapping engine), and `cli.py` (argument parsing and orchestration). `script/xml_to_rdf.py` and `script/add_missing_places.py` are thin entry points for workflows 3 and 4.
 
 ## Tests
 

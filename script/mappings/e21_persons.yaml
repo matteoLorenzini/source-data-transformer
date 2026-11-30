@@ -1,0 +1,256 @@
+# Merged persons (merge_persons.py) -> E21_Person.
+#
+# Input: /persons/person from transformer/person_merge.py, one element per person found in the
+# spreadsheet, in the texts (persons.xml from entity-extraction) and in other lists (artwork authors).
+# @uri keeps the URIs of the other mappings: person/{Unique_ID} for spreadsheet persons (as e21.yaml
+# and e21_timeline.yaml) and person/by-name/{id} for the others (as the timeline participants).
+#
+#   person       E21_Person, rdfs:label name
+#   unique_id    P1_is_identified_by E42_Identifier (P2_has_type unique-id)
+#   name         P1_is_identified_by E41_Appellation (skos:prefLabel); name_variant: rdfs:label
+#   birth_*      P98i_was_born E67_Birth -> P4_has_time-span E52_Time-Span, P7_took_place_at E53_Place
+#   death_*      P100i_died_in E69_Death -> P4_has_time-span E52_Time-Span, P7_took_place_at E53_Place
+#   biography    P67i_is_referred_to_by E73_Information_Object (P2_has_type biography)
+#   contribution P67i_is_referred_to_by E73_Information_Object (P2_has_type contribution)
+#   role         P2_has_type E55_Type (the role statement of the spreadsheet)
+#   occupation   P2_has_type E55_Type type/occupation/{id} (as e21_timeline.yaml)
+#
+# Birth and death are mapped when either the place or the date is known.
+name: Persons_merged
+source: main
+namespaces:
+  crm: http://www.cidoc-crm.org/cidoc-crm/
+  lynx: http://www.lynx.com/resource/
+generators:
+  URIwithType:
+    pattern: '{type}'
+    prefix: lynx
+  person:
+    pattern: person/{uri}
+    prefix: lynx
+  person-unique-identifier:
+    pattern: person/unique-id/{Unique_ID}
+    prefix: lynx
+  personAppellation:
+    pattern: person/{uri}/{name}
+    prefix: lynx
+  birth-event:
+    pattern: person/{uri}/birth-event
+    prefix: lynx
+  death-event:
+    pattern: person/{uri}/death-event
+    prefix: lynx
+  person-date:
+    pattern: person/{uri}/{date}
+    prefix: lynx
+  lynx-place:
+    pattern: place/{id}
+    prefix: lynx
+  person-text:
+    pattern: person/{uri}/{kind}
+    prefix: lynx
+  lynxType:
+    pattern: type/{kind}/{id}
+    prefix: lynx
+rules:
+- domain: /persons/person
+  entity:
+    types:
+    - crm:E21_Person
+    uri:
+      generator: person
+      args:
+        uri: '@uri'
+    label: name/text()
+  links:
+  - range: unique_id
+    predicate: crm:P1_is_identified_by
+    entity:
+      types:
+      - crm:E42_Identifier
+      uri:
+        generator: person-unique-identifier
+        args:
+          Unique_ID: text()
+      label: text()
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: unique-id
+  - range: name
+    predicate: crm:P1_is_identified_by
+    entity:
+      types:
+      - crm:E41_Appellation
+      uri:
+        generator: personAppellation
+        args:
+          uri: ../@uri
+          name: text()
+      pref_label: text()
+  - range: name_variant
+    predicate: crm:P1_is_identified_by
+    entity:
+      types:
+      - crm:E41_Appellation
+      uri:
+        generator: personAppellation
+        args:
+          uri: ../@uri
+          name: text()
+      label: text()
+  # Birth: the event, its date and its place
+  - range: birth_date
+    through:
+    - predicate: crm:P98i_was_born
+      entity:
+        types:
+        - crm:E67_Birth
+        uri:
+          generator: birth-event
+          args:
+            uri: ../@uri
+    predicate: crm:P4_has_time-span
+    entity:
+      types:
+      - crm:E52_Time-Span
+      uri:
+        generator: person-date
+        args:
+          uri: ../@uri
+          date: text()
+      label: text()
+  - range: birth_place
+    through:
+    - predicate: crm:P98i_was_born
+      entity:
+        types:
+        - crm:E67_Birth
+        uri:
+          generator: birth-event
+          args:
+            uri: ../@uri
+    predicate: crm:P7_took_place_at
+    entity:
+      types:
+      - crm:E53_Place
+      uri:
+        generator: lynx-place
+        args:
+          id: text()
+      label: text()
+  # Death: the event, its date and its place
+  - range: death_date
+    through:
+    - predicate: crm:P100i_died_in
+      entity:
+        types:
+        - crm:E69_Death
+        uri:
+          generator: death-event
+          args:
+            uri: ../@uri
+    predicate: crm:P4_has_time-span
+    entity:
+      types:
+      - crm:E52_Time-Span
+      uri:
+        generator: person-date
+        args:
+          uri: ../@uri
+          date: text()
+      label: text()
+  - range: death_place
+    through:
+    - predicate: crm:P100i_died_in
+      entity:
+        types:
+        - crm:E69_Death
+        uri:
+          generator: death-event
+          args:
+            uri: ../@uri
+    predicate: crm:P7_took_place_at
+    entity:
+      types:
+      - crm:E53_Place
+      uri:
+        generator: lynx-place
+        args:
+          id: text()
+      label: text()
+  # Texts of the spreadsheet
+  - range: biography
+    predicate: crm:P67i_is_referred_to_by
+    entity:
+      types:
+      - crm:E73_Information_Object
+      uri:
+        generator: person-text
+        args:
+          uri: ../@uri
+          kind:
+            const: biography
+      label: text()
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: biography
+  - range: contribution
+    predicate: crm:P67i_is_referred_to_by
+    entity:
+      types:
+      - crm:E73_Information_Object
+      uri:
+        generator: person-text
+        args:
+          uri: ../@uri
+          kind:
+            const: contribution
+      label: text()
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: contribution
+  - range: role
+    predicate: crm:P2_has_type
+    entity:
+      types:
+      - crm:E55_Type
+      uri:
+        generator: person-text
+        args:
+          uri: ../@uri
+          kind:
+            const: role
+      label: text()
+  # Occupations found in the texts (same URIs as e21_timeline.yaml)
+  - range: occupation
+    predicate: crm:P2_has_type
+    entity:
+      types:
+      - crm:E55_Type
+      uri:
+        generator: lynxType
+        args:
+          kind:
+            const: occupation
+          id: '@id'

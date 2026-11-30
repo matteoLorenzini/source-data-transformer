@@ -5,7 +5,9 @@ The spreadsheet (main XML, one ``<row>`` per person with ``Unique_ID`` and
 
 - the entities XML (``<name>_entities.xml``): ``/scheda/row/Persons/Person`` with a ``<Name>``;
 - the timeline XML of the entity-extraction project: ``/persons/person//participant``
-  with the name as text.
+  with the name as text;
+- the person list of the entity-extraction project (``persons.xml``): ``/persons/person``
+  with an ``id`` and a ``<name>`` (``subject="true"`` marks the subject of a biography).
 
 Each of those elements gets a ``match`` attribute and, when it is linked, a
 ``unique_id`` attribute that the RDF mappings use to mint ``person/{Unique_ID}``
@@ -17,6 +19,10 @@ instead of ``person/by-name/{id}``:
 - ``candidate``: a possible match (initials, fuzzy, or an ambiguous exact name). Not
   linked; written to the candidates CSV for review, then promoted via ``reconcile:``;
 - ``none``: no match; the person stays a text-only ``by-name`` person.
+
+With an id registry (``--ids``, see person_ids.py) the persons that are not linked
+(``candidate`` and ``none``) get the random Unique_ID stored for their normalized name and
+``assigned="true"``, so every person has a ``unique_id`` and a ``person/{Unique_ID}`` URI.
 
 Ids or names listed under ``distinct:`` are never linked automatically (homonyms).
 Matching is deterministic, so re-running on the same input gives the same output.
@@ -38,7 +44,7 @@ from xml.etree.ElementTree import Element, ElementTree, TreeBuilder, XMLParser
 LOGGER = logging.getLogger(__name__)
 
 DEFAULT_FUZZY_THRESHOLD = 0.88
-MATCH_ATTRIBUTES = ("unique_id", "match")
+MATCH_ATTRIBUTES = ("unique_id", "match", "assigned")
 CANDIDATE_FIELDS = ("file", "subject", "element_id", "name", "method", "score", "candidate_unique_id", "candidate_name")
 PARTICLES = {"de", "di", "da", "del", "della", "dei", "degli", "van", "von", "der", "den", "le", "la"}
 
@@ -229,7 +235,8 @@ class Target:
 
 
 def iter_targets(root: Element) -> Iterator[Target]:
-    """Mentioned persons in the entities XML (<row>/<Persons>/<Person>) and the timeline XML (<person>//<participant>)."""
+    """Persons to reconcile: entities XML (<row>/<Persons>/<Person>), timeline XML (<person>//<participant>)
+    and persons.xml (<persons>/<person> with <name>)."""
 
     for row in root.iter("row"):
         subject = (row.findtext("Unique_ID") or "").strip()
@@ -237,9 +244,14 @@ def iter_targets(root: Element) -> Iterator[Target]:
             for person in persons.findall("Person"):
                 yield Target(person, (person.findtext("Name") or "").strip(), person.get("id", ""), subject)
     for person in root.iter("person"):
-        subject = (person.findtext("unique_id") or "").strip()
-        for participant in person.iter("participant"):
-            yield Target(participant, "".join(participant.itertext()).strip(), participant.get("id", ""), subject)
+        if person.find("unique_id") is not None:
+            # Timeline XML: one <person> per spreadsheet row, mentioned persons are <participant>s.
+            subject = (person.findtext("unique_id") or "").strip()
+            for participant in person.iter("participant"):
+                yield Target(participant, "".join(participant.itertext()).strip(), participant.get("id", ""), subject)
+        elif person.find("name") is not None:
+            # persons.xml: every person found in the texts, subjects included.
+            yield Target(person, (person.findtext("name") or "").strip(), person.get("id", ""), "")
 
 
 @dataclass
@@ -255,8 +267,11 @@ class Summary:
         return ", ".join(f"{method}: {self.counts.get(method, 0)}" for method in order)
 
 
-def reconcile_tree(root: Element, matcher: PersonMatcher, file_label: str = "") -> Summary:
-    """Set unique_id/match on every mentioned person of an extraction XML tree, in place."""
+def reconcile_tree(root: Element, matcher: PersonMatcher, file_label: str = "", ids=None) -> Summary:
+    """Set unique_id/match on every mentioned person of an extraction XML tree, in place.
+
+    With ``ids`` (an IdRegistry), unlinked persons get their registry Unique_ID and assigned="true".
+    """
 
     summary = Summary()
     for target in iter_targets(root):
@@ -268,6 +283,9 @@ def reconcile_tree(root: Element, matcher: PersonMatcher, file_label: str = "") 
             if result.unique_id == target.subject:
                 method = "self"
             target.element.set("unique_id", result.unique_id)
+        elif ids is not None and name_key(target.name):
+            target.element.set("unique_id", ids.assign(name_key(target.name), matcher.index.persons.keys()))
+            target.element.set("assigned", "true")
         target.element.set("match", method)
         summary.add(method)
         for person, candidate_method, score in result.candidates:
@@ -311,15 +329,21 @@ def reconcile_file(
     reconciliation_path: Path | None = None,
     candidates_path: Path | None = None,
     fuzzy_threshold: float = DEFAULT_FUZZY_THRESHOLD,
+    ids_path: Path | None = None,
 ) -> Summary:
     """Reconcile one extraction XML against the spreadsheet main XML and write the result."""
+
+    from .person_ids import IdRegistry
 
     index = PersonIndex.from_main_xml(parse(main_xml).getroot())
     if not len(index):
         raise ValueError(f"{main_xml} has no rows with Unique_ID and Name_Surname.")
     matcher = PersonMatcher(index, Reconciliation.load(reconciliation_path), fuzzy_threshold)
     tree = parse(xml_path)
-    summary = reconcile_tree(tree.getroot(), matcher, xml_path.name)
+    ids = IdRegistry(ids_path) if ids_path is not None else None
+    summary = reconcile_tree(tree.getroot(), matcher, xml_path.name, ids)
+    if ids is not None:
+        ids.save()
     output_path.parent.mkdir(parents=True, exist_ok=True)
     tree.write(output_path, encoding="utf-8", xml_declaration=True)
     if candidates_path is not None:
@@ -336,10 +360,15 @@ def build_parser() -> argparse.ArgumentParser:
         description="Link persons mentioned in an entities or timeline XML to the spreadsheet persons (Unique_ID)."
     )
     parser.add_argument("--main", type=Path, required=True, help="Main person XML from workflow 1 (Unique_ID, Name_Surname).")
-    parser.add_argument("--xml", type=Path, required=True, help="Entities XML (<name>_entities.xml) or timeline XML to reconcile.")
+    parser.add_argument(
+        "--xml", type=Path, required=True,
+        help="XML to reconcile: entities XML (<name>_entities.xml), timeline XML, or persons.xml from entity-extraction.",
+    )
     parser.add_argument("--out", type=Path, help="Output XML; defaults to <xml>_reconciled.xml. May equal --xml.")
     parser.add_argument("--reconcile", type=Path, help="Reconciliation YAML (see config/person_reconciliation.yaml).")
     parser.add_argument("--candidates", type=Path, help="CSV of possible matches to review; defaults to <out>_person_candidates.csv.")
+    parser.add_argument("--ids", type=Path, help="Id registry YAML (e.g. config/person_ids.yaml): unlinked persons get "
+                        "a random Unique_ID, stored there and reused on later runs.")
     parser.add_argument(
         "--fuzzy-threshold",
         type=float,
@@ -359,7 +388,8 @@ def main(argv: Iterable[str] | None = None) -> int:
     output_path = args.out or args.xml.with_name(f"{args.xml.stem}_reconciled{args.xml.suffix}")
     candidates_path = args.candidates or default_candidates_path(output_path)
     try:
-        summary = reconcile_file(args.main, args.xml, output_path, args.reconcile, candidates_path, args.fuzzy_threshold)
+        summary = reconcile_file(args.main, args.xml, output_path, args.reconcile, candidates_path,
+                                 args.fuzzy_threshold, args.ids)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(f"Wrote {output_path} ({summary})")
