@@ -1,0 +1,14 @@
+# Person reconciliation for reconcile_persons.py and download_drive_excel.py --reconcile-persons.
+#
+# Keys can be an extracted id (person-g-rossi) or a name as written in the text (G. Rossi):
+# both are normalized the same way (case, accents, punctuation, "Surname, Name" order).
+# Review <out>_person_candidates.csv after each run and move confirmed rows here.
+
+# Extracted person -> spreadsheet Unique_ID.
+reconcile:
+  # person-g-rossi: PER_0042
+  # "Rossi, G.": PER_0042
+
+# Extracted persons that must never be linked automatically (homonyms of a spreadsheet person).
+distinct:
+  # - person-mario-bianchi
