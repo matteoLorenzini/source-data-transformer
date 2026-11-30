@@ -36,6 +36,7 @@ script/
   add_missing_places.py     Entry point, workflow 4 (places)
   reconcile_persons.py      Entry point, person reconciliation (workflow 2)
   merge_persons.py          Entry point, one persons XML from all the person lists
+  enrich_persons.py         Entry point, missing person data from the GND and Wikidata
   run_pipeline.sh           Runs the dataset pipelines configured in config/pipelines/
   transformer/              Implementation package (see Code layout)
   xslt/                     XSLT stylesheets used by workflow 1
@@ -184,6 +185,22 @@ uv run python xml_to_rdf.py --mapping mappings/e21_persons.yaml --xml persons_me
 
 In the person pipeline (`script/run_pipeline.sh person`) the merge runs on each exported sheet with `PERSONS_XML`, `EXTRA_PERSONS` and `PERSON_IDS` of `person.conf` (the timeline reconciliation uses `PERSON_IDS` too); mappings read the result with the input `persons`.
 
+### Filling missing person data from the GND and Wikidata
+
+`enrich_persons.py` looks up the merged persons in the GND (lobid-gnd API) and in Wikidata and fills their empty fields: birth and death dates and places, name variants and occupations. It never replaces a value: different values go to `<out>_conflicts.csv`.
+
+```bash
+uv run python enrich_persons.py --xml persons_merged.xml --out persons_enriched.xml \
+  --authorities config/person_authorities.yaml --cache authority_cache.json
+```
+
+- A person is looked up by name; a record is accepted automatically only when it is the single one with the same name (preferred name or a variant) and compatible life years. GND undifferentiated names are ignored. The GND record leads to its Wikidata item (sameAs) and a Wikidata item to its GND record (P227), so a match in one resolves homonyms in the other. Every other candidate goes to `<out>_authority_candidates.csv`.
+- Accepted ids are stored in `config/person_authorities.yaml`, keyed by Unique_ID (`'1000': {gnd: '...', wikidata: 'Q...'}`): later runs use them without searching. Correct an id there by hand, add a confirmed candidate, or write `'<Unique_ID>': none` to never enrich a person. Commit the file with the data.
+- Filled values have `source="wikidata"` or `source="gnd"`; places also keep their ids (`wikidata="Q..."`, `gnd="..."`). Wikidata labels follow `--languages` (default `it,en,de`, occupations in English first, as the extracted ones); GND labels are German, so Wikidata is used first. Each accepted id is written as `<authority type="gnd|wikidata" id="..."/>`, which `e21_persons.yaml` maps to an `E42_Identifier` and `owl:sameAs`; places with ids also get `owl:sameAs`.
+- HTTP answers are cached (`--cache`); `--offline` makes no requests and uses only the registry and the cache. Failed requests are skipped with a warning.
+
+In the person pipeline the step runs after the merge when `ENRICH_SOURCES` is set in `person.conf` (`gnd,wikidata`); `PERSON_AUTHORITIES` is the registry, the cache is `script/output_data/person/cache/authorities.json`, and `script/run_pipeline.sh person --offline` skips the network.
+
 ## Workflow 3: XML to CIDOC-CRM RDF
 
 The XML to CIDOC-CRM step runs in Python (`rdflib`) from YAML mapping files, replacing the 3M/X3ML tool and its generator policy. A mapping file bundles the namespaces, the URI generators (the former generator policy), and the rules (the former X3ML). The mappings migrated from 3M are in `script/mappings/`: `e18.yaml` (catalog objects), `e21.yaml` (persons), `e53.yaml` (places and sites), `a8_a2.yaml` (stratigraphic units), and the `*_relations.yaml` files for the relation exports. `e22.yaml` maps the artwork export of `xslt/artwork.xsl` to `crm:E22_Human-Made_Object` records following the artwork reference template paths (identifiers with types, title as `E33_E41`, production with creator/technique/period, `E16` measurements with typed `E54` dimensions, locations, and `E33` descriptions for inscriptions, exhibitions, inventories, conservation, and bibliography); text values are kept as `rdfs:label`, and empty fields and `#VALUE!` placeholders are skipped. The key `source` (`main`, `relations`, or `entities`) selects which export a mapping reads. The header of `script/transformer/rdf_mapper.py` documents the format.
@@ -252,7 +269,7 @@ Tests for this step: `cd script; uv run python -m unittest discover -s tests`.
 
 ## Code layout
 
-`script/download_drive_excel.py` is a thin entry point. The implementation is in `script/transformer/`: `google_drive.py` (downloads and authentication), `source_xml.py` (worksheet to source XML), `xslt_runner.py` (stylesheet loading and exports), `entities.py` (entity JSON integration), `entity_tables.py` (per-domain entity files), `person_reconciliation.py` (links extracted persons to spreadsheet persons), `person_merge.py` (one persons XML from all the person lists), `rdf_mapper.py` (XML to RDF mapping engine), and `cli.py` (argument parsing and orchestration). `script/xml_to_rdf.py` and `script/add_missing_places.py` are thin entry points for workflows 3 and 4.
+`script/download_drive_excel.py` is a thin entry point. The implementation is in `script/transformer/`: `google_drive.py` (downloads and authentication), `source_xml.py` (worksheet to source XML), `xslt_runner.py` (stylesheet loading and exports), `entities.py` (entity JSON integration), `entity_tables.py` (per-domain entity files), `person_reconciliation.py` (links extracted persons to spreadsheet persons), `person_merge.py` (one persons XML from all the person lists), `person_enrich.py` (GND / Wikidata enrichment), `rdf_mapper.py` (XML to RDF mapping engine), and `cli.py` (argument parsing and orchestration). `script/xml_to_rdf.py` and `script/add_missing_places.py` are thin entry points for workflows 3 and 4.
 
 ## Tests
 
