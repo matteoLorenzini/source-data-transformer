@@ -48,6 +48,8 @@ script/
 
 `script/run_pipeline.sh` runs every step of a dataset and can be re-run whenever a spreadsheet, the entities, a reconciliation file or a mapping changes. Each dataset has a config file in `script/config/pipelines/` (bash syntax; relative paths are relative to the config file); `all.txt` lists the datasets run by `--all`, in order. The provided configs (`person`, `scheda_catalogo`, `us_sabaudia`, `places`, `artwork`) assume `source-data-transformer`, `lynx_dataset` and `entity-extraction` are cloned side by side.
 
+The one-off `aggiorna_person_reconciliation.sh` installer is not needed to run the pipeline: reconciliation and the pipeline are already included. Do not rerun it as part of normal processing; it creates Git branches and commits.
+
 ```bash
 script/run_pipeline.sh --list                                   # datasets, sources and mappings
 script/run_pipeline.sh --all                                    # every dataset in all.txt
@@ -56,6 +58,8 @@ script/run_pipeline.sh person --source ~/lynx/Person.xlsx --extract   # new spre
 script/run_pipeline.sh us_sabaudia --source "~/lynx/US.xlsx::US_data_SAS2"   # one worksheet
 script/run_pipeline.sh --all --dry-run                          # only print the commands
 ```
+
+The supplied person, catalog, US and places configs use existing XML exports; `artwork` uses the workbook in `lynx_dataset/raw_data/artwork_ansaldi/csv/artwork.xlsx`. Change the paths in the configs if your data is elsewhere. The pipeline does not download Google Sheets or rerun entity extraction by default; `--extract` requires an `.xlsx` source and the separate entity-extraction project. The places enrichment step also needs the GeoNames dump and translation model described in Workflow 4.
 
 A config sets:
 
