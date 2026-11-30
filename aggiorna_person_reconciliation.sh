@@ -20,15 +20,15 @@
 #   --dataset   cartella di lynx_dataset: prova la pipeline su raw_data/Sperlonga_Project/xml/Person
 #   --force     se il branch person-reconciliation esiste già, lo cancella e lo ricrea
 #   --push      alla fine fa git push del branch su origin (poi apri la PR su GitHub)
-
+ 
 set -euo pipefail
-
+ 
 BRANCH="person-reconciliation"
 REPO="$PWD"
 DATASET=""
 FORCE=0
 PUSH=0
-
+ 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --repo) REPO="$2"; shift 2 ;;
@@ -39,11 +39,11 @@ while [[ $# -gt 0 ]]; do
     *) echo "Opzione sconosciuta: $1 (usa --help)" >&2; exit 1 ;;
   esac
 done
-
+ 
 SCRIPT_PATH="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
 info() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
 fail() { printf '\n\033[1;31mERRORE: %s\033[0m\n' "$*" >&2; exit 1; }
-
+ 
 # --- 1. controlli -------------------------------------------------------------
 info "Controllo il repository in $REPO"
 cd "$REPO"
@@ -54,7 +54,7 @@ cd "$(git rev-parse --show-toplevel)"
 # Questo script può trovarsi nel repo (salvato o committato lì): non conta come modifica.
 [[ -z "$(git status --porcelain -- . ':!aggiorna_person_reconciliation.sh')" ]] \
   || fail "Ci sono modifiche non salvate. Fai commit o 'git stash' e rilancia."
-
+ 
 # --- 2. branch ----------------------------------------------------------------
 BASE="$(git rev-parse --abbrev-ref HEAD)"
 if [[ "$BASE" == "$BRANCH" ]]; then
@@ -70,7 +70,7 @@ if git show-ref --verify --quiet "refs/heads/$BRANCH"; then
 fi
 info "Creo il branch $BRANCH da $BASE"
 git switch -q -c "$BRANCH"
-
+ 
 # --- 3. applico il commit -----------------------------------------------------
 info "Applico le modifiche"
 if ! sed -n '/^__LYNX_PATCH_BEGIN__$/,/^__LYNX_PATCH_END__$/{//!p}' "$SCRIPT_PATH" | git am --3way --quiet; then
@@ -87,7 +87,7 @@ if git ls-files --error-unmatch aggiorna_person_reconciliation.sh >/dev/null 2>&
 fi
 git --no-pager log --format='Commit %h: %s' "$BASE"..HEAD
 git --no-pager diff --stat "$BASE" HEAD
-
+ 
 # --- 4. test ------------------------------------------------------------------
 if command -v uv >/dev/null 2>&1; then
   info "Installo le dipendenze ed eseguo i test"
@@ -100,7 +100,7 @@ else
   echo "uv non trovato: salto i test. Installalo (https://docs.astral.sh/uv/) e lancia:"
   echo "  cd script && uv run python -m unittest discover -s tests"
 fi
-
+ 
 # --- 5. prova della pipeline sui dati di lynx_dataset (opzionale) ------------
 if [[ -n "$DATASET" ]]; then
   XML_DIR="$(cd "$DATASET" && pwd)/raw_data/Sperlonga_Project/xml/Person"
@@ -109,11 +109,11 @@ if [[ -n "$DATASET" ]]; then
   info "Provo la pipeline Person (i file di lynx_dataset non vengono modificati)"
   script/run_pipeline.sh person --source "$XML_DIR/Person.xml"
 fi
-
+ 
 if [[ ${REMOVED_INSTALLER:-0} -eq 1 && -f aggiorna_person_reconciliation.sh ]]; then
   echo "Nota: aggiorna_person_reconciliation.sh non è più nel repo; puoi cancellare la copia che resta nella cartella."
 fi
-
+ 
 # --- 6. push (opzionale) ------------------------------------------------------
 if [[ $PUSH -eq 1 ]]; then
   info "Push del branch su origin"
@@ -125,7 +125,7 @@ else
   echo "Per annullare:    git switch $BASE && git branch -D $BRANCH"
 fi
 exit 0
-
+ 
 # Sotto questa riga ci sono i commit da applicare: non modificarli.
 : <<'__LYNX_PATCH_END__'
 __LYNX_PATCH_BEGIN__
@@ -133,13 +133,13 @@ From a4c6e46d6f3c7b7ab2ec24a5f208789c38d81cbf Mon Sep 17 00:00:00 2001
 From: matteoLorenzini <matteo-lorenzini@outlook.it>
 Date: Mon, 30 Nov 2026 07:13:22 +0100
 Subject: [PATCH 1/2] Reconcile extracted persons with spreadsheet persons
-
+ 
 Mentioned persons from entity extraction got person/by-name/{id} URIs and
 were never linked to the spreadsheet persons (person/{Unique_ID}). Add a
 reconciliation step (exact/config matches, candidates CSV for initials,
 fuzzy and ambiguous names), wire it into the CLI, and make e21_timeline.yaml
 use person/{unique_id} for reconciled participants.
-
+ 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01KfxCYZjwN9QjQUbiHuuPx3
 ---
@@ -155,7 +155,7 @@ Claude-Session: https://claude.ai/code/session_01KfxCYZjwN9QjQUbiHuuPx3
  create mode 100644 script/reconcile_persons.py
  create mode 100644 script/tests/test_person_reconciliation.py
  create mode 100644 script/transformer/person_reconciliation.py
-
+ 
 diff --git a/README.md b/README.md
 index ba56fa3..510d801 100755
 --- a/README.md
@@ -1063,14 +1063,14 @@ index 0000000..98deb68
 +    return 0
 -- 
 2.43.0
-
-
+ 
+ 
 From 35141bac0edf1aca9152160b5c476238c09abebb Mon Sep 17 00:00:00 2001
 From: matteoLorenzini <matteo-lorenzini@outlook.it>
 Date: Mon, 30 Nov 2026 13:40:47 +0100
 Subject: [PATCH 2/2] Add run_pipeline.sh to run the dataset pipelines from the
  spreadsheets
-
+ 
 run_pipeline.sh runs, for each dataset configured in config/pipelines/,
 the export of local workbooks or Google Sheets to XML (every worksheet, or
 one), the optional entity extraction, person reconciliation of the
@@ -1081,7 +1081,7 @@ spreadsheets, or with --from-xml, it starts from the exported XML.
 and Google credentials. Configs are provided for person,
 scheda_catalogo, us_sabaudia, places (with add_missing_places.py) and
 artwork.
-
+ 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01KfxCYZjwN9QjQUbiHuuPx3
 ---
@@ -1103,7 +1103,7 @@ Claude-Session: https://claude.ai/code/session_01KfxCYZjwN9QjQUbiHuuPx3
  create mode 100644 script/config/pipelines/scheda_catalogo.conf
  create mode 100644 script/config/pipelines/us_sabaudia.conf
  create mode 100755 script/run_pipeline.sh
-
+ 
 diff --git a/README.md b/README.md
 index 510d801..725e0b6 100755
 --- a/README.md
@@ -1733,5 +1733,6 @@ index 0000000..42a9e6e
 +done
 -- 
 2.43.0
-
+ 
 __LYNX_PATCH_END__
+ 
