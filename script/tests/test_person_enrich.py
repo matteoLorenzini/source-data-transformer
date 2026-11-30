@@ -3,8 +3,10 @@
 Run from the script directory: python -m unittest discover -s tests
 """
 
+import io
 import json
 import sys
+import urllib.error
 import tempfile
 import unittest
 import urllib.parse
@@ -135,7 +137,7 @@ PERSONS = """<persons>
 
 
 def enricher(registry=None, apis=None):
-    http = Http(opener=apis or FakeApis(), pause=0)
+    http = Http(opener=apis or FakeApis(), pause=0, sleep=lambda seconds: None)
     return Enricher({"gnd": Gnd(http), "wikidata": Wikidata(http, ["it", "en", "de"])}, registry or AuthorityRegistry(None))
 
 
@@ -224,13 +226,52 @@ class EnrichTests(unittest.TestCase):
         self.assertEqual("1933", root.findtext("person/death_date"))
 
 
+class HttpTests(unittest.TestCase):
+    def test_429_waits_as_asked_and_retries(self):
+        calls, waits = [], []
+
+        def opener(url):
+            calls.append(url)
+            if len(calls) < 3:
+                raise urllib.error.HTTPError(url, 429, "Too Many Requests", {"Retry-After": "7"}, io.BytesIO())
+            return {"ok": True}
+
+        http = Http(opener=opener, pause=0, sleep=waits.append)
+        self.assertEqual({"ok": True}, http.get("https://www.wikidata.org/w/api.php", {"a": "1"}))
+        self.assertEqual(3, len(calls))
+        self.assertEqual([7.0, 7.0], [w for w in waits if w > 0])
+        self.assertEqual({"ok": True}, http.get("https://www.wikidata.org/w/api.php", {"a": "1"}))
+        self.assertEqual(3, len(calls))         # cached
+
+    def test_gives_up_and_does_not_cache_failures(self):
+        def opener(url):
+            raise urllib.error.HTTPError(url, 429, "Too Many Requests", {}, io.BytesIO())
+
+        waits = []
+        http = Http(opener=opener, pause=0, sleep=waits.append)
+        self.assertIsNone(http.get("https://www.wikidata.org/w/api.php", {"a": "1"}))
+        self.assertEqual((1, {}), (http.failed, http.cache))
+        self.assertEqual([5, 10, 20, 40, 80], [w for w in waits if w > 0])
+
+    def test_user_agent_has_contact(self):
+        self.assertIn("mailto:me@example.org", Http(contact="mailto:me@example.org").user_agent)
+        self.assertIn("github.com", Http().user_agent)
+
+    def test_pause_per_host(self):
+        waits = []
+        http = Http(opener=lambda url: {}, sleep=waits.append)
+        http.get("https://www.wikidata.org/w/api.php", {"a": "1"})
+        http.get("https://www.wikidata.org/w/api.php", {"a": "2"})
+        self.assertTrue(waits and 0.9 < waits[-1] <= 1.0)
+
+
 class FileTests(unittest.TestCase):
     def test_cache_registry_and_offline_rerun(self):
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)
             (folder / "persons.xml").write_text(PERSONS, encoding="utf-8")
             apis = FakeApis()
-            http = Http(folder / "cache.json", opener=apis, pause=0)
+            http = Http(folder / "cache.json", opener=apis, pause=0, sleep=lambda seconds: None)
             result = enrich_file(folder / "persons.xml", folder / "out.xml", folder / "authorities.yaml",
                                  ["gnd", "wikidata"], ["it", "en", "de"], http=http,
                                  candidates_path=folder / "c.csv", conflicts_path=folder / "x.csv")

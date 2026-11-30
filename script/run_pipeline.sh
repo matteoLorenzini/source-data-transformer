@@ -121,6 +121,7 @@ EXTRA_PERSONS=()
 PERSON_IDS=""
 ENRICH_SOURCES=""
 ENRICH_LANGUAGES="it,en,de"
+ENRICH_CONTACT=""
 PERSON_AUTHORITIES=""
 RECONCILE_PERSONS=""
 MAPPINGS=()
@@ -250,6 +251,7 @@ process_unit() {
             --conflicts "$UNIT_DIR/persons_enriched_conflicts.csv")
       [[ -n "$PERSON_AUTHORITIES" ]] && args+=(--authorities "$(rel "$PERSON_AUTHORITIES")")
       [[ $OFFLINE -eq 1 ]] && args+=(--offline)
+      [[ -n "$ENRICH_CONTACT" ]] && args+=(--contact "$ENRICH_CONTACT")
       info "[$STEM] enrich persons from $ENRICH_SOURCES$([[ $OFFLINE -eq 1 ]] && echo ' (offline)')"
       run "${PY[@]}" enrich_persons.py "${args[@]}"
       persons_merged="$enriched"
