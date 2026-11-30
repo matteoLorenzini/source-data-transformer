@@ -1,4 +1,8 @@
 # Authority ids of the persons, keyed by Unique_ID (written by enrich_persons.py).
 # Automatic matches are added here; check them, correct an id by hand, or write  'Unique_ID': none
 # to never enrich a person. Ids here are used as they are, without searching again.
-# Example:  '1000': {gnd: '118502883', wikidata: 'Q95112'}
+
+'1000': {gnd: '117732974', wikidata: 'Q102913'}
+'8bbcf8c04fe0': {gnd: '118710680', wikidata: 'Q1682894'}
+'9b92afe4cc73': {gnd: '119536331', wikidata: 'Q1062517'}
+'b6fba18eeb63': {gnd: '118686208', wikidata: 'Q710089'}
