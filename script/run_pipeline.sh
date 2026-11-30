@@ -13,7 +13,7 @@
 #   script/run_pipeline.sh --list                        list the datasets and their sources
 #
 # Options (override the config file):
-#   --source PATH      source to process instead of SOURCES; repeatable. A .xlsx is exported first
+#   --source PATH      source to process instead of SOURCES; repeatable. .xlsx and .csv are exported first
 #                      (PATH.xlsx::Sheet for one worksheet), a .xml is used as it is. Globs are allowed.
 #   --extract          run entity-extraction on .xlsx sources first (needs ENTITY_EXTRACTION_DIR)
 #   --format FMT       RDF format: xml, turtle, trig, nt, nquads
@@ -250,8 +250,12 @@ for spec in "${EXPANDED[@]}"; do
     *.xml)
       process_unit "$path" "$timeline"
       ;;
-    *.xlsx|*.xlsm)
+    *.xlsx|*.csv)
+      if [[ "${path,,}" == *.csv && -n "$sheet$SHEET_NAME" ]]; then
+        fail "A CSV source does not have worksheets: $path"
+      fi
       if [[ $EXTRACT -eq 1 ]]; then
+        [[ "${path,,}" == *.xlsx ]] || fail "--extract requires an .xlsx source: $path"
         [[ -d "$ENTITY_EXTRACTION_DIR" ]] || fail "--extract: ENTITY_EXTRACTION_DIR is not a directory: $ENTITY_EXTRACTION_DIR"
         [[ ${#EXTRACT_FIELDS[@]} -gt 0 ]] || fail "--extract: EXTRACT_FIELDS is empty in $CONFIG"
         entities="${entities:-$src_dir/${src_stem}_entities.json}"
@@ -269,18 +273,20 @@ for spec in "${EXPANDED[@]}"; do
       if [[ -n "$entities" && ( $DRY_RUN -eq 1 || -f "$entities" ) ]]; then
         args+=(--entities "$entities")
         [[ -n "$RECONCILE_PERSONS" ]] && args+=(--reconcile-persons "$RECONCILE_PERSONS")
+      elif [[ -n "$entities" ]]; then
+        warn "   entity extraction cache not found, entities skipped: $entities"
       fi
       run "${PY[@]}" download_drive_excel.py "${args[@]}"
       if [[ $DRY_RUN -eq 1 ]]; then
         process_unit "$export_dir/$src_stem/<sheet>.xml" "$timeline"
       else
         # One CSV per exported worksheet; its XML is the main XML of that sheet.
-        mapfile -t sheets < <(find "$export_dir/$src_stem" -maxdepth 1 -name '*.csv' | sort)
+        mapfile -t sheets < <(find "$export_dir/$src_stem" -maxdepth 1 -name '*.csv' ! -name '*_person_candidates.csv' | sort)
         [[ ${#sheets[@]} -gt 0 ]] || fail "No worksheet exported from $path"
         for csv in "${sheets[@]}"; do process_unit "${csv%.csv}.xml" "$timeline"; done
       fi
       ;;
-    *) fail "Unsupported source (use .xlsx or .xml): $path" ;;
+    *) fail "Unsupported source (use .xlsx, .csv or .xml): $path" ;;
   esac
 done
 

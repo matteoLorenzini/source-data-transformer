@@ -2,5 +2,5 @@
 person
 scheda_catalogo
 us_sabaudia
-places        # after person: normalizes the person timeline
+places        # skipped until a CSV or workbook source is configured
 artwork

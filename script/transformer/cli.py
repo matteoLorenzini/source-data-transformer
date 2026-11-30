@@ -38,7 +38,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--file",
         type=Path,
-        help="Local .xlsx workbook to process without downloading from Google.",
+        help="Local .xlsx workbook or UTF-8 .csv file to process without downloading from Google.",
     )
     parser.add_argument(
         "--url",
@@ -147,11 +147,13 @@ def main(argv: Iterable[str] | None = None) -> int:
     local_file_path = args.file.resolve() if args.file else None
     if local_file_path is not None:
         if not local_file_path.is_file():
-            parser.error(f"Local workbook does not exist: {local_file_path}")
-        if local_file_path.suffix.lower() != ".xlsx":
-            parser.error("--file currently supports .xlsx workbooks")
+            parser.error(f"Local file does not exist: {local_file_path}")
+        if local_file_path.suffix.lower() not in {".xlsx", ".csv"}:
+            parser.error("--file supports .xlsx workbooks and .csv files")
         if args.gid:
             parser.error("--gid can only be used with --url or --file-id")
+        if local_file_path.suffix.lower() == ".csv" and args.sheet_name:
+            parser.error("--sheet-name cannot be used with a CSV file")
         stylesheet_key = local_file_path.stem
         file_id = None
         gid = None
@@ -218,7 +220,20 @@ def main(argv: Iterable[str] | None = None) -> int:
     workbook_dir = output_dir / args.base_name
     excel_path = workbook_dir / f"{args.base_name}.xlsx"
 
-    if local_file_path is not None:
+    if local_file_path is not None and local_file_path.suffix.lower() == ".csv":
+        sheet_slug = sanitize_filename(local_file_path.stem)
+        csv_path = workbook_dir / f"{sheet_slug}.csv"
+        xml_path = workbook_dir / f"{sheet_slug}.xml"
+        if csv_path.resolve() == local_file_path:
+            parser.error(f"CSV output would overwrite the input file: {local_file_path}")
+        print(f"Reading CSV from {local_file_path}...")
+        with local_file_path.open("r", encoding="utf-8-sig", newline="") as csv_file:
+            rows = list(csv.reader(csv_file))
+        try:
+            export(rows_to_source_xml(rows), csv_path, xml_path)
+        except ValueError as exc:
+            parser.error(str(exc))
+    elif local_file_path is not None:
         print(f"Reading local workbook from {local_file_path}...")
         workbook = load_workbook(local_file_path, data_only=True)
     elif gid is not None:
@@ -250,7 +265,7 @@ def main(argv: Iterable[str] | None = None) -> int:
         print(f"Reading workbook from {excel_path}...")
         workbook = load_workbook(excel_path, data_only=True)
 
-    if gid is None:
+    if gid is None and not (local_file_path is not None and local_file_path.suffix.lower() == ".csv"):
         if args.sheet_name:
             if args.sheet_name not in workbook.sheetnames:
                 parser.error(
