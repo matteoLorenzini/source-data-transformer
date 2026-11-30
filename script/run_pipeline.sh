@@ -2,8 +2,9 @@
 # Run dataset pipelines end to end: spreadsheets or XML -> (entities, person reconciliation) -> RDF -> extra steps.
 #
 # Each dataset has a config file in config/pipelines/<dataset>.conf. config/pipelines/all.txt lists the
-# datasets run by --all, in order. Re-run whenever a spreadsheet, the entities, a reconciliation file or a
-# mapping changes: every run writes a new dated folder and output_data/<dataset>/latest points to it.
+# datasets run by --all, in order; config/pipelines/common.conf holds the settings of all of them, such as
+# OUTPUT_DIR. Re-run whenever a spreadsheet, the entities, a reconciliation file or a mapping changes:
+# every run writes a new dated folder <OUTPUT_DIR>/<dataset>/<date_time>/ and <dataset>/latest points to it.
 #
 # Usage (from any directory):
 #   script/run_pipeline.sh person                        one dataset (config/pipelines/person.conf)
@@ -17,7 +18,9 @@
 #                      (PATH.xlsx::Sheet for one worksheet), a .xml is used as it is. Globs are allowed.
 #   --extract          run entity-extraction on .xlsx sources first (needs ENTITY_EXTRACTION_DIR)
 #   --format FMT       RDF format: xml, turtle, trig, nt, nquads
-#   --out DIR          output root (default: script/output_data/<dataset>)
+#   --output-dir DIR   output folder of all the datasets: DIR/<dataset>/... (default: OUTPUT_DIR in
+#                      common.conf, $PIPELINE_OUTPUT_DIR, or script/output_data)
+#   --out DIR          output folder of one dataset (instead of <output-dir>/<dataset>)
 #   --publish DIR      also copy the RDF files to DIR (e.g. a new lynx_dataset/processed_data/.../vX.Y)
 #   --offline          person enrichment without network: only the authority registry and the cache
 #   --dry-run          print the commands without running them
@@ -31,7 +34,7 @@ PIPELINES_DIR="$SCRIPT_DIR/config/pipelines"
 info() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
 warn() { printf '\033[1;33m%s\033[0m\n' "$*"; }
 fail() { printf '\n\033[1;31mERROR: %s\033[0m\n' "$*" >&2; exit 1; }
-usage() { sed -n 2,26p "$SELF"; }
+usage() { sed -n 2,29p "$SELF"; }
 abspath() { local p="${1/#\~/$HOME}"; [[ "$p" = /* ]] && echo "$p" || echo "$PWD/$p"; }
 
 find_config() {
@@ -46,7 +49,7 @@ find_config() {
 CONFIGS=()
 OPTIONS=()          # forwarded when several configs are run
 CLI_SOURCES=()
-CLI_FORMAT="" CLI_OUT="" CLI_PUBLISH=""
+CLI_FORMAT="" CLI_OUT="" CLI_PUBLISH="" CLI_OUTPUT_DIR=""
 EXTRACT=0 DRY_RUN=0 ALL=0 LIST=0 OFFLINE=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -54,6 +57,7 @@ while [[ $# -gt 0 ]]; do
     --extract) EXTRACT=1; OPTIONS+=("$1"); shift ;;
     --format) CLI_FORMAT="$2"; OPTIONS+=("$1" "$2"); shift 2 ;;
     --out) CLI_OUT="$(abspath "$2")"; OPTIONS+=("$1" "$2"); shift 2 ;;
+    --output-dir) CLI_OUTPUT_DIR="$(abspath "$2")"; OPTIONS+=("--output-dir" "$CLI_OUTPUT_DIR"); shift 2 ;;
     --publish) CLI_PUBLISH="$(abspath "$2")"; OPTIONS+=("$1" "$2"); shift 2 ;;
     --dry-run) DRY_RUN=1; OPTIONS+=("$1"); shift ;;
     --offline) OFFLINE=1; OPTIONS+=("$1"); shift ;;
@@ -150,6 +154,22 @@ run() {
 rdf_of() { echo "$UNIT_DIR/$1.$EXT"; }                       # output of mapping <name>.yaml
 add_output() { UNIT_OUTPUTS+=("$1"); }                       # extra file to list and publish
 
+# Output folder of all the datasets: --output-dir, else $PIPELINE_OUTPUT_DIR, else OUTPUT_DIR in
+# common.conf (relative to config/pipelines), else script/output_data. Known before the dataset config
+# is read, so a config can refer to another dataset's results ($OUTPUT_DIR/person/latest/...).
+OUTPUT_DIR=""
+if [[ -f "$PIPELINES_DIR/common.conf" ]]; then
+  # shellcheck source=/dev/null
+  source "$PIPELINES_DIR/common.conf"
+  if [[ -n "$OUTPUT_DIR" ]]; then
+    OUTPUT_DIR="${OUTPUT_DIR/#\~/$HOME}"
+    [[ "$OUTPUT_DIR" = /* ]] || OUTPUT_DIR="$PIPELINES_DIR/$OUTPUT_DIR"
+  fi
+fi
+[[ -n "${PIPELINE_OUTPUT_DIR:-}" ]] && OUTPUT_DIR="$(abspath "$PIPELINE_OUTPUT_DIR")"
+[[ -n "$CLI_OUTPUT_DIR" ]] && OUTPUT_DIR="$CLI_OUTPUT_DIR"
+OUTPUT_DIR="$(realpath -m "${OUTPUT_DIR:-$SCRIPT_DIR/output_data}")"
+
 # shellcheck source=/dev/null
 source "$CONFIG"
 
@@ -159,7 +179,7 @@ source "$CONFIG"
 [[ -n "$CLI_PUBLISH" ]] && PUBLISH_DIR="$CLI_PUBLISH"
 STYLESHEET="$(rel "$STYLESHEET")"; RECONCILE_PERSONS="$(rel "$RECONCILE_PERSONS")"; PERSON_IDS="$(rel "$PERSON_IDS")"
 ENTITY_EXTRACTION_DIR="$(rel "$ENTITY_EXTRACTION_DIR")"; PUBLISH_DIR="$(rel "$PUBLISH_DIR")"
-OUT_ROOT="$(rel "${OUT_ROOT:-$SCRIPT_DIR/output_data/$DATASET}")"
+OUT_ROOT="$(rel "${OUT_ROOT:-$OUTPUT_DIR/$DATASET}")"
 
 case "$RDF_FORMAT" in xml) EXT=rdf ;; turtle) EXT=ttl ;; trig) EXT=trig ;; nt) EXT=nt ;; nquads) EXT=nq ;;
   *) fail "Unknown RDF format: $RDF_FORMAT" ;; esac
