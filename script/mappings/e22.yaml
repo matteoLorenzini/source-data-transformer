@@ -1,0 +1,637 @@
+# Artwork records (artwork.xsl main XML) to CIDOC-CRM, following the artwork
+# reference template paths (artwork_1_identifier, artwork_5_name, ...).
+name: ARTWORK_E22
+source: main
+namespaces:
+  lynx: http://www.lynx.com/resource/
+  crm: http://www.cidoc-crm.org/cidoc-crm/
+generators:
+  URIwithType:
+    pattern: '{type}'
+    prefix: lynx
+  URIwithTypeAndId:
+    pattern: '{type}/{id}'
+    prefix: lynx
+  Literal:
+    pattern: '{text}'
+  URIorUUID:
+    kind: uri_or_uuid
+  artwork-identifier:
+    pattern: artwork/{id}/identifier/{text}
+    prefix: lynx
+  artwork-title:
+    pattern: artwork/{id}/title/{text}
+    prefix: lynx
+  artwork-production:
+    pattern: artwork/{id}/production
+    prefix: lynx
+  artwork-measurement:
+    pattern: artwork/{id}/measurement
+    prefix: lynx
+  artwork-dimension:
+    pattern: artwork/{id}/dimension/{type}
+    prefix: lynx
+  artwork-description:
+    pattern: artwork/{id}/description/{type}
+    prefix: lynx
+  artwork-conservation:
+    pattern: artwork/{id}/conservation
+    prefix: lynx
+  artwork-conservation-description:
+    pattern: artwork/{id}/conservation/description
+    prefix: lynx
+  artwork-bibliography:
+    pattern: artwork/{id}/bibliography
+    prefix: lynx
+  lynx-actor:
+    pattern: actor/{name}
+    prefix: lynx
+  lynx-technique:
+    pattern: technique/{text}
+    prefix: lynx
+  lynx-period:
+    pattern: period/{text}
+    prefix: lynx
+  lynx-location:
+    pattern: location/{text}
+    prefix: lynx
+  lynx-rack-location:
+    pattern: location/rack/{text}
+    prefix: lynx
+  lynx-unit:
+    pattern: unit/{text}
+    prefix: lynx
+rules:
+- domain: /scheda/row
+  entity:
+    types:
+    - crm:E22_Human-Made_Object
+    uri:
+      generator: URIwithTypeAndId
+      args:
+        type:
+          const: artwork
+        id: N._inv/text()
+    additional:
+    # artwork_17_type: ->P2->E55
+    - predicate: crm:P2_has_type
+      entity:
+        types:
+        - crm:E55_Type
+        uri:
+          generator: URIwithType
+          args:
+            type:
+              const: artwork
+  links:
+  # artwork_1_identifier: ->P1->E42 (artwork_2: ->P1->E42->P2->E55)
+  - range: N._inv
+    predicate: crm:P1_is_identified_by
+    entity:
+      types:
+      - crm:E42_Identifier
+      uri:
+        generator: artwork-identifier
+        args:
+          id: text()
+          text: text()
+      label: text()
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: artwork/identifier/inventory-number
+  - range: OA
+    predicate: crm:P1_is_identified_by
+    entity:
+      types:
+      - crm:E42_Identifier
+      uri:
+        generator: artwork-identifier
+        args:
+          id: ../N._inv/text()
+          text: text()
+      label: text()
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: artwork/identifier/oa-number
+  - range: Lista
+    predicate: crm:P1_is_identified_by
+    entity:
+      types:
+      - crm:E42_Identifier
+      uri:
+        generator: artwork-identifier
+        args:
+          id: ../N._inv/text()
+          text: text()
+      label: text()
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: artwork/identifier/list
+  # artwork_5_name: ->P1->E33_E41 and ->P1->E33_E41->P2->E55
+  - range: Soggetto
+    predicate: crm:P1_is_identified_by
+    entity:
+      types:
+      - crm:E33_E41_Linguistic_Appellation
+      uri:
+        generator: artwork-title
+        args:
+          id: ../N._inv/text()
+          text: text()
+      pref_label: text()
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: title
+  # artwork_135_creator: ->P108i->E12->P14->E39
+  - range: Autore
+    through:
+    - predicate: crm:P108i_was_produced_by
+      entity:
+        types:
+        - crm:E12_Production
+        uri:
+          generator: artwork-production
+          args:
+            id: ../N._inv/text()
+    predicate: crm:P14_carried_out_by
+    entity:
+      types:
+      - crm:E39_Actor
+      uri:
+        generator: lynx-actor
+        args:
+          name: text()
+      label: text()
+  # artwork_91_technique: ->P108i->E12->P32->E55
+  - range: Tecnica
+    through:
+    - predicate: crm:P108i_was_produced_by
+      entity:
+        types:
+        - crm:E12_Production
+        uri:
+          generator: artwork-production
+          args:
+            id: ../N._inv/text()
+    predicate: crm:P32_used_general_technique
+    entity:
+      types:
+      - crm:E55_Type
+      uri:
+        generator: lynx-technique
+        args:
+          text: text()
+      label: text()
+  # artwork_61_production_period: ->P108i->E12->P10->E4
+  - range: Cronologia
+    through:
+    - predicate: crm:P108i_was_produced_by
+      entity:
+        types:
+        - crm:E12_Production
+        uri:
+          generator: artwork-production
+          args:
+            id: ../N._inv/text()
+    predicate: crm:P10_falls_within
+    entity:
+      types:
+      - crm:E4_Period
+      uri:
+        generator: lynx-period
+        args:
+          text: text()
+      label: text()
+  # artwork_86/87/88 dimensions: ->P39i->E16->P40->E54 with P2 type, P90 value, P91 unit
+  - range: Misure_hxl/h
+    through:
+    - predicate: crm:P39i_was_measured_by
+      entity:
+        types:
+        - crm:E16_Measurement
+        uri:
+          generator: artwork-measurement
+          args:
+            id: ../../N._inv/text()
+    predicate: crm:P40_observed_dimension
+    entity:
+      types:
+      - crm:E54_Dimension
+      uri:
+        generator: artwork-dimension
+        args:
+          id: ../../N._inv/text()
+          type:
+            const: height
+      label: text()
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: artwork/dimension/height
+      - predicate: crm:P90_has_value
+        entity:
+          types:
+          - rdfs:Literal
+          uri:
+            generator: Literal
+            args:
+              text: text()
+      - predicate: crm:P91_has_unit
+        entity:
+          types:
+          - crm:E58_Measurement_Unit
+          uri:
+            generator: lynx-unit
+            args:
+              text: ../unit/text()
+          label: ../unit/text()
+  - range: Misure_hxl/l
+    through:
+    - predicate: crm:P39i_was_measured_by
+      entity:
+        types:
+        - crm:E16_Measurement
+        uri:
+          generator: artwork-measurement
+          args:
+            id: ../../N._inv/text()
+    predicate: crm:P40_observed_dimension
+    entity:
+      types:
+      - crm:E54_Dimension
+      uri:
+        generator: artwork-dimension
+        args:
+          id: ../../N._inv/text()
+          type:
+            const: length
+      label: text()
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: artwork/dimension/length
+      - predicate: crm:P90_has_value
+        entity:
+          types:
+          - rdfs:Literal
+          uri:
+            generator: Literal
+            args:
+              text: text()
+      - predicate: crm:P91_has_unit
+        entity:
+          types:
+          - crm:E58_Measurement_Unit
+          uri:
+            generator: lynx-unit
+            args:
+              text: ../unit/text()
+          label: ../unit/text()
+  - range: Misure_con_cornice/h
+    through:
+    - predicate: crm:P39i_was_measured_by
+      entity:
+        types:
+        - crm:E16_Measurement
+        uri:
+          generator: artwork-measurement
+          args:
+            id: ../../N._inv/text()
+    predicate: crm:P40_observed_dimension
+    entity:
+      types:
+      - crm:E54_Dimension
+      uri:
+        generator: artwork-dimension
+        args:
+          id: ../../N._inv/text()
+          type:
+            const: height-with-frame
+      label: text()
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: artwork/dimension/height-with-frame
+      - predicate: crm:P90_has_value
+        entity:
+          types:
+          - rdfs:Literal
+          uri:
+            generator: Literal
+            args:
+              text: text()
+      - predicate: crm:P91_has_unit
+        entity:
+          types:
+          - crm:E58_Measurement_Unit
+          uri:
+            generator: lynx-unit
+            args:
+              text: ../unit/text()
+          label: ../unit/text()
+  - range: Misure_con_cornice/l
+    through:
+    - predicate: crm:P39i_was_measured_by
+      entity:
+        types:
+        - crm:E16_Measurement
+        uri:
+          generator: artwork-measurement
+          args:
+            id: ../../N._inv/text()
+    predicate: crm:P40_observed_dimension
+    entity:
+      types:
+      - crm:E54_Dimension
+      uri:
+        generator: artwork-dimension
+        args:
+          id: ../../N._inv/text()
+          type:
+            const: length-with-frame
+      label: text()
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: artwork/dimension/length-with-frame
+      - predicate: crm:P90_has_value
+        entity:
+          types:
+          - rdfs:Literal
+          uri:
+            generator: Literal
+            args:
+              text: text()
+      - predicate: crm:P91_has_unit
+        entity:
+          types:
+          - crm:E58_Measurement_Unit
+          uri:
+            generator: lynx-unit
+            args:
+              text: ../unit/text()
+          label: ../unit/text()
+  # artwork_199_location_-_institution: ->P53->E53 (with P2 type)
+  - range: Collocazione
+    predicate: crm:P53_has_former_or_current_location
+    entity:
+      types:
+      - crm:E53_Place
+      uri:
+        generator: lynx-location
+        args:
+          text: text()
+      label: text()
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: collocation
+  - range: N._rastrelliera_o_scaffale
+    predicate: crm:P53_has_former_or_current_location
+    entity:
+      types:
+      - crm:E53_Place
+      uri:
+        generator: lynx-rack-location
+        args:
+          text: text()
+      label: text()
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: rack-or-shelf
+  # artwork_188/190 description: ->P129i->E33 with P2 type
+  - range: Iscrizioni
+    when:
+      exists: text()
+    predicate: crm:P129i_is_subject_of
+    entity:
+      types:
+      - crm:E33_Linguistic_Object
+      uri:
+        generator: artwork-description
+        args:
+          id: ../N._inv/text()
+          type:
+            const: inscriptions
+      label: text()
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: inscriptions
+  - range: Altro
+    when:
+      and:
+      - exists: text()
+      - not:
+          equals:
+          - text()
+          - '#VALUE!'
+    predicate: crm:P129i_is_subject_of
+    entity:
+      types:
+      - crm:E33_Linguistic_Object
+      uri:
+        generator: artwork-description
+        args:
+          id: ../N._inv/text()
+          type:
+            const: other
+      label: text()
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: other
+  - range: Inventari
+    when:
+      exists: text()
+    predicate: crm:P129i_is_subject_of
+    entity:
+      types:
+      - crm:E33_Linguistic_Object
+      uri:
+        generator: artwork-description
+        args:
+          id: ../N._inv/text()
+          type:
+            const: inventory
+      label: text()
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: inventory
+  - range: Esposizioni
+    when:
+      exists: text()
+    predicate: crm:P129i_is_subject_of
+    entity:
+      types:
+      - crm:E33_Linguistic_Object
+      uri:
+        generator: artwork-description
+        args:
+          id: ../N._inv/text()
+          type:
+            const: exhibition
+      label: text()
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: exhibition
+  # artwork_112 conservation event description: ->P31i->E11->P129i->E33
+  - range: UR_restauro
+    when:
+      exists: text()
+    through:
+    - predicate: crm:P31i_was_modified_by
+      entity:
+        types:
+        - crm:E11_Modification
+        uri:
+          generator: artwork-conservation
+          args:
+            id: ../N._inv/text()
+    predicate: crm:P129i_is_subject_of
+    entity:
+      types:
+      - crm:E33_Linguistic_Object
+      uri:
+        generator: artwork-conservation-description
+        args:
+          id: ../N._inv/text()
+      label: text()
+  # artwork_196_citation: ->P129i->E33->rdf:value->rdf:Literal and ->P129i->E33->P2->E55
+  - range: Note_e_bibliografia
+    when:
+      exists: text()
+    predicate: crm:P129i_is_subject_of
+    entity:
+      types:
+      - crm:E33_Linguistic_Object
+      uri:
+        generator: artwork-bibliography
+        args:
+          id: ../N._inv/text()
+      label: text()
+      additional:
+      - predicate: rdf:value
+        entity:
+          types:
+          - rdfs:Literal
+          uri:
+            generator: Literal
+            args:
+              text: text()
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: citation
+  # artwork_195_image: ->P138i->E36
+  - range: Fotografia_opera
+    when:
+      not:
+        equals:
+        - text()
+        - '#VALUE!'
+    predicate: crm:P138i_has_representation
+    entity:
+      types:
+      - crm:E36_Visual_Item
+      uri:
+        generator: URIorUUID
+        args:
+          text: text()
+      label: text()

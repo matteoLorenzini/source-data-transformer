@@ -115,6 +115,11 @@ def write_source_exports(
     relation_result = apply_stylesheet(source_root, stylesheet, "relations")
     write_xslt_xml(relation_result, relation_xml_path)
 
+    # Stylesheets opt into a person export by producing a <persons> root for this mode.
+    persons_result = apply_stylesheet(source_root, stylesheet, "persons")
+    if persons_result.getroot().tag == "persons":
+        write_xslt_xml(persons_result, xml_path.with_name("person.xml"))
+
     sample_root = single_row_source(source_root, sample_row)
     if sample_root is not None:
         sample_xml_path = xml_path.with_name(f"{xml_path.stem}_sample{xml_path.suffix}")
