@@ -12,8 +12,9 @@
 #          P67i_is_referred_to_by E33_Linguistic_Object (the source sentence)
 #
 # Participants: run reconcile_persons.py on the timeline XML first. A participant with @unique_id
-# (linked to a spreadsheet row) becomes person/{unique_id}, the same node as the e21.yaml person, and
-# gets no extra label; a participant without it stays person/by-name/{id}, labelled with its text.
+# (linked to a spreadsheet row, or given a random id with --ids) becomes person/{unique_id}, the same
+# node as in e21.yaml / e21_persons.yaml; a participant without it stays person/by-name/{id}.
+# Participants are labelled with their text.
 name: Person_timeline
 source: main
 namespaces:
@@ -238,6 +239,7 @@ rules:
           type:
             const: person
           id: '@unique_id'
+      label: text()
   - range: participant
     when:
       not:
@@ -287,6 +289,7 @@ rules:
           type:
             const: person
           id: '@unique_id'
+      label: text()
   - range: participant
     when:
       not:
@@ -524,6 +527,7 @@ rules:
           type:
             const: person
           id: '@unique_id'
+      label: text()
   - range: participant
     when:
       not:
@@ -573,6 +577,7 @@ rules:
           type:
             const: person
           id: '@unique_id'
+      label: text()
   - range: participant
     when:
       not:

@@ -1,0 +1,5 @@
+# Unique_ID assigned automatically to persons that are not in the spreadsheet
+# (written by merge_persons.py and reconcile_persons.py --ids).
+# Keys are normalized names. Do not change the ids: they are part of the RDF URIs (person/{Unique_ID}).
+# To give a person another id, change its value here; to link it to a spreadsheet row instead,
+# add it to the reconcile: section of person_reconciliation.yaml.

@@ -114,6 +114,9 @@ ENTITY_EXTRACTION_DIR=""
 EXTRACT_FIELDS=()
 ENTITIES_JSON=""
 TIMELINE_XML=""
+PERSONS_XML=""
+EXTRA_PERSONS=()
+PERSON_IDS=""
 RECONCILE_PERSONS=""
 MAPPINGS=()
 RDF_FORMAT="xml"
@@ -148,7 +151,7 @@ source "$CONFIG"
 [[ -n "$CLI_FORMAT" ]] && RDF_FORMAT="$CLI_FORMAT"
 [[ -n "$CLI_OUT" ]] && OUT_ROOT="$CLI_OUT"
 [[ -n "$CLI_PUBLISH" ]] && PUBLISH_DIR="$CLI_PUBLISH"
-STYLESHEET="$(rel "$STYLESHEET")"; RECONCILE_PERSONS="$(rel "$RECONCILE_PERSONS")"
+STYLESHEET="$(rel "$STYLESHEET")"; RECONCILE_PERSONS="$(rel "$RECONCILE_PERSONS")"; PERSON_IDS="$(rel "$PERSON_IDS")"
 ENTITY_EXTRACTION_DIR="$(rel "$ENTITY_EXTRACTION_DIR")"; PUBLISH_DIR="$(rel "$PUBLISH_DIR")"
 OUT_ROOT="$(rel "${OUT_ROOT:-$SCRIPT_DIR/output_data/$DATASET}")"
 
@@ -193,7 +196,7 @@ UNIT_COUNT=0
 
 # Process one main XML: person reconciliation, mappings, after_mappings hook.
 process_unit() {
-  local main_xml="$1" timeline="$2"
+  local main_xml="$1" timeline="$2" persons="${3:-}"
   STEM="$(basename "$main_xml" .xml)"; MAIN_XML="$main_xml"; XML_DIR="$(dirname "$main_xml")"
   UNIT_DIR="$RUN_DIR/$STEM"; UNIT_OUTPUTS=(); UNIT_COUNT=$((UNIT_COUNT + 1))
   [[ $DRY_RUN -eq 1 ]] || mkdir -p "$UNIT_DIR"
@@ -206,11 +209,32 @@ process_unit() {
       local args=(--main "$main_xml" --xml "$timeline" --out "$reconciled"
                   --candidates "$UNIT_DIR/${STEM}_timeline_person_candidates.csv")
       [[ -n "$RECONCILE_PERSONS" ]] && args+=(--reconcile "$RECONCILE_PERSONS")
+      [[ -n "$PERSON_IDS" ]] && args+=(--ids "$PERSON_IDS")
       info "[$STEM] person reconciliation of the timeline"
       run "${PY[@]}" reconcile_persons.py "${args[@]}"
     else
       warn "   timeline not found, timeline mappings skipped: $timeline"
     fi
+  fi
+
+  # One persons XML from the sheet, persons.xml of entity-extraction and EXTRA_PERSONS (e.g. artwork authors).
+  local persons_merged=""
+  if [[ -n "$persons" || ${#EXTRA_PERSONS[@]} -gt 0 ]]; then
+    persons_merged="$UNIT_DIR/persons_merged.xml"
+    local args=(--sheet "$main_xml" --out "$persons_merged"
+                --candidates "$UNIT_DIR/persons_merged_person_candidates.csv"
+                --conflicts "$UNIT_DIR/persons_merged_conflicts.csv")
+    local list
+    for list in "$persons" "${EXTRA_PERSONS[@]}"; do
+      [[ -z "$list" ]] && continue
+      list="$(rel "$list")"
+      if [[ $DRY_RUN -eq 1 || -f "$list" ]]; then args+=(--persons "$list")
+      else warn "   person list not found, not merged: $list"; fi
+    done
+    [[ -n "$RECONCILE_PERSONS" ]] && args+=(--reconcile "$RECONCILE_PERSONS")
+    [[ -n "$PERSON_IDS" ]] && args+=(--ids "$PERSON_IDS")
+    info "[$STEM] merge persons (sheet + texts + other lists)"
+    run "${PY[@]}" merge_persons.py "${args[@]}"
   fi
 
   info "[$STEM] XML -> RDF ($RDF_FORMAT)"
@@ -222,6 +246,7 @@ process_unit() {
       relations) xml="$XML_DIR/${STEM}_relations.xml" ;;
       entities) xml="$XML_DIR/${STEM}_entities.xml" ;;
       timeline) xml="$reconciled"; [[ -n "$xml" ]] || { warn "   skipped $mapping: no timeline"; continue; } ;;
+      persons) xml="$persons_merged"; [[ -n "$xml" ]] || { warn "   skipped $mapping: no PERSONS_XML/EXTRA_PERSONS"; continue; } ;;
       *) xml="$(rel "$input")" ;;
     esac
     if [[ $DRY_RUN -eq 0 && ! -f "$xml" ]]; then
@@ -242,13 +267,14 @@ process_unit() {
 for spec in "${EXPANDED[@]}"; do
   path="${spec%%::*}"; sheet=""; [[ "$spec" == *::* ]] && sheet="${spec#*::}"
   src_dir="$(dirname "$path")"; src_stem="$(basename "${path%.*}")"
-  entities=""; timeline=""
+  entities=""; timeline=""; persons=""
   [[ -n "$ENTITIES_JSON" ]] && entities="$(pattern "$ENTITIES_JSON" "$src_dir" "$src_stem")"
   [[ -n "$TIMELINE_XML" ]] && timeline="$(pattern "$TIMELINE_XML" "$src_dir" "$src_stem")"
+  [[ -n "$PERSONS_XML" ]] && persons="$(pattern "$PERSONS_XML" "$src_dir" "$src_stem")"
 
   case "${path,,}" in
     *.xml)
-      process_unit "$path" "$timeline"
+      process_unit "$path" "$timeline" "$persons"
       ;;
     *.xlsx|*.csv)
       if [[ "${path,,}" == *.csv && -n "$sheet$SHEET_NAME" ]]; then
@@ -278,12 +304,12 @@ for spec in "${EXPANDED[@]}"; do
       fi
       run "${PY[@]}" download_drive_excel.py "${args[@]}"
       if [[ $DRY_RUN -eq 1 ]]; then
-        process_unit "$export_dir/$src_stem/<sheet>.xml" "$timeline"
+        process_unit "$export_dir/$src_stem/<sheet>.xml" "$timeline" "$persons"
       else
         # One CSV per exported worksheet; its XML is the main XML of that sheet.
         mapfile -t sheets < <(find "$export_dir/$src_stem" -maxdepth 1 -name '*.csv' ! -name '*_person_candidates.csv' | sort)
         [[ ${#sheets[@]} -gt 0 ]] || fail "No worksheet exported from $path"
-        for csv in "${sheets[@]}"; do process_unit "${csv%.csv}.xml" "$timeline"; done
+        for csv in "${sheets[@]}"; do process_unit "${csv%.csv}.xml" "$timeline" "$persons"; done
       fi
       ;;
     *) fail "Unsupported source (use .xlsx, .csv or .xml): $path" ;;
@@ -307,6 +333,10 @@ ln -sfn "$(basename "$RUN_DIR")" "$OUT_ROOT/latest"
 info "Done '$DATASET': $RUN_DIR (also $OUT_ROOT/latest)"
 for file in "${ALL_OUTPUTS[@]}"; do echo "   ${file#$RUN_DIR/}"; done
 shopt -s nullglob
+for csv in "$RUN_DIR"/*/*_conflicts.csv; do
+  rows=$(( $(wc -l < "$csv") - 1 ))
+  [[ $rows -gt 0 ]] && warn "   $rows differing value(s) between sources in ${csv#$RUN_DIR/} (the first source is kept)"
+done
 for csv in "$RUN_DIR"/*/*_person_candidates.csv "$RUN_DIR"/xml/*/*_person_candidates.csv; do
   rows=$(( $(wc -l < "$csv") - 1 ))
   if [[ $rows -gt 0 ]]; then

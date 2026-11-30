@@ -65,6 +65,24 @@ TIMELINE_XML = """<?xml version="1.0" encoding="UTF-8"?>
 </persons>
 """
 
+PERSONS_XML = """<?xml version='1.0' encoding='utf-8'?>
+<persons>
+  <person id="ada-lovelace" subject="true">
+    <name>Ada Lovelace</name>
+    <occupation ref="occupation-scientific-director" />
+  </person>
+  <person id="friedrich-matz">
+    <name>Friedrich Matz</name>
+  </person>
+  <person id="g-rossi">
+    <name>G. Rossi</name>
+  </person>
+  <person id="ernst-langlotz">
+    <name>Ernst Langlotz</name>
+  </person>
+</persons>
+"""
+
 
 def matcher(**config) -> PersonMatcher:
     index = PersonIndex.from_main_xml(fromstring(MAIN_XML))
@@ -159,6 +177,24 @@ class ReconcileTreeTests(unittest.TestCase):
         self.assertEqual("PER_0050", participants["person-friedrich-matz"].get("unique_id"))
         self.assertEqual("teacher", participants["person-friedrich-matz"].get("role"))
         self.assertIsNone(participants["person-x-unknown"].get("unique_id"))
+
+    def test_persons_xml(self):
+        root = fromstring(PERSONS_XML)
+        summary = reconcile_tree(root, matcher(), "persons.xml")
+        persons = {person.get("id"): person for person in root.iter("person")}
+        self.assertEqual(("PER_0001", "exact", "true"), (persons["ada-lovelace"].get("unique_id"),
+                         persons["ada-lovelace"].get("match"), persons["ada-lovelace"].get("subject")))
+        self.assertEqual("PER_0050", persons["friedrich-matz"].get("unique_id"))
+        self.assertEqual(("candidate", None), (persons["g-rossi"].get("match"), persons["g-rossi"].get("unique_id")))
+        self.assertEqual("none", persons["ernst-langlotz"].get("match"))
+        self.assertEqual({"exact": 2, "candidate": 1, "none": 1}, summary.counts)
+        self.assertIsNotNone(root.find("person/occupation"))
+
+    def test_persons_xml_config_by_id(self):
+        root = fromstring(PERSONS_XML)
+        reconcile_tree(root, matcher(links={"g-rossi": "PER_0042"}))
+        person = next(p for p in root.iter("person") if p.get("id") == "g-rossi")
+        self.assertEqual(("config", "PER_0042"), (person.get("match"), person.get("unique_id")))
 
     def test_rerun_clears_stale_links(self):
         root = fromstring(ENTITIES_XML)
