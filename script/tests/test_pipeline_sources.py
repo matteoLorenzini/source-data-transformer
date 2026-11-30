@@ -1,5 +1,4 @@
 import csv
-import os
 import subprocess
 import sys
 import tempfile
@@ -31,13 +30,12 @@ class PipelineSourceTests(unittest.TestCase):
             workbook.save(workbook_path)
             workbook.close()
 
-            config = root / "people.conf"
-            config.write_text(
-                f'STYLESHEET="{SCRIPT_DIR / "xslt/person.xsl"}"\n'
-                'MAPPINGS=("e21.yaml:main")\nRDF_FORMAT="xml"\n',
+            dataset = root / "people.yaml"
+            dataset.write_text(
+                f"stylesheet: {SCRIPT_DIR / 'xslt/person.xsl'}\n"
+                "mappings:\n  e21.yaml: main\nformat: xml\n",
                 encoding="utf-8",
             )
-            env = {**os.environ, "PIPELINE_PYTHON": sys.executable}
             for source, sheet, person_id in (
                 (csv_path, "people", "P1"),
                 (workbook_path, "People", "P2"),
@@ -45,21 +43,23 @@ class PipelineSourceTests(unittest.TestCase):
                 with self.subTest(source=source.name):
                     out = root / f"out-{source.suffix[1:]}"
                     subprocess.run(
-                        [str(SCRIPT_DIR / "run_pipeline.sh"), str(config),
-                         "--source", str(source), "--out", str(out)],
-                        check=True, capture_output=True, text=True, env=env,
+                        [sys.executable, str(SCRIPT_DIR / "lynx.py"), "run", str(dataset),
+                         "--source", str(source), "--output-dir", str(out)],
+                        check=True, capture_output=True, text=True,
                     )
-                    main_xml = out / "latest" / "xml" / "people" / f"{sheet}.xml"
+                    run_dir = out / "people" / "latest"
+                    main_xml = run_dir / "1_xml" / "people" / f"{sheet}.xml"
                     document = ElementTree.parse(main_xml)
                     self.assertEqual(person_id, document.findtext("row/Unique_ID"))
                     if source == csv_path:
                         self.assertEqual("First line,\nsecond line", document.findtext("row/Biography"))
-                    graph = Graph().parse(out / "latest" / sheet / "e21.rdf")
+                    graph = Graph().parse(run_dir / "3_rdf" / sheet / "e21.rdf")
                     self.assertIn(
                         (URIRef(f"http://www.lynx.com/resource/person/{person_id}"),
                          RDF.type, URIRef("http://www.cidoc-crm.org/cidoc-crm/E21_Person")),
                         graph,
                     )
+                    self.assertTrue((run_dir / "report.md").is_file())
 
     def test_csv_input_is_not_overwritten(self):
         with tempfile.TemporaryDirectory() as directory:

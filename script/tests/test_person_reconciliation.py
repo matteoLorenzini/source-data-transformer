@@ -234,7 +234,12 @@ class ReconcileFileTests(unittest.TestCase):
             self.assertEqual(({}, set()), (reconciliation.links, reconciliation.distinct))
 
     def test_default_config_loads(self):
-        Reconciliation.load(Path(__file__).resolve().parent.parent / "config" / "person_reconciliation.yaml")
+        from transformer.project import load_project
+
+        path = load_project().registry("person_reconciliation")
+        if not path.is_file():
+            self.skipTest(f"registry not found: {path}")
+        Reconciliation.load(path)
 
 
 @unittest.skipUnless(__import__("importlib").util.find_spec("rdflib"), "rdflib not installed")

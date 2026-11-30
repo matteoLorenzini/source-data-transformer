@@ -1,0 +1,12 @@
+description: Scheda Catalogo of Sperlonga -> E18 objects and their relations.
+
+sources:
+  - ${lynx_dataset}/raw_data/Sperlonga_Project/csv/Scheda_Catalogo/Scheda_Catalogo_-_Scheda_Catalogo.csv
+stylesheet: xslt/default.xsl
+
+mappings:
+  e18.yaml: main
+  e18_relations.yaml: relations
+
+format: xml
+publish:     # e.g. ${lynx_dataset}/processed_data/Sperlonga_Project/E18/v1.3

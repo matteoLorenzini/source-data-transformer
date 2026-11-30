@@ -3,7 +3,7 @@
 Input: the merged persons XML (person_merge.py). For each person:
 
 1. Authority ids. Confirmed ids are read from the authority registry
-   (``config/person_authorities.yaml``, keyed by Unique_ID). Otherwise the person is looked up
+   (``person_authorities.yaml`` in the registries folder of config/lynx.yaml, keyed by Unique_ID). Otherwise the person is looked up
    by name in the GND (https://lobid.org/gnd/search) and in Wikidata (wbsearchentities). A
    candidate is accepted automatically only when it is the single one whose preferred name or a
    variant equals the person's name and whose life years do not contradict the known ones; a
@@ -659,7 +659,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Fill missing person data (persons_merged.xml) from the GND and Wikidata.")
     parser.add_argument("--xml", type=Path, required=True, help="Merged persons XML (merge_persons.py).")
     parser.add_argument("--out", type=Path, required=True, help="Enriched persons XML to write.")
-    parser.add_argument("--authorities", type=Path, help="Authority registry YAML (e.g. config/person_authorities.yaml).")
+    parser.add_argument("--authorities", type=Path, help="Authority registry YAML (person_authorities.yaml in the registries folder).")
     parser.add_argument("--sources", default="gnd,wikidata", help="Comma-separated: gnd, wikidata (default both).")
     parser.add_argument("--languages", default="it,en,de", help="Wikidata label languages, in order (default it,en,de).")
     parser.add_argument("--cache", type=Path, help="JSON cache of the HTTP answers.")

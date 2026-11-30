@@ -1,0 +1,13 @@
+description: Artworks of the Ansaldi collection -> E22 (artwork.xsl also writes the authors, person.xml).
+
+sources:
+  - ${lynx_dataset}/raw_data/artwork_ansaldi/csv/artwork.xlsx
+xml_sources:
+  - ${lynx_dataset}/raw_data/artwork_ansaldi/xml/Foglio1.xml
+stylesheet: xslt/artwork.xsl
+
+mappings:
+  e22.yaml: main
+
+format: xml
+publish:     # e.g. ${lynx_dataset}/processed_data/artwork_ansaldi/RDF

@@ -1,0 +1,12 @@
+description: Schede US of Sabaudia -> A8 stratigraphic units and their relations (one run per sheet).
+
+sources:
+  - ${lynx_dataset}/raw_data/Sabaudia_Project/csv/US/US_data_SAS*.csv
+stylesheet: xslt/schede_us.xsl
+
+mappings:
+  a8_a2.yaml: main
+  a8_a2_relations.yaml: relations
+
+format: xml
+publish:     # e.g. ${lynx_dataset}/processed_data/Sabaudia_Project/A8_A2/v1.2

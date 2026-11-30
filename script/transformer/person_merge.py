@@ -9,10 +9,10 @@ Inputs (any number of each, in this priority order):
   (``/persons/row`` with ``Author`` or ``Name_Surname`` and ``Birth_place``, ``Birth_date``, ...).
 
 A person found in several inputs becomes one ``<person>``. Matching uses the person
-reconciliation rules (``config/person_reconciliation.yaml``, exact normalized names; initials and
+reconciliation rules (``person_reconciliation.yaml`` in the registries folder, exact normalized names; initials and
 similar names are only reported as candidates). Every person gets a ``<unique_id>``: the
 spreadsheet Unique_ID, or for the other persons a random id from the id registry
-(``config/person_ids.yaml``, see person_ids.py) marked ``assigned="true"``, the same id the
+(``person_ids.yaml`` in the registries folder, see person_ids.py) marked ``assigned="true"``, the same id the
 timeline reconciliation gives them. ``@uri`` is that id (``person/{Unique_ID}``). Without a
 registry the other persons keep ``by-name/{id}`` (``person/by-name/{id}``).
 
@@ -313,10 +313,10 @@ def build_parser() -> argparse.ArgumentParser:
                         help="Other person list: persons.xml from entity-extraction or a <persons><row> list "
                         "such as the artwork person.xml; repeatable, in priority order.")
     parser.add_argument("--out", type=Path, required=True, help="Merged persons XML to write.")
-    parser.add_argument("--reconcile", type=Path, help="Reconciliation YAML (see config/person_reconciliation.yaml).")
+    parser.add_argument("--reconcile", type=Path, help="Reconciliation YAML (person_reconciliation.yaml in the registries folder).")
     parser.add_argument("--candidates", type=Path, help="CSV of possible matches; defaults to <out>_person_candidates.csv.")
     parser.add_argument("--conflicts", type=Path, help="CSV of differing field values; defaults to <out>_conflicts.csv.")
-    parser.add_argument("--ids", type=Path, help="Id registry YAML (e.g. config/person_ids.yaml): persons without a "
+    parser.add_argument("--ids", type=Path, help="Id registry YAML (person_ids.yaml in the registries folder): persons without a "
                         "spreadsheet Unique_ID get a random one, stored there and reused on later runs.")
     parser.add_argument("-v", "--verbose", action="store_true", help="Detailed logging.")
     return parser
