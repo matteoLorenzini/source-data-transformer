@@ -35,6 +35,7 @@ script/
   xml_to_rdf.py             Entry point, workflow 3 (XML to RDF)
   add_missing_places.py     Entry point, workflow 4 (places)
   reconcile_persons.py      Entry point, person reconciliation (workflow 2)
+  run_pipeline.sh           Runs the dataset pipelines configured in config/pipelines/
   transformer/              Implementation package (see Code layout)
   xslt/                     XSLT stylesheets used by workflow 1
   mappings/                 YAML XML-to-CIDOC-CRM mappings used by workflow 3
@@ -42,6 +43,28 @@ script/
   tools/                    One-time maintenance tools (3M/X3ML migration)
   tests/                    Unit tests
 ```
+
+## Running the dataset pipelines
+
+`script/run_pipeline.sh` runs every step of a dataset and can be re-run whenever a spreadsheet, the entities, a reconciliation file or a mapping changes. Each dataset has a config file in `script/config/pipelines/` (bash syntax; relative paths are relative to the config file); `all.txt` lists the datasets run by `--all`, in order. The provided configs (`person`, `scheda_catalogo`, `us_sabaudia`, `places`, `artwork`) assume `source-data-transformer`, `lynx_dataset` and `entity-extraction` are cloned side by side.
+
+```bash
+script/run_pipeline.sh --list                                   # datasets, sources and mappings
+script/run_pipeline.sh --all                                    # every dataset in all.txt
+script/run_pipeline.sh person us_sabaudia                       # some datasets
+script/run_pipeline.sh person --source ~/lynx/Person.xlsx --extract   # new spreadsheet, re-run entity extraction
+script/run_pipeline.sh us_sabaudia --source "~/lynx/US.xlsx::US_data_SAS2"   # one worksheet
+script/run_pipeline.sh --all --dry-run                          # only print the commands
+```
+
+A config sets:
+
+- `SOURCES`: one or more `.xlsx` workbooks (exported with `STYLESHEET`; every worksheet is processed, or one with `file.xlsx::Sheet`) or already exported `.xml` files. Globs are allowed; they skip the `_relations`, `_sample`, `_entities` and timeline files next to a main XML. `--source` replaces them for one run.
+- `MAPPINGS`: `<file in mappings/>:<input>` pairs, where the input is `main`, `relations` (`<name>_relations.xml`), `entities` (`<name>_entities.xml`), `timeline` (the reconciled timeline) or a path. To add a mapping, add a line.
+- Optionally `ENTITIES_JSON`, `TIMELINE_XML` (patterns with `{dir}` and `{stem}` of the source), `ENTITY_EXTRACTION_DIR` and `EXTRACT_FIELDS` for entity extraction (`--extract`) and person reconciliation, `RECONCILE_PERSONS`, `RDF_FORMAT`, `PUBLISH_DIR` (or `--publish DIR`: copy the RDF to e.g. a new `lynx_dataset/processed_data/.../vX.Y` folder).
+- Optionally an `after_mappings` bash function for extra steps; `places.conf` uses it to run `add_missing_places.py` on the E53 output and normalize the latest person timeline.
+
+Each run writes `script/output_data/<dataset>/<date_time>/<source>/` and points `script/output_data/<dataset>/latest` to it; it ends by listing any person candidates to review. For a new dataset, copy a config file and add its name to `all.txt`.
 
 ## Authentication options
 

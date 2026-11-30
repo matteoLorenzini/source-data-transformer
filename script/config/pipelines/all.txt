@@ -1,0 +1,6 @@
+# Datasets run by: script/run_pipeline.sh --all   (one per line, in order; names of files in this folder)
+person
+scheda_catalogo
+us_sabaudia
+places        # after person: normalizes the person timeline
+artwork       # skipped until it has a source
