@@ -25,7 +25,7 @@ The pipeline runs in four stages. Each stage can be run on its own; the later on
 3. **XML to CIDOC-CRM RDF**: map the XML exports to RDF with YAML mapping files. See [Workflow 3](#workflow-3-xml-to-cidoc-crm-rdf).
 4. **Places**: add the places missing from the RDF, with English/Italian names and GeoNames coordinates. See [Workflow 4](#workflow-4-places).
 
-Input is read from Google Sheets (public or authenticated access) or from local `.xlsx` workbooks. Default output directory: `script/output_data` (git-ignored).
+Input is read from Google Sheets (public or authenticated access), local `.xlsx` workbooks, or UTF-8 `.csv` files. Default output directory: `script/output_data` (git-ignored).
 
 ## Repository layout
 
@@ -55,15 +55,16 @@ script/run_pipeline.sh --list                                   # datasets, sour
 script/run_pipeline.sh --all                                    # every dataset in all.txt
 script/run_pipeline.sh person us_sabaudia                       # some datasets
 script/run_pipeline.sh person --source ~/lynx/Person.xlsx --extract   # new spreadsheet, re-run entity extraction
+script/run_pipeline.sh person --source ~/lynx/Person.csv              # CSV -> XML -> RDF
 script/run_pipeline.sh us_sabaudia --source "~/lynx/US.xlsx::US_data_SAS2"   # one worksheet
 script/run_pipeline.sh --all --dry-run                          # only print the commands
 ```
 
-The supplied person, catalog, US and places configs use existing XML exports; `artwork` uses the workbook in `lynx_dataset/raw_data/artwork_ansaldi/csv/artwork.xlsx`. Change the paths in the configs if your data is elsewhere. The pipeline does not download Google Sheets or rerun entity extraction by default; `--extract` requires an `.xlsx` source and the separate entity-extraction project. The places enrichment step also needs the GeoNames dump and translation model described in Workflow 4.
+The supplied person, catalog and US configs use CSV sources; artwork uses `lynx_dataset/raw_data/artwork_ansaldi/csv/artwork.xlsx`. Each is transformed to XML before mapping to RDF. Places is skipped by `--all` until its CSV or workbook is configured in `places.conf`; alternatively run it with `--source /path/to/places.csv`. Change the paths in the configs if your data is elsewhere. The pipeline does not download Google Sheets or rerun entity extraction by default; `--extract` requires an `.xlsx` source and the separate entity-extraction project. The person configuration uses existing entity extraction and timeline files, which must be regenerated when the source changes. The places enrichment step also needs the GeoNames dump and translation model described in Workflow 4.
 
 A config sets:
 
-- `SOURCES`: one or more `.xlsx` workbooks (exported with `STYLESHEET`; every worksheet is processed, or one with `file.xlsx::Sheet`) or already exported `.xml` files. Globs are allowed; they skip the `_relations`, `_sample`, `_entities` and timeline files next to a main XML. `--source` replaces them for one run.
+- `SOURCES`: one or more `.xlsx` workbooks or UTF-8 `.csv` files (exported with `STYLESHEET`), or already exported `.xml` files. Every workbook worksheet is processed, or one with `file.xlsx::Sheet`. Globs are allowed; they skip the `_relations`, `_sample`, `_entities` and timeline files next to a main XML. `--source` replaces them for one run.
 - `MAPPINGS`: `<file in mappings/>:<input>` pairs, where the input is `main`, `relations` (`<name>_relations.xml`), `entities` (`<name>_entities.xml`), `timeline` (the reconciled timeline) or a path. To add a mapping, add a line.
 - Optionally `ENTITIES_JSON`, `TIMELINE_XML` (patterns with `{dir}` and `{stem}` of the source), `ENTITY_EXTRACTION_DIR` and `EXTRACT_FIELDS` for entity extraction (`--extract`) and person reconciliation, `RECONCILE_PERSONS`, `RDF_FORMAT`, `PUBLISH_DIR` (or `--publish DIR`: copy the RDF to e.g. a new `lynx_dataset/processed_data/.../vX.Y` folder).
 - Optionally an `after_mappings` bash function for extra steps; `places.conf` uses it to run `add_missing_places.py` on the E53 output and normalize the latest person timeline.
@@ -96,6 +97,8 @@ Process a downloaded `.xlsx` workbook without Google credentials or a network re
 ```bash
 uv run python download_drive_excel.py --file /path/to/US_Digitale_Rilevamento.xlsx --sheet-name US_data_SAS1 --output-dir /path/to/output --base-name Schede-Catalogo --stylesheet-map xslt/schede_us.xsl
 ```
+
+Use `--file /path/to/data.csv` to process a local UTF-8 CSV through the same stylesheet exports.
 
 Worksheet exports, including the sample XML and sample relations XML, are written under `<output-dir>/<base-name>/`. Omit `--sheet-name` to export every worksheet in the workbook.
 

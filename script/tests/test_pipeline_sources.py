@@ -1,0 +1,81 @@
+import csv
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from xml.etree import ElementTree
+
+from openpyxl import Workbook
+from rdflib import Graph, RDF, URIRef
+
+SCRIPT_DIR = Path(__file__).resolve().parent.parent
+
+
+class PipelineSourceTests(unittest.TestCase):
+    def test_csv_and_excel_are_exported_before_mapping(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            csv_path = root / "people.csv"
+            with csv_path.open("w", encoding="utf-8-sig", newline="") as stream:
+                writer = csv.writer(stream)
+                writer.writerow(["Unique_ID", "Name_Surname", "Biography"])
+                writer.writerow(["P1", "Ada Lovelace", "First line,\nsecond line"])
+
+            workbook_path = root / "people.xlsx"
+            workbook = Workbook()
+            workbook.active.title = "People"
+            workbook.active.append(["Unique_ID", "Name_Surname", "Biography"])
+            workbook.active.append(["P2", "Grace Hopper", "An account"])
+            workbook.save(workbook_path)
+            workbook.close()
+
+            config = root / "people.conf"
+            config.write_text(
+                f'STYLESHEET="{SCRIPT_DIR / "xslt/person.xsl"}"\n'
+                'MAPPINGS=("e21.yaml:main")\nRDF_FORMAT="xml"\n',
+                encoding="utf-8",
+            )
+            env = {**os.environ, "PIPELINE_PYTHON": sys.executable}
+            for source, sheet, person_id in (
+                (csv_path, "people", "P1"),
+                (workbook_path, "People", "P2"),
+            ):
+                with self.subTest(source=source.name):
+                    out = root / f"out-{source.suffix[1:]}"
+                    subprocess.run(
+                        [str(SCRIPT_DIR / "run_pipeline.sh"), str(config),
+                         "--source", str(source), "--out", str(out)],
+                        check=True, capture_output=True, text=True, env=env,
+                    )
+                    main_xml = out / "latest" / "xml" / "people" / f"{sheet}.xml"
+                    document = ElementTree.parse(main_xml)
+                    self.assertEqual(person_id, document.findtext("row/Unique_ID"))
+                    if source == csv_path:
+                        self.assertEqual("First line,\nsecond line", document.findtext("row/Biography"))
+                    graph = Graph().parse(out / "latest" / sheet / "e21.rdf")
+                    self.assertIn(
+                        (URIRef(f"http://www.lynx.com/resource/person/{person_id}"),
+                         RDF.type, URIRef("http://www.cidoc-crm.org/cidoc-crm/E21_Person")),
+                        graph,
+                    )
+
+    def test_csv_input_is_not_overwritten(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "export" / "people.csv"
+            source.parent.mkdir()
+            source.write_text("Unique_ID,Name_Surname\nP1,Ada Lovelace\n", encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT_DIR / "download_drive_excel.py"),
+                 "--file", str(source), "--output-dir", str(root), "--base-name", "export"],
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(0, result.returncode)
+            self.assertIn("would overwrite the input", result.stderr)
+            self.assertEqual("Unique_ID,Name_Surname\nP1,Ada Lovelace\n", source.read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()
