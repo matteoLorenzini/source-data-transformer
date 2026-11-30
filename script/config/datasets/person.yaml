@@ -1,0 +1,31 @@
+description: Persons of Sperlonga (sheet, persons found in the texts, artwork authors) -> E21 and timeline.
+
+# Spreadsheets exported to XML: .xlsx, .csv or Google Sheets URLs; PATH::Sheet for one worksheet;
+# globs allowed. xml_sources (already exported XML) are used with --from-xml or when sources is empty.
+sources:
+  - ${lynx_dataset}/raw_data/Sperlonga_Project/csv/Person/Person.csv
+stylesheet: xslt/person.xsl
+
+# Entity extraction (entity-extraction project): `lynx run person --extract` updates these files;
+# otherwise they are only read. {dir} and {stem}: folder and name of the source.
+entities:
+  fields: [Biography, Role, Contribution]
+  json: ${lynx_dataset}/raw_data/Sperlonga_Project/xml/Person/Person_entities_timeline.xml
+  timeline: ${lynx_dataset}/raw_data/Sperlonga_Project/xml/Person/Person_entities_timeline_timeline.xml
+
+# One persons XML: the sheet rows plus these lists (persons found in the texts, artwork authors).
+# Every person gets a Unique_ID; missing data come from the GND / Wikidata.
+persons:
+  lists:
+    - ${lynx_dataset}/raw_data/Sperlonga_Project/xml/Person/persons.xml
+    - ${lynx_dataset}/raw_data/artwork_ansaldi/xml/artwork.xml/google_sheet_export/person.xml
+  enrich: [gnd, wikidata]
+  languages: [it, en, de]
+
+# <file in mappings/>: <input>   inputs: main, relations, entities, timeline, persons
+mappings:
+  e21_persons.yaml: persons
+  e21_timeline.yaml: timeline
+
+format: xml
+publish:     # e.g. ${lynx_dataset}/processed_data/Sperlonga_Project/E21/v1.2

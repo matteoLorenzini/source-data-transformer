@@ -1,0 +1,19 @@
+description: Places and sites -> E53, plus the places of the person timelines (GeoNames).
+
+# No spreadsheet configured yet: the exported XML below is used. Add the CSV / workbook to
+# `sources` to start from the spreadsheet.
+sources: []
+xml_sources:
+  - ${lynx_dataset}/raw_data/Places_and_Sites/xml/places_and_sites.xml
+
+mappings:
+  e53.yaml: main
+
+# Missing places from GeoNames (geonames in lynx.yaml) and normalization of the latest person timeline.
+places:
+  mapping: e53.yaml
+  places_xml: ${lynx_dataset}/raw_data/Sperlonga_Project/xml/Person/places.xml
+  person_timeline: person
+
+format: xml          # the places step reads and writes RDF/XML
+publish:     # e.g. ${lynx_dataset}/processed_data/Places_and_Sites/E53/v1.3

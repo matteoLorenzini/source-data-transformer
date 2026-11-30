@@ -365,9 +365,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="XML to reconcile: entities XML (<name>_entities.xml), timeline XML, or persons.xml from entity-extraction.",
     )
     parser.add_argument("--out", type=Path, help="Output XML; defaults to <xml>_reconciled.xml. May equal --xml.")
-    parser.add_argument("--reconcile", type=Path, help="Reconciliation YAML (see config/person_reconciliation.yaml).")
+    parser.add_argument("--reconcile", type=Path, help="Reconciliation YAML (person_reconciliation.yaml in the registries folder).")
     parser.add_argument("--candidates", type=Path, help="CSV of possible matches to review; defaults to <out>_person_candidates.csv.")
-    parser.add_argument("--ids", type=Path, help="Id registry YAML (e.g. config/person_ids.yaml): unlinked persons get "
+    parser.add_argument("--ids", type=Path, help="Id registry YAML (person_ids.yaml in the registries folder): unlinked persons get "
                         "a random Unique_ID, stored there and reused on later runs.")
     parser.add_argument(
         "--fuzzy-threshold",

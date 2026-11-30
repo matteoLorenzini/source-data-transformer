@@ -1,6 +1,0 @@
-# Datasets run by: script/run_pipeline.sh --all   (one per line, in order; names of files in this folder)
-person
-scheda_catalogo
-us_sabaudia
-places        # skipped until a CSV or workbook source is configured
-artwork

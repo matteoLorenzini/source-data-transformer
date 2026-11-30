@@ -1,0 +1,256 @@
+"""Project and dataset configuration for ``lynx`` (config/lynx.yaml and config/datasets/*.yaml).
+
+``config/lynx.yaml`` holds what every dataset shares::
+
+    paths:                         # named folders, usable as ${name} in every value
+      lynx_dataset: ../../lynx_dataset
+      entity_extraction: ../../entity-extraction
+    output_dir: output_data        # results: <output_dir>/<dataset>/<date_time>/ and <dataset>/latest
+    registries: ${lynx_dataset}/registries   # person ids, authority ids, reconciliation files
+    geonames: ~/.cache/geonames/allCountries.txt
+    wikidata_contact: ""           # contact sent to Wikidata in the User-Agent
+    datasets: [person, scheda_catalogo, us_sabaudia, places, artwork]   # order of `lynx run --all`
+
+``config/datasets/<name>.yaml`` describes one dataset (see config/datasets/person.yaml).
+
+Relative paths are relative to the ``script`` folder; ``~`` is the home directory; ``${name}``
+is a path from ``paths``, ``${output_dir}`` or ``${registries}``. Unknown keys are errors, so a typo
+does not silently disable a step.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+SCRIPT_DIR = Path(__file__).resolve().parent.parent
+CONFIG_DIR = SCRIPT_DIR / "config"
+PROJECT_FILE = CONFIG_DIR / "lynx.yaml"
+DATASETS_DIR = CONFIG_DIR / "datasets"
+VARIABLE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
+
+# Registry files kept with the data (they decide URIs and links), by role.
+REGISTRY_FILES = {
+    "person_ids": "person_ids.yaml",
+    "person_authorities": "person_authorities.yaml",
+    "person_reconciliation": "person_reconciliation.yaml",
+    "place_reconciliation": "place_reconciliation.yaml",
+}
+FORMATS = {"xml": "rdf", "turtle": "ttl", "trig": "trig", "nt": "nt", "nquads": "nq"}
+MAPPING_INPUTS = {"main", "relations", "entities", "timeline", "persons"}
+
+
+class ConfigError(ValueError):
+    pass
+
+
+def load_yaml(path: Path) -> dict[str, Any]:
+    import yaml
+
+    try:
+        document = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except FileNotFoundError as exc:
+        raise ConfigError(f"Configuration file not found: {path}") from exc
+    except yaml.YAMLError as exc:
+        hint = ""
+        if "${" in path.read_text(encoding="utf-8"):
+            hint = ("\nHint: inside [ ] or { } a value with ${...} must be quoted: [\"${lynx_dataset}/a.csv\"], "
+                    "or write the list one item per line ( - ${lynx_dataset}/a.csv ).")
+        raise ConfigError(f"Invalid YAML in {path}: {exc}{hint}") from exc
+    if not isinstance(document, dict):
+        raise ConfigError(f"{path} must be a YAML mapping.")
+    return document
+
+
+def check_keys(where: str, document: dict[str, Any], allowed: set[str]) -> None:
+    unknown = sorted(set(document) - allowed)
+    if unknown:
+        raise ConfigError(f"{where}: unknown key(s) {', '.join(unknown)}; allowed: {', '.join(sorted(allowed))}")
+
+
+@dataclass
+class Project:
+    file: Path
+    variables: dict[str, str]
+    output_dir: Path
+    registries: Path
+    geonames: Path | None
+    wikidata_contact: str
+    datasets: list[str]
+
+    def expand(self, value: str) -> str:
+        def replace(match: re.Match) -> str:
+            name = match.group(1)
+            if name not in self.variables:
+                raise ConfigError(f"Unknown variable ${{{name}}} in {value!r}; known: {', '.join(sorted(self.variables))}")
+            return self.variables[name]
+
+        return VARIABLE.sub(replace, value)
+
+    def path(self, value: str | None) -> Path | None:
+        """A configured path: variables, ~, relative to the script folder. URLs are kept as they are."""
+
+        if value is None or str(value).strip() == "":
+            return None
+        return resolve_path(self.expand(str(value)))
+
+    def source(self, value: str) -> str:
+        """A source spec: a path (made absolute) or a URL, with an optional ::Sheet suffix."""
+
+        text = self.expand(str(value))
+        location, separator, sheet = text.partition("::")
+        if is_url(location):
+            return text
+        return str(resolve_path(location)) + (separator + sheet if separator else "")
+
+    def registry(self, role: str) -> Path:
+        return self.registries / REGISTRY_FILES[role]
+
+    def dataset_file(self, name: str) -> Path:
+        candidate = Path(name)
+        if candidate.suffix in {".yaml", ".yml"} and candidate.is_file():
+            return candidate.resolve()
+        path = DATASETS_DIR / f"{name}.yaml"
+        if not path.is_file():
+            known = ", ".join(sorted(p.stem for p in DATASETS_DIR.glob("*.yaml")))
+            raise ConfigError(f"Unknown dataset {name!r}; known: {known}")
+        return path
+
+
+def is_url(value: str) -> bool:
+    return value.startswith(("http://", "https://"))
+
+
+def resolve_path(value: str) -> Path:
+    """Absolute, normalized path (``..`` removed, symlinks and glob characters kept)."""
+
+    path = Path(value).expanduser()
+    if not path.is_absolute():
+        path = SCRIPT_DIR / path
+    return Path(os.path.normpath(path))
+
+
+def load_project(file: Path = PROJECT_FILE, output_dir: str | None = None) -> Project:
+    document = load_yaml(file)
+    check_keys(str(file), document, {"paths", "output_dir", "registries", "geonames", "wikidata_contact", "datasets"})
+    variables: dict[str, str] = {}
+    project = Project(file, variables, SCRIPT_DIR, SCRIPT_DIR, None, "", [])
+    for name, value in (document.get("paths") or {}).items():
+        variables[name] = str(project.path(str(value)))
+    output = output_dir or document.get("output_dir") or "output_data"
+    project.output_dir = project.path(output)
+    variables["output_dir"] = str(project.output_dir)
+    project.registries = project.path(document.get("registries") or "config")
+    variables["registries"] = str(project.registries)
+    project.geonames = project.path(document.get("geonames"))
+    project.wikidata_contact = str(document.get("wikidata_contact") or "")
+    project.datasets = [str(name) for name in document.get("datasets") or []]
+    return project
+
+
+# --- datasets -------------------------------------------------------------------------------------
+
+@dataclass
+class Entities:
+    fields: list[str]
+    json: str                      # path pattern with {dir} / {stem} of the source
+    timeline: str
+
+
+@dataclass
+class Persons:
+    lists: list[Path]
+    enrich: list[str]
+    languages: list[str]
+
+
+@dataclass
+class Places:
+    mapping: str
+    places_xml: Path | None
+    person_timeline: str           # dataset whose latest e21_timeline is normalized
+
+
+@dataclass
+class Dataset:
+    name: str
+    file: Path
+    sources: list[str]
+    xml_sources: list[str]
+    stylesheet: Path | None
+    sheet: str
+    entities: Entities | None
+    persons: Persons | None
+    mappings: list[tuple[str, str]]          # (mapping file in mappings/, input)
+    places: Places | None
+    format: str
+    publish: Path | None
+    description: str = ""
+    notes: list[str] = field(default_factory=list)
+
+
+DATASET_KEYS = {"description", "sources", "xml_sources", "stylesheet", "sheet", "entities", "persons",
+                "mappings", "places", "format", "publish"}
+
+
+def load_dataset(project: Project, name: str) -> Dataset:
+    file = project.dataset_file(name)
+    document = load_yaml(file)
+    where = f"{file.name}"
+    check_keys(where, document, DATASET_KEYS)
+
+    def as_list(key: str) -> list[Any]:
+        value = document.get(key) or []
+        if not isinstance(value, list):
+            raise ConfigError(f"{where}: {key} must be a list.")
+        return value
+
+    entities = None
+    if document.get("entities"):
+        section = document["entities"]
+        check_keys(f"{where} entities", section, {"fields", "json", "timeline"})
+        entities = Entities([str(f) for f in section.get("fields") or []],
+                            project.expand(str(section.get("json") or "")), project.expand(str(section.get("timeline") or "")))
+    persons = None
+    if document.get("persons"):
+        section = document["persons"]
+        check_keys(f"{where} persons", section, {"lists", "enrich", "languages"})
+        enrich = [str(s) for s in section.get("enrich") or []]
+        unknown = set(enrich) - {"gnd", "wikidata"}
+        if unknown:
+            raise ConfigError(f"{where}: persons.enrich accepts gnd and wikidata, not {', '.join(sorted(unknown))}")
+        persons = Persons([project.path(p) for p in section.get("lists") or []], enrich,
+                          [str(l) for l in section.get("languages") or ["it", "en", "de"]])
+    mappings: list[tuple[str, str]] = []
+    raw_mappings = document.get("mappings") or {}
+    if not isinstance(raw_mappings, dict):
+        raise ConfigError(f"{where}: mappings must be a mapping of <file in mappings/>: <input>.")
+    for mapping, source in raw_mappings.items():
+        mapping_path = SCRIPT_DIR / "mappings" / str(mapping)
+        if not mapping_path.is_file():
+            raise ConfigError(f"{where}: mapping not found: mappings/{mapping}")
+        if str(source) not in MAPPING_INPUTS:
+            raise ConfigError(f"{where}: input of {mapping} must be one of {', '.join(sorted(MAPPING_INPUTS))}")
+        mappings.append((str(mapping), str(source)))
+    places = None
+    if document.get("places"):
+        section = document["places"]
+        check_keys(f"{where} places", section, {"mapping", "places_xml", "person_timeline"})
+        places = Places(str(section.get("mapping") or "e53.yaml"), project.path(section.get("places_xml")),
+                        str(section.get("person_timeline") or "person"))
+    rdf_format = str(document.get("format") or "xml")
+    if rdf_format not in FORMATS:
+        raise ConfigError(f"{where}: format must be one of {', '.join(FORMATS)}")
+    return Dataset(
+        name=file.stem, file=file,
+        sources=[project.source(s) for s in as_list("sources")],
+        xml_sources=[project.source(s) for s in as_list("xml_sources")],
+        stylesheet=project.path(document.get("stylesheet")),
+        sheet=str(document.get("sheet") or ""),
+        entities=entities, persons=persons, mappings=mappings, places=places,
+        format=rdf_format, publish=project.path(document.get("publish")),
+        description=str(document.get("description") or ""),
+    )

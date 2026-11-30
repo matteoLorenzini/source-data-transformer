@@ -28,6 +28,17 @@ SCRIPT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_OUTPUT_DIR = SCRIPT_DIR / "output_data"
 
 
+def default_person_reconciliation() -> Path:
+    """person_reconciliation.yaml in the registries folder of config/lynx.yaml (script/config without it)."""
+
+    try:
+        from .project import load_project
+
+        return load_project().registry("person_reconciliation")
+    except Exception:
+        return SCRIPT_DIR / "config" / "person_reconciliation.yaml"
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Download a Google Sheet and export each worksheet to CSV and XML.")
     parser.add_argument(
@@ -93,9 +104,9 @@ def build_parser() -> argparse.ArgumentParser:
         "--reconcile-persons",
         type=Path,
         nargs="?",
-        const=SCRIPT_DIR / "config" / "person_reconciliation.yaml",
+        const=default_person_reconciliation(),
         help="With --entities: link the persons of <name>_entities.xml to the spreadsheet persons (Unique_ID). "
-        "Optional reconciliation YAML; defaults to config/person_reconciliation.yaml. "
+        "Optional reconciliation YAML; defaults to person_reconciliation.yaml in the registries folder of lynx.yaml. "
         "Possible matches are written to <name>_entities_person_candidates.csv.",
     )
     parser.add_argument(
