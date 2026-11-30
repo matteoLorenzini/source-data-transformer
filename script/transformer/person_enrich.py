@@ -33,6 +33,7 @@ import argparse
 import csv
 import json
 import logging
+import os
 import re
 import time
 import urllib.error
@@ -50,7 +51,15 @@ LOGGER = logging.getLogger(__name__)
 GND_SEARCH = "https://lobid.org/gnd/search"
 GND_RECORD = "https://lobid.org/gnd/{id}.json"
 WIKIDATA_API = "https://www.wikidata.org/w/api.php"
-USER_AGENT = "source-data-transformer/1.0 (Lynx, IMT School for Advanced Studies Lucca; person enrichment)"
+# Wikimedia asks for a User-Agent with contact information (URL or email) and throttles the others:
+# https://meta.wikimedia.org/wiki/User-Agent_policy. --contact (or PERSON_ENRICH_CONTACT) adds yours.
+DEFAULT_CONTACT = "https://github.com/matteoLorenzini/source-data-transformer"
+USER_AGENT = "source-data-transformer-person-enrichment/1.1 ({contact}) python-urllib"
+# Seconds between two requests to the same host (Wikidata asks for no parallel, unhurried requests).
+HOST_PAUSE = {"www.wikidata.org": 1.0, "lobid.org": 0.3}
+RETRY_STATUS = {429, 502, 503, 504}
+MAX_RETRIES = 5
+MAX_WAIT = 120
 AUTHORITIES = ("gnd", "wikidata")          # search order: the GND record points to its Wikidata item
 FILL_ORDER = ("wikidata", "gnd")           # fill order: Wikidata labels follow --languages, GND labels are German
 DATA_FIELDS = ("birth_date", "birth_place", "death_date", "death_place")
@@ -64,28 +73,50 @@ YEAR = re.compile(r"(?<!\d)(\d{3,4})(?!\d)")
 # --- HTTP with a cache -------------------------------------------------------------------------
 
 class Http:
-    """GET JSON with a file cache; ``offline`` answers only from the cache."""
+    """GET JSON with a file cache, polite pacing per host and retries.
 
-    def __init__(self, cache_path: Path | None = None, offline: bool = False, pause: float = 0.2,
-                 opener: Callable[[str], Any] | None = None):
+    ``offline`` answers only from the cache. On HTTP 429/5xx it waits as the server asks
+    (Retry-After) or with exponential backoff, up to MAX_RETRIES times. Only successful answers
+    are cached, so a failed request is retried on the next run.
+    """
+
+    def __init__(self, cache_path: Path | None = None, offline: bool = False, pause: float | None = None,
+                 opener: Callable[[str], Any] | None = None, contact: str = "", sleep: Callable[[float], None] = time.sleep):
         self.cache_path = cache_path
         self.offline = offline
-        self.pause = pause
+        self.pause = pause                       # None: HOST_PAUSE per host
         self.opener = opener or self._open
+        self.user_agent = USER_AGENT.format(contact=contact or os.environ.get("PERSON_ENRICH_CONTACT") or DEFAULT_CONTACT)
+        self.sleep = sleep
         self.cache: dict[str, Any] = {}
-        self.changed = False
+        self.changed = 0
         self.requests = 0
+        self.failed = 0
+        self.last: dict[str, float] = {}
         if cache_path is not None and cache_path.is_file():
             try:
                 self.cache = json.loads(cache_path.read_text(encoding="utf-8"))
             except json.JSONDecodeError:
                 LOGGER.warning("Ignoring unreadable cache %s", cache_path)
 
-    @staticmethod
-    def _open(url: str) -> Any:
-        request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+    def _open(self, url: str) -> Any:
+        request = urllib.request.Request(url, headers={"User-Agent": self.user_agent, "Accept": "application/json"})
         with urllib.request.urlopen(request, timeout=30) as response:
             return json.loads(response.read().decode("utf-8"))
+
+    def _wait_turn(self, host: str) -> None:
+        pause = self.pause if self.pause is not None else HOST_PAUSE.get(host, 0.5)
+        elapsed = time.monotonic() - self.last.get(host, -1e9)
+        if elapsed < pause:
+            self.sleep(pause - elapsed)
+        self.last[host] = time.monotonic()
+
+    @staticmethod
+    def _retry_after(exc: Exception, attempt: int) -> float:
+        value = getattr(exc, "headers", None) and exc.headers.get("Retry-After")
+        if value and str(value).strip().isdigit():
+            return min(float(value), MAX_WAIT)
+        return min(5 * 2 ** (attempt - 1), MAX_WAIT)          # 5, 10, 20, 40, 80 s
 
     def get(self, base: str, params: dict[str, str] | None = None) -> Any:
         url = base + ("?" + urllib.parse.urlencode(sorted(params.items())) if params else "")
@@ -93,27 +124,39 @@ class Http:
             return self.cache[url]
         if self.offline:
             return None
-        for attempt in (1, 2):
+        host = urllib.parse.urlparse(url).netloc
+        for attempt in range(1, MAX_RETRIES + 2):
+            self._wait_turn(host)
+            self.requests += 1
             try:
-                if self.requests:
-                    time.sleep(self.pause)
-                self.requests += 1
                 data = self.opener(url)
                 break
+            except urllib.error.HTTPError as exc:
+                if exc.code not in RETRY_STATUS or attempt > MAX_RETRIES:
+                    return self._failed(url, exc)
+                wait = self._retry_after(exc, attempt)
+                LOGGER.info("HTTP %s from %s, waiting %.0f s (retry %d/%d)", exc.code, host, wait, attempt, MAX_RETRIES)
+                self.sleep(wait)
             except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
-                if attempt == 2:
-                    LOGGER.warning("Request failed, skipped: %s (%s)", url, exc)
-                    return None
-                time.sleep(2)
+                if attempt >= 2:
+                    return self._failed(url, exc)
+                self.sleep(5)
         self.cache[url] = data
-        self.changed = True
+        self.changed += 1
+        if self.changed >= 20:              # keep what was fetched if the run is interrupted
+            self.save()
         return data
+
+    def _failed(self, url: str, exc: Exception) -> None:
+        self.failed += 1
+        LOGGER.warning("Request failed, skipped: %s (%s)", url, exc)
+        return None
 
     def save(self) -> None:
         if self.cache_path is not None and self.changed:
             self.cache_path.parent.mkdir(parents=True, exist_ok=True)
             self.cache_path.write_text(json.dumps(self.cache, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
-            self.changed = False
+            self.changed = 0
 
 
 # --- normalized authority records ---------------------------------------------------------------
@@ -330,11 +373,10 @@ class Wikidata:
         return [parse_wikidata(entities[qid], labels, self.languages) for qid in ids if qid in entities]
 
     def search(self, name: str) -> list[Record]:
-        ids: list[str] = []
-        for language in self.languages[:2]:
-            data = self.http.get(WIKIDATA_API, {"action": "wbsearchentities", "search": name, "language": language,
-                                                "type": "item", "limit": "10", "format": "json"})
-            ids += [hit["id"] for hit in (data or {}).get("search", []) if hit.get("id") not in ids]
+        # One search: names of persons are the same in every language; aliases are matched too.
+        data = self.http.get(WIKIDATA_API, {"action": "wbsearchentities", "search": name, "language": self.languages[0],
+                                            "uselang": self.languages[0], "type": "item", "limit": "10", "format": "json"})
+        ids = list(dict.fromkeys(hit["id"] for hit in (data or {}).get("search", []) if hit.get("id")))
         return self._records(ids) if ids else []
 
     def get(self, identifier: str) -> Record | None:
@@ -379,12 +421,14 @@ def choose(records: list[Record], name: str, birth: int | None, death: int | Non
 class EnrichResult:
     accepted: dict[str, int] = field(default_factory=dict)
     filled: int = 0
+    failed_requests: int = 0
     candidates: list[dict[str, str]] = field(default_factory=list)
     conflicts: list[dict[str, str]] = field(default_factory=list)
 
     def __str__(self) -> str:
         found = ", ".join(f"{authority}: {self.accepted.get(authority, 0)}" for authority in AUTHORITIES)
-        return f"linked {found}; {self.filled} values filled"
+        failed = f"; {self.failed_requests} request(s) failed, run again to retry them" if self.failed_requests else ""
+        return f"linked {found}; {self.filled} values filled{failed}"
 
 
 class AuthorityRegistry:
@@ -580,8 +624,9 @@ def enrich_file(
     candidates_path: Path | None = None,
     conflicts_path: Path | None = None,
     http: Http | None = None,
+    contact: str = "",
 ) -> EnrichResult:
-    http = http or Http(cache_path, offline)
+    http = http or Http(cache_path, offline, contact=contact)
     sources: dict[str, Any] = {}
     if "gnd" in authorities:
         sources["gnd"] = Gnd(http)
@@ -591,6 +636,7 @@ def enrich_file(
     tree = parse(xml_path)
     try:
         result = Enricher(sources, registry).enrich(tree.getroot())
+        result.failed_requests = http.failed
     finally:
         http.save()
         registry.save()
@@ -613,6 +659,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--languages", default="it,en,de", help="Wikidata label languages, in order (default it,en,de).")
     parser.add_argument("--cache", type=Path, help="JSON cache of the HTTP answers.")
     parser.add_argument("--offline", action="store_true", help="No requests: only the registry and the cache.")
+    parser.add_argument("--contact", default="", help="Contact (URL or email) for the User-Agent sent to Wikidata; "
+                        f"default $PERSON_ENRICH_CONTACT or {DEFAULT_CONTACT}.")
     parser.add_argument("--candidates", type=Path, help="CSV of candidates to review; defaults to <out>_authority_candidates.csv.")
     parser.add_argument("--conflicts", type=Path, help="CSV of differing values; defaults to <out>_conflicts.csv.")
     parser.add_argument("-v", "--verbose", action="store_true", help="Detailed logging.")
@@ -632,7 +680,7 @@ def main(argv: Iterable[str] | None = None) -> int:
     conflicts = args.conflicts or args.out.with_name(f"{args.out.stem}_conflicts.csv")
     try:
         result = enrich_file(args.xml, args.out, args.authorities, authorities, languages, args.cache,
-                             args.offline, candidates, conflicts)
+                             args.offline, candidates, conflicts, contact=args.contact)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(f"Wrote {args.out}: {result}")
