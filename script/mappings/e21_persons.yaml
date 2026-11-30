@@ -13,7 +13,10 @@
 #   biography    P67i_is_referred_to_by E73_Information_Object (P2_has_type biography)
 #   contribution P67i_is_referred_to_by E73_Information_Object (P2_has_type contribution)
 #   role         P2_has_type E55_Type (the role statement of the spreadsheet)
-#   occupation   P2_has_type E55_Type type/occupation/{id} (as e21_timeline.yaml)
+#   occupation   P2_has_type E55_Type type/occupation/{id} (as e21_timeline.yaml), rdfs:label @label
+#   authority    P1_is_identified_by E42_Identifier (P2_has_type gnd / wikidata) and owl:sameAs the
+#                GND / Wikidata URI (enrich_persons.py); birth and death places with @gnd / @wikidata
+#                get owl:sameAs too
 #
 # Birth and death are mapped when either the place or the date is known.
 name: Persons_merged
@@ -21,6 +24,8 @@ source: main
 namespaces:
   crm: http://www.cidoc-crm.org/cidoc-crm/
   lynx: http://www.lynx.com/resource/
+  gnd: https://d-nb.info/gnd/
+  wd: http://www.wikidata.org/entity/
 generators:
   URIwithType:
     pattern: '{type}'
@@ -52,6 +57,15 @@ generators:
   lynxType:
     pattern: type/{kind}/{id}
     prefix: lynx
+  authority-identifier:
+    pattern: person/{uri}/identifier/{type}
+    prefix: lynx
+  gndEntity:
+    pattern: '{id}'
+    prefix: gnd
+  wikidataEntity:
+    pattern: '{id}'
+    prefix: wd
 rules:
 - domain: /persons/person
   entity:
@@ -254,3 +268,67 @@ rules:
           kind:
             const: occupation
           id: '@id'
+      label: '@label'
+  # Authority ids (enrich_persons.py)
+  - range: authority
+    predicate: crm:P1_is_identified_by
+    entity:
+      types:
+      - crm:E42_Identifier
+      uri:
+        generator: authority-identifier
+        args:
+          uri: ../@uri
+          type: '@type'
+      label: '@id'
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type: '@type'
+  - range: authority[@type='gnd']
+    predicate: owl:sameAs
+    entity:
+      types: []
+      uri:
+        generator: gndEntity
+        args:
+          id: '@id'
+  - range: authority[@type='wikidata']
+    predicate: owl:sameAs
+    entity:
+      types: []
+      uri:
+        generator: wikidataEntity
+        args:
+          id: '@id'
+# Birth and death places found in the GND / Wikidata: owl:sameAs their authority URI
+- domain: /persons/person/*[self::birth_place or self::death_place][@gnd or @wikidata]
+  entity:
+    types:
+    - crm:E53_Place
+    uri:
+      generator: lynx-place
+      args:
+        id: text()
+  links:
+  - range: 'self::*[@gnd]'
+    predicate: owl:sameAs
+    entity:
+      types: []
+      uri:
+        generator: gndEntity
+        args:
+          id: '@gnd'
+  - range: 'self::*[@wikidata]'
+    predicate: owl:sameAs
+    entity:
+      types: []
+      uri:
+        generator: wikidataEntity
+        args:
+          id: '@wikidata'

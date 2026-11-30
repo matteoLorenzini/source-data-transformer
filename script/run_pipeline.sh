@@ -19,6 +19,7 @@
 #   --format FMT       RDF format: xml, turtle, trig, nt, nquads
 #   --out DIR          output root (default: script/output_data/<dataset>)
 #   --publish DIR      also copy the RDF files to DIR (e.g. a new lynx_dataset/processed_data/.../vX.Y)
+#   --offline          person enrichment without network: only the authority registry and the cache
 #   --dry-run          print the commands without running them
 #   -h, --help         this help
 
@@ -30,7 +31,7 @@ PIPELINES_DIR="$SCRIPT_DIR/config/pipelines"
 info() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
 warn() { printf '\033[1;33m%s\033[0m\n' "$*"; }
 fail() { printf '\n\033[1;31mERROR: %s\033[0m\n' "$*" >&2; exit 1; }
-usage() { sed -n 2,25p "$SELF"; }
+usage() { sed -n 2,26p "$SELF"; }
 abspath() { local p="${1/#\~/$HOME}"; [[ "$p" = /* ]] && echo "$p" || echo "$PWD/$p"; }
 
 find_config() {
@@ -46,7 +47,7 @@ CONFIGS=()
 OPTIONS=()          # forwarded when several configs are run
 CLI_SOURCES=()
 CLI_FORMAT="" CLI_OUT="" CLI_PUBLISH=""
-EXTRACT=0 DRY_RUN=0 ALL=0 LIST=0
+EXTRACT=0 DRY_RUN=0 ALL=0 LIST=0 OFFLINE=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --source) CLI_SOURCES+=("$(abspath "$2")"); OPTIONS+=("$1" "$2"); shift 2 ;;
@@ -55,6 +56,7 @@ while [[ $# -gt 0 ]]; do
     --out) CLI_OUT="$(abspath "$2")"; OPTIONS+=("$1" "$2"); shift 2 ;;
     --publish) CLI_PUBLISH="$(abspath "$2")"; OPTIONS+=("$1" "$2"); shift 2 ;;
     --dry-run) DRY_RUN=1; OPTIONS+=("$1"); shift ;;
+    --offline) OFFLINE=1; OPTIONS+=("$1"); shift ;;
     --all) ALL=1; shift ;;
     --list) LIST=1; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -117,6 +119,9 @@ TIMELINE_XML=""
 PERSONS_XML=""
 EXTRA_PERSONS=()
 PERSON_IDS=""
+ENRICH_SOURCES=""
+ENRICH_LANGUAGES="it,en,de"
+PERSON_AUTHORITIES=""
 RECONCILE_PERSONS=""
 MAPPINGS=()
 RDF_FORMAT="xml"
@@ -235,6 +240,20 @@ process_unit() {
     [[ -n "$PERSON_IDS" ]] && args+=(--ids "$PERSON_IDS")
     info "[$STEM] merge persons (sheet + texts + other lists)"
     run "${PY[@]}" merge_persons.py "${args[@]}"
+
+    # Missing data from the GND / Wikidata (ENRICH_SOURCES, e.g. "gnd,wikidata").
+    if [[ -n "$ENRICH_SOURCES" ]]; then
+      local enriched="$UNIT_DIR/persons_enriched.xml"
+      args=(--xml "$persons_merged" --out "$enriched" --sources "$ENRICH_SOURCES" --languages "$ENRICH_LANGUAGES"
+            --cache "$OUT_ROOT/cache/authorities.json"
+            --candidates "$UNIT_DIR/persons_authority_candidates.csv"
+            --conflicts "$UNIT_DIR/persons_enriched_conflicts.csv")
+      [[ -n "$PERSON_AUTHORITIES" ]] && args+=(--authorities "$(rel "$PERSON_AUTHORITIES")")
+      [[ $OFFLINE -eq 1 ]] && args+=(--offline)
+      info "[$STEM] enrich persons from $ENRICH_SOURCES$([[ $OFFLINE -eq 1 ]] && echo ' (offline)')"
+      run "${PY[@]}" enrich_persons.py "${args[@]}"
+      persons_merged="$enriched"
+    fi
   fi
 
   info "[$STEM] XML -> RDF ($RDF_FORMAT)"
@@ -333,6 +352,10 @@ ln -sfn "$(basename "$RUN_DIR")" "$OUT_ROOT/latest"
 info "Done '$DATASET': $RUN_DIR (also $OUT_ROOT/latest)"
 for file in "${ALL_OUTPUTS[@]}"; do echo "   ${file#$RUN_DIR/}"; done
 shopt -s nullglob
+for csv in "$RUN_DIR"/*/*_authority_candidates.csv; do
+  rows=$(( $(wc -l < "$csv") - 1 ))
+  [[ $rows -gt 0 ]] && warn "   $rows GND/Wikidata candidate(s) to review in ${csv#$RUN_DIR/}: confirm them in ${PERSON_AUTHORITIES:-config/person_authorities.yaml}"
+done
 for csv in "$RUN_DIR"/*/*_conflicts.csv; do
   rows=$(( $(wc -l < "$csv") - 1 ))
   [[ $rows -gt 0 ]] && warn "   $rows differing value(s) between sources in ${csv#$RUN_DIR/} (the first source is kept)"
