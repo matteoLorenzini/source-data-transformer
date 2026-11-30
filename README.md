@@ -71,7 +71,7 @@ A config sets:
 - Optionally `ENTITIES_JSON`, `TIMELINE_XML` (patterns with `{dir}` and `{stem}` of the source), `ENTITY_EXTRACTION_DIR` and `EXTRACT_FIELDS` for entity extraction (`--extract`) and person reconciliation, `RECONCILE_PERSONS`, `RDF_FORMAT`, `PUBLISH_DIR` (or `--publish DIR`: copy the RDF to e.g. a new `lynx_dataset/processed_data/.../vX.Y` folder).
 - Optionally an `after_mappings` bash function for extra steps; `places.conf` uses it to run `add_missing_places.py` on the E53 output and normalize the latest person timeline.
 
-Each run writes `script/output_data/<dataset>/<date_time>/<source>/` and points `script/output_data/<dataset>/latest` to it; it ends by listing any person candidates to review. For a new dataset, copy a config file and add its name to `all.txt`.
+Each run writes `<OUTPUT_DIR>/<dataset>/<date_time>/<source>/` and points `<OUTPUT_DIR>/<dataset>/latest` to it; it ends by listing any person candidates to review. `OUTPUT_DIR` is set once for all the datasets in `script/config/pipelines/common.conf` (absolute, `~/...`, or relative to that folder; default `script/output_data`), and can be changed for one run with `--output-dir DIR` or `$PIPELINE_OUTPUT_DIR`; `--out DIR` sets the folder of a single dataset. Configs can refer to other results through `$OUTPUT_DIR` (`places.conf` reads `$OUTPUT_DIR/person/latest/...`). For a new dataset, copy a config file and add its name to `all.txt`.
 
 ## Authentication options
 
@@ -199,7 +199,7 @@ uv run python enrich_persons.py --xml persons_merged.xml --out persons_enriched.
 - Filled values have `source="wikidata"` or `source="gnd"`; places also keep their ids (`wikidata="Q..."`, `gnd="..."`). Wikidata labels follow `--languages` (default `it,en,de`, occupations in English first, as the extracted ones); GND labels are German, so Wikidata is used first. Each accepted id is written as `<authority type="gnd|wikidata" id="..."/>`, which `e21_persons.yaml` maps to an `E42_Identifier` and `owl:sameAs`; places with ids also get `owl:sameAs`.
 - HTTP answers are cached (`--cache`, saved every 20 answers too); `--offline` makes no requests and uses only the registry and the cache. Requests to the same host are spaced (Wikidata 1 s, lobid 0.3 s); on HTTP 429 or 5xx the step waits as the server asks (`Retry-After`) or 5, 10, 20, 40, 80 s, then skips the request with a warning. Failed requests are not cached: run again to retry only those. The User-Agent carries a contact, as the Wikimedia policy asks: `--contact` (or `ENRICH_CONTACT` in `person.conf`, or `$PERSON_ENRICH_CONTACT`), by default this repository's URL.
 
-In the person pipeline the step runs after the merge when `ENRICH_SOURCES` is set in `person.conf` (`gnd,wikidata`); `PERSON_AUTHORITIES` is the registry, the cache is `script/output_data/person/cache/authorities.json`, and `script/run_pipeline.sh person --offline` skips the network.
+In the person pipeline the step runs after the merge when `ENRICH_SOURCES` is set in `person.conf` (`gnd,wikidata`); `PERSON_AUTHORITIES` is the registry, the cache is `<OUTPUT_DIR>/person/cache/authorities.json`, and `script/run_pipeline.sh person --offline` skips the network.
 
 ## Workflow 3: XML to CIDOC-CRM RDF
 
