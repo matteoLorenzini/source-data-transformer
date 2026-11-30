@@ -10,6 +10,10 @@
 #   birth  E67_Birth / death E69_Death
 #   all    P2_has_type E55_Type, P4_has_time-span E52_Time-Span (P82a / P82b), P7_took_place_at E53_Place,
 #          P67i_is_referred_to_by E33_Linguistic_Object (the source sentence)
+#
+# Participants: run reconcile_persons.py on the timeline XML first. A participant with @unique_id
+# (linked to a spreadsheet row) becomes person/{unique_id}, the same node as the e21.yaml person, and
+# gets no extra label; a participant without it stays person/by-name/{id}, labelled with its text.
 name: Person_timeline
 source: main
 namespaces:
@@ -222,6 +226,22 @@ rules:
           id: '@id'
       label: text()
   - range: participant
+    when:
+      exists: '@unique_id'
+    predicate: crm:P11_had_participant
+    entity:
+      types:
+      - crm:E21_Person
+      uri:
+        generator: URIwithTypeAndId
+        args:
+          type:
+            const: person
+          id: '@unique_id'
+  - range: participant
+    when:
+      not:
+        exists: '@unique_id'
     predicate: crm:P11_had_participant
     entity:
       types:
@@ -232,6 +252,45 @@ rules:
           id: '@id'
       label: text()
   - range: participant
+    when:
+      exists: '@unique_id'
+    through:
+    - predicate: crm:P01i_is_domain_of
+      entity:
+        types:
+        - crm:PC14_carried_out_by
+        uri:
+          generator: participation
+          args:
+            person: ../../../unique_id/text()
+            entry: ../@id
+            participant: '@id'
+        additional:
+        - predicate: crm:P14.1_in_the_role_of
+          entity:
+            types:
+            - crm:E55_Type
+            uri:
+              generator: lynxType
+              args:
+                kind:
+                  const: participant-role
+                id: '@role'
+            label: '@role'
+    predicate: crm:P02_has_range
+    entity:
+      types:
+      - crm:E21_Person
+      uri:
+        generator: URIwithTypeAndId
+        args:
+          type:
+            const: person
+          id: '@unique_id'
+  - range: participant
+    when:
+      not:
+        exists: '@unique_id'
     through:
     - predicate: crm:P01i_is_domain_of
       entity:
@@ -453,6 +512,22 @@ rules:
           id: '@id'
       label: text()
   - range: participant
+    when:
+      exists: '@unique_id'
+    predicate: crm:P11_had_participant
+    entity:
+      types:
+      - crm:E21_Person
+      uri:
+        generator: URIwithTypeAndId
+        args:
+          type:
+            const: person
+          id: '@unique_id'
+  - range: participant
+    when:
+      not:
+        exists: '@unique_id'
     predicate: crm:P11_had_participant
     entity:
       types:
@@ -463,6 +538,45 @@ rules:
           id: '@id'
       label: text()
   - range: participant
+    when:
+      exists: '@unique_id'
+    through:
+    - predicate: crm:P01i_is_domain_of
+      entity:
+        types:
+        - crm:PC14_carried_out_by
+        uri:
+          generator: participation
+          args:
+            person: ../../../unique_id/text()
+            entry: ../@id
+            participant: '@id'
+        additional:
+        - predicate: crm:P14.1_in_the_role_of
+          entity:
+            types:
+            - crm:E55_Type
+            uri:
+              generator: lynxType
+              args:
+                kind:
+                  const: participant-role
+                id: '@role'
+            label: '@role'
+    predicate: crm:P02_has_range
+    entity:
+      types:
+      - crm:E21_Person
+      uri:
+        generator: URIwithTypeAndId
+        args:
+          type:
+            const: person
+          id: '@unique_id'
+  - range: participant
+    when:
+      not:
+        exists: '@unique_id'
     through:
     - predicate: crm:P01i_is_domain_of
       entity:
