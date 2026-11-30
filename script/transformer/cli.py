@@ -20,6 +20,7 @@ from .google_drive import (
     print_credentials_help,
     resolve_access_token,
 )
+from .person_reconciliation import default_candidates_path, reconcile_file
 from .source_xml import rows_to_source_xml, sanitize_filename, worksheet_to_source_xml
 from .xslt_runner import load_stylesheet, load_stylesheet_mapping, write_source_exports
 
@@ -87,6 +88,15 @@ def build_parser() -> argparse.ArgumentParser:
         "--entities",
         type=Path,
         help="JSON from the entity-extraction project; writes <name>_entities.xml with the entities of each row.",
+    )
+    parser.add_argument(
+        "--reconcile-persons",
+        type=Path,
+        nargs="?",
+        const=SCRIPT_DIR / "config" / "person_reconciliation.yaml",
+        help="With --entities: link the persons of <name>_entities.xml to the spreadsheet persons (Unique_ID). "
+        "Optional reconciliation YAML; defaults to config/person_reconciliation.yaml. "
+        "Possible matches are written to <name>_entities_person_candidates.csv.",
     )
     parser.add_argument(
         "--rdf-mapping",
@@ -172,6 +182,12 @@ def main(argv: Iterable[str] | None = None) -> int:
         except (OSError, ValueError) as exc:
             parser.error(str(exc))
 
+    if args.reconcile_persons is not None:
+        if entity_store is None:
+            parser.error("--reconcile-persons requires --entities")
+        if not args.reconcile_persons.is_file():
+            parser.error(f"Person reconciliation file does not exist: {args.reconcile_persons}")
+
     rdf_mappings = []
     if args.rdf_mapping:
         from .rdf_mapper import export_rdf, load_mapping, serialization_format
@@ -189,6 +205,12 @@ def main(argv: Iterable[str] | None = None) -> int:
             entities_path = xml_path.with_name(f"{xml_path.stem}_entities{xml_path.suffix}")
             if write_entity_tables(source_root, entities_path):
                 print(f"Writing entities to {entities_path}...")
+                if args.reconcile_persons is not None:
+                    candidates_path = default_candidates_path(entities_path)
+                    summary = reconcile_file(
+                        xml_path, entities_path, entities_path, args.reconcile_persons, candidates_path
+                    )
+                    print(f"Reconciled persons in {entities_path} ({summary}); candidates in {candidates_path}")
         for rdf_mapping in rdf_mappings:
             export_rdf(rdf_mapping, xml_path, args.rdf_format)
 
