@@ -17,18 +17,18 @@
 #   bash aggiorna_person_reconciliation.sh [--repo PERCORSO] [--dataset PERCORSO_LYNX_DATASET] [--force] [--push]
 #
 #   --repo      cartella di source-data-transformer (default: cartella corrente)
-#   --dataset   cartella di lynx_dataset: prova la pipeline su raw_data/Sperlonga_Project/raw/person/xml
+#   --dataset   cartella di lynx_dataset: prova la pipeline su raw_data/Sperlonga_Project/xml/Person
 #   --force     se il branch person-reconciliation esiste già, lo cancella e lo ricrea
 #   --push      alla fine fa git push del branch su origin (poi apri la PR su GitHub)
-
+ 
 set -euo pipefail
-
+ 
 BRANCH="person-reconciliation"
 REPO="$PWD"
 DATASET=""
 FORCE=0
 PUSH=0
-
+ 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --repo) REPO="$2"; shift 2 ;;
@@ -39,11 +39,11 @@ while [[ $# -gt 0 ]]; do
     *) echo "Opzione sconosciuta: $1 (usa --help)" >&2; exit 1 ;;
   esac
 done
-
+ 
 SCRIPT_PATH="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
 info() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
 fail() { printf '\n\033[1;31mERRORE: %s\033[0m\n' "$*" >&2; exit 1; }
-
+ 
 # --- 1. controlli -------------------------------------------------------------
 info "Controllo il repository in $REPO"
 cd "$REPO"
@@ -54,7 +54,7 @@ cd "$(git rev-parse --show-toplevel)"
 # Questo script può trovarsi nel repo (salvato o committato lì): non conta come modifica.
 [[ -z "$(git status --porcelain -- . ':!aggiorna_person_reconciliation.sh')" ]] \
   || fail "Ci sono modifiche non salvate. Fai commit o 'git stash' e rilancia."
-
+ 
 # --- 2. branch ----------------------------------------------------------------
 BASE="$(git rev-parse --abbrev-ref HEAD)"
 if [[ "$BASE" == "$BRANCH" ]]; then
@@ -70,7 +70,7 @@ if git show-ref --verify --quiet "refs/heads/$BRANCH"; then
 fi
 info "Creo il branch $BRANCH da $BASE"
 git switch -q -c "$BRANCH"
-
+ 
 # --- 3. applico il commit -----------------------------------------------------
 info "Applico le modifiche"
 if ! sed -n '/^__LYNX_PATCH_BEGIN__$/,/^__LYNX_PATCH_END__$/{//!p}' "$SCRIPT_PATH" | git am --3way --quiet; then
@@ -87,7 +87,7 @@ if git ls-files --error-unmatch aggiorna_person_reconciliation.sh >/dev/null 2>&
 fi
 git --no-pager log --format='Commit %h: %s' "$BASE"..HEAD
 git --no-pager diff --stat "$BASE" HEAD
-
+ 
 # --- 4. test ------------------------------------------------------------------
 if command -v uv >/dev/null 2>&1; then
   info "Installo le dipendenze ed eseguo i test"
@@ -100,20 +100,20 @@ else
   echo "uv non trovato: salto i test. Installalo (https://docs.astral.sh/uv/) e lancia:"
   echo "  cd script && uv run python -m unittest discover -s tests"
 fi
-
+ 
 # --- 5. prova della pipeline sui dati di lynx_dataset (opzionale) ------------
 if [[ -n "$DATASET" ]]; then
-  XML_DIR="$(cd "$DATASET" && pwd)/raw_data/Sperlonga_Project/raw/person/xml"
+  XML_DIR="$(cd "$DATASET" && pwd)/raw_data/Sperlonga_Project/xml/Person"
   [[ -f "$XML_DIR/Person.xml" && -f "$XML_DIR/Person_entities_timeline_timeline.xml" ]] \
     || fail "Non trovo Person.xml e Person_entities_timeline_timeline.xml in $XML_DIR"
   info "Provo la pipeline Person (i file di lynx_dataset non vengono modificati)"
   script/run_pipeline.sh person --source "$XML_DIR/Person.xml"
 fi
-
+ 
 if [[ ${REMOVED_INSTALLER:-0} -eq 1 && -f aggiorna_person_reconciliation.sh ]]; then
   echo "Nota: aggiorna_person_reconciliation.sh non è più nel repo; puoi cancellare la copia che resta nella cartella."
 fi
-
+ 
 # --- 6. push (opzionale) ------------------------------------------------------
 if [[ $PUSH -eq 1 ]]; then
   info "Push del branch su origin"
@@ -125,21 +125,21 @@ else
   echo "Per annullare:    git switch $BASE && git branch -D $BRANCH"
 fi
 exit 0
-
+ 
 # Sotto questa riga ci sono i commit da applicare: non modificarli.
 : <<'__LYNX_PATCH_END__'
 __LYNX_PATCH_BEGIN__
-From cd1270da7866b97cb7917b636b5a1ed1a244f2a9 Mon Sep 17 00:00:00 2001
+From a4c6e46d6f3c7b7ab2ec24a5f208789c38d81cbf Mon Sep 17 00:00:00 2001
 From: matteoLorenzini <matteo-lorenzini@outlook.it>
 Date: Mon, 30 Nov 2026 07:13:22 +0100
 Subject: [PATCH 1/2] Reconcile extracted persons with spreadsheet persons
-
+ 
 Mentioned persons from entity extraction got person/by-name/{id} URIs and
 were never linked to the spreadsheet persons (person/{Unique_ID}). Add a
 reconciliation step (exact/config matches, candidates CSV for initials,
 fuzzy and ambiguous names), wire it into the CLI, and make e21_timeline.yaml
 use person/{unique_id} for reconciled participants.
-
+ 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01KfxCYZjwN9QjQUbiHuuPx3
 ---
@@ -155,7 +155,7 @@ Claude-Session: https://claude.ai/code/session_01KfxCYZjwN9QjQUbiHuuPx3
  create mode 100644 script/reconcile_persons.py
  create mode 100644 script/tests/test_person_reconciliation.py
  create mode 100644 script/transformer/person_reconciliation.py
-
+ 
 diff --git a/README.md b/README.md
 index ba56fa3..510d801 100755
 --- a/README.md
@@ -1063,44 +1063,49 @@ index 0000000..98deb68
 +    return 0
 -- 
 2.43.0
-
-
-From d83def88abcbeb48b61bbf90b4617d45a54233de Mon Sep 17 00:00:00 2001
+ 
+ 
+From 35141bac0edf1aca9152160b5c476238c09abebb Mon Sep 17 00:00:00 2001
 From: matteoLorenzini <matteo-lorenzini@outlook.it>
 Date: Mon, 30 Nov 2026 13:40:47 +0100
-Subject: [PATCH 2/2] Add run_pipeline.sh to re-run the dataset pipelines from
- config files
-
-run_pipeline.sh runs, for each dataset configured in config/pipelines/, the
-optional entity extraction, the export of one or more workbooks (every
-worksheet, or one), person reconciliation of the timeline, the listed
-mappings and optional extra steps (after_mappings), writing each run to a
-dated folder with a latest link. --all runs the datasets in all.txt.
-Configs are provided for person, scheda_catalogo, us_sabaudia, places
-(with add_missing_places.py) and artwork.
-
+Subject: [PATCH 2/2] Add run_pipeline.sh to run the dataset pipelines from the
+ spreadsheets
+ 
+run_pipeline.sh runs, for each dataset configured in config/pipelines/,
+the export of local workbooks or Google Sheets to XML (every worksheet, or
+one), the optional entity extraction, person reconciliation of the
+timeline, the listed mappings and optional extra steps (after_mappings),
+writing each run to a dated folder with a latest link. Without
+spreadsheets, or with --from-xml, it starts from the exported XML.
+--all runs the datasets in all.txt; common.conf holds the shared paths
+and Google credentials. Configs are provided for person,
+scheda_catalogo, us_sabaudia, places (with add_missing_places.py) and
+artwork.
+ 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01KfxCYZjwN9QjQUbiHuuPx3
 ---
- README.md                                    |  23 ++
+ README.md                                    |  28 ++
  script/config/pipelines/all.txt              |   6 +
- script/config/pipelines/artwork.conf         |  12 +
- script/config/pipelines/person.conf          |  31 ++
- script/config/pipelines/places.conf          |  44 +++
- script/config/pipelines/scheda_catalogo.conf |  15 +
- script/config/pipelines/us_sabaudia.conf     |  17 +
- script/run_pipeline.sh                       | 310 +++++++++++++++++++
- 8 files changed, 458 insertions(+)
+ script/config/pipelines/artwork.conf         |  18 +
+ script/config/pipelines/common.conf          |  10 +
+ script/config/pipelines/person.conf          |  33 ++
+ script/config/pipelines/places.conf          |  49 +++
+ script/config/pipelines/scheda_catalogo.conf |  19 +
+ script/config/pipelines/us_sabaudia.conf     |  21 ++
+ script/run_pipeline.sh                       | 377 +++++++++++++++++++
+ 9 files changed, 561 insertions(+)
  create mode 100644 script/config/pipelines/all.txt
  create mode 100644 script/config/pipelines/artwork.conf
+ create mode 100644 script/config/pipelines/common.conf
  create mode 100644 script/config/pipelines/person.conf
  create mode 100644 script/config/pipelines/places.conf
  create mode 100644 script/config/pipelines/scheda_catalogo.conf
  create mode 100644 script/config/pipelines/us_sabaudia.conf
  create mode 100755 script/run_pipeline.sh
-
+ 
 diff --git a/README.md b/README.md
-index 510d801..42c6214 100755
+index 510d801..725e0b6 100755
 --- a/README.md
 +++ b/README.md
 @@ -35,6 +35,7 @@ script/
@@ -1111,38 +1116,43 @@ index 510d801..42c6214 100755
    transformer/              Implementation package (see Code layout)
    xslt/                     XSLT stylesheets used by workflow 1
    mappings/                 YAML XML-to-CIDOC-CRM mappings used by workflow 3
-@@ -43,6 +44,28 @@ script/
+@@ -43,6 +44,33 @@ script/
    tests/                    Unit tests
  ```
  
 +## Running the dataset pipelines
 +
-+`script/run_pipeline.sh` runs every step of a dataset and can be re-run whenever a spreadsheet, the entities, a reconciliation file or a mapping changes. Each dataset has a config file in `script/config/pipelines/` (bash syntax; relative paths are relative to the config file); `all.txt` lists the datasets run by `--all`, in order. The provided configs (`person`, `scheda_catalogo`, `us_sabaudia`, `places`, `artwork`) assume `source-data-transformer`, `lynx_dataset` and `entity-extraction` are cloned side by side.
++`script/run_pipeline.sh` runs every step of a dataset, from the spreadsheet to the RDF: spreadsheet to XML (workflow 1), entity extraction (optional), person reconciliation, the mappings (workflow 3) and extra steps such as the places (workflow 4). Re-run it whenever a spreadsheet, the entities, a reconciliation file or a mapping changes.
++
++Each dataset has a config file in `script/config/pipelines/` (bash syntax; relative paths are relative to that folder). `common.conf` holds what they share: the paths of `lynx_dataset` and `entity-extraction` (by default cloned next to this repository) and the Google credentials. `all.txt` lists the datasets run by `--all`, in order. Configs are provided for `person`, `scheda_catalogo`, `us_sabaudia`, `places` and `artwork`.
 +
 +```bash
-+script/run_pipeline.sh --list                                   # datasets, sources and mappings
-+script/run_pipeline.sh --all                                    # every dataset in all.txt
-+script/run_pipeline.sh person us_sabaudia                       # some datasets
-+script/run_pipeline.sh person --source ~/lynx/Person.xlsx --extract   # new spreadsheet, re-run entity extraction
-+script/run_pipeline.sh us_sabaudia --source "~/lynx/US.xlsx::US_data_SAS2"   # one worksheet
-+script/run_pipeline.sh --all --dry-run                          # only print the commands
++script/run_pipeline.sh --list                                    # datasets, spreadsheets, XML and mappings
++script/run_pipeline.sh --all                                     # every dataset in all.txt
++script/run_pipeline.sh person us_sabaudia                        # some datasets
++script/run_pipeline.sh person --extract                          # also re-run entity extraction
++script/run_pipeline.sh person --source ~/lynx/Person.xlsx        # another spreadsheet, this run only
++script/run_pipeline.sh us_sabaudia --source "https://docs.google.com/spreadsheets/d/<ID>/edit::US_data_SAS2"
++script/run_pipeline.sh --all --from-xml                          # skip the export, use the exported XML
++script/run_pipeline.sh --all --dry-run                           # only print the commands
 +```
 +
 +A config sets:
 +
-+- `SOURCES`: one or more `.xlsx` workbooks (exported with `STYLESHEET`; every worksheet is processed, or one with `file.xlsx::Sheet`) or already exported `.xml` files. Globs are allowed; they skip the `_relations`, `_sample`, `_entities` and timeline files next to a main XML. `--source` replaces them for one run.
++- `SPREADSHEETS`: local `.xlsx` workbooks or Google Sheets URLs, exported to XML with `STYLESHEET`. Every worksheet is processed separately; `::Sheet` selects one. Several entries and globs are allowed. Private sheets use `GOOGLE_SERVICE_ACCOUNT_JSON` from `common.conf` or the `GOOGLE_ACCESS_TOKEN` environment variable.
++- `XML_SOURCES`: already exported main XML files, used when `SPREADSHEETS` is empty or with `--from-xml`. Globs skip the `_relations`, `_sample`, `_entities` and timeline files next to a main XML.
 +- `MAPPINGS`: `<file in mappings/>:<input>` pairs, where the input is `main`, `relations` (`<name>_relations.xml`), `entities` (`<name>_entities.xml`), `timeline` (the reconciled timeline) or a path. To add a mapping, add a line.
-+- Optionally `ENTITIES_JSON`, `TIMELINE_XML` (patterns with `{dir}` and `{stem}` of the source), `ENTITY_EXTRACTION_DIR` and `EXTRACT_FIELDS` for entity extraction (`--extract`) and person reconciliation, `RECONCILE_PERSONS`, `RDF_FORMAT`, `PUBLISH_DIR` (or `--publish DIR`: copy the RDF to e.g. a new `lynx_dataset/processed_data/.../vX.Y` folder).
++- Optionally `EXTRACT_FIELDS`, `ENTITIES_JSON` and `TIMELINE_XML` for entity extraction and person reconciliation (`{dir}` and `{stem}` are the folder and name of the source); `--extract` runs `extract_entities.py` on the spreadsheets and updates these files (cached cells are not extracted again). Also `RECONCILE_PERSONS`, `RDF_FORMAT`, and `PUBLISH_DIR` (or `--publish DIR`) to copy the RDF to e.g. a new `lynx_dataset/processed_data/.../vX.Y` folder.
 +- Optionally an `after_mappings` bash function for extra steps; `places.conf` uses it to run `add_missing_places.py` on the E53 output and normalize the latest person timeline.
 +
-+Each run writes `script/output_data/<dataset>/<date_time>/<source>/` and points `script/output_data/<dataset>/latest` to it; it ends by listing any person candidates to review. For a new dataset, copy a config file and add its name to `all.txt`.
++Each run writes `script/output_data/<dataset>/<date_time>/` (the exported XML in `xml/`, the RDF in one folder per worksheet) and points `script/output_data/<dataset>/latest` to it. It stops with the failing command if a step fails, and ends by listing any person candidates to review. For a new dataset, copy a config file and add its name to `all.txt`.
 +
  ## Authentication options
  
  For private Google Sheets, the script supports:
 diff --git a/script/config/pipelines/all.txt b/script/config/pipelines/all.txt
 new file mode 100644
-index 0000000..ad90b79
+index 0000000..d0e1dc0
 --- /dev/null
 +++ b/script/config/pipelines/all.txt
 @@ -0,0 +1,6 @@
@@ -1151,17 +1161,23 @@ index 0000000..ad90b79
 +scheda_catalogo
 +us_sabaudia
 +places        # after person: normalizes the person timeline
-+artwork       # skipped until it has a source
++artwork
 diff --git a/script/config/pipelines/artwork.conf b/script/config/pipelines/artwork.conf
 new file mode 100644
-index 0000000..1755f46
+index 0000000..5cc8525
 --- /dev/null
 +++ b/script/config/pipelines/artwork.conf
-@@ -0,0 +1,12 @@
-+# Artworks -> E22. Bash syntax. Relative paths are relative to this file. See person.conf.
-+# No source in lynx_dataset yet: run with --source /path/to/Artwork.xlsx or fill SOURCES.
+@@ -0,0 +1,18 @@
++# Artworks (Ansaldi collection) -> E22.
++# Bash syntax; see person.conf for all the options and common.conf for the shared paths.
++# artwork.xsl also writes person.xml (the authors) next to each exported main XML.
 +
-+SOURCES=()
++SPREADSHEETS=(
++  "$LYNX_DATASET/raw_data/artwork_ansaldi/csv/artwork.xlsx"
++)
++XML_SOURCES=(
++  "$LYNX_DATASET/raw_data/artwork_ansaldi/xml/Foglio1.xml"
++)
 +STYLESHEET="../../xslt/artwork.xsl"
 +
 +MAPPINGS=(
@@ -1169,32 +1185,50 @@ index 0000000..1755f46
 +)
 +
 +RDF_FORMAT="xml"
-+PUBLISH_DIR=""
++PUBLISH_DIR=""   # e.g. $LYNX_DATASET/processed_data/artwork_ansaldi/RDF
+diff --git a/script/config/pipelines/common.conf b/script/config/pipelines/common.conf
+new file mode 100644
+index 0000000..6cbf07b
+--- /dev/null
++++ b/script/config/pipelines/common.conf
+@@ -0,0 +1,10 @@
++# Settings shared by every pipeline, read before each <dataset>.conf (bash syntax).
++# Relative paths are relative to this folder; ~ is your home directory.
++
++# The other repositories, cloned next to source-data-transformer.
++LYNX_DATASET="../../../../lynx_dataset"
++ENTITY_EXTRACTION_DIR="../../../../entity-extraction"
++
++# Private Google Sheets: path of a service account key JSON (or export GOOGLE_ACCESS_TOKEN instead).
++# Public sheets need nothing. See: script/download_drive_excel.py --credentials-help
++GOOGLE_SERVICE_ACCOUNT_JSON=""
 diff --git a/script/config/pipelines/person.conf b/script/config/pipelines/person.conf
 new file mode 100644
-index 0000000..e4d573b
+index 0000000..f96f65e
 --- /dev/null
 +++ b/script/config/pipelines/person.conf
-@@ -0,0 +1,31 @@
+@@ -0,0 +1,33 @@
 +# Person (Sperlonga): spreadsheet persons + timeline from entity-extraction -> E21.
-+# Bash syntax. Relative paths are relative to this file; {dir} and {stem} are the directory and
-+# file name (without extension) of each source. Command-line options override these values.
++# Bash syntax; see common.conf for the shared paths. Relative paths are relative to this folder.
 +
-+# Sources: .xlsx (exported with STYLESHEET; add ::Sheet for one worksheet) or already exported .xml.
-+# Several files and globs are allowed, e.g. ../../../../lynx_dataset/raw_data/*/raw/person/xml/Person.xml
-+SOURCES=(
-+  "../../../../lynx_dataset/raw_data/Sperlonga_Project/raw/person/xml/Person.xml"
++# Spreadsheets to export (step Excel -> XML): local .xlsx files or Google Sheets URLs; add ::Sheet to
++# export only one worksheet. Several entries and globs are allowed. When this list is empty, or with
++# --from-xml, the pipeline starts from XML_SOURCES (XML already exported in lynx_dataset).
++SPREADSHEETS=(
++  # "~/lynx/Person.xlsx"
++  # "https://docs.google.com/spreadsheets/d/<FILE_ID>/edit"
++)
++XML_SOURCES=(
++  "$LYNX_DATASET/raw_data/Sperlonga_Project/xml/Person/Person.xml"
 +)
 +STYLESHEET="../../xslt/person.xsl"
 +
-+# Entity extraction (--extract runs it on .xlsx sources; cached cells are not extracted again).
-+ENTITY_EXTRACTION_DIR="../../../../entity-extraction"
++# Entity extraction: --extract runs GLiNER on the spreadsheets (cached cells are not extracted again)
++# and updates these two files, which you can then commit in lynx_dataset. Without --extract they are
++# only read. The JSON cache is the file named *_entities_timeline.xml in lynx_dataset.
 +EXTRACT_FIELDS=(Biography Role Contribution)
-+# Names as they are in lynx_dataset today (the JSON cache is called *_entities_timeline.xml).
-+# If you rename it to Person_entities.json, use "{dir}/{stem}_entities.json" and
-+# "{dir}/{stem}_entities_timeline.xml" instead.
-+ENTITIES_JSON="{dir}/{stem}_entities_timeline.xml"
-+TIMELINE_XML="{dir}/{stem}_entities_timeline_timeline.xml"
++ENTITIES_JSON="$LYNX_DATASET/raw_data/Sperlonga_Project/xml/Person/Person_entities_timeline.xml"
++TIMELINE_XML="$LYNX_DATASET/raw_data/Sperlonga_Project/xml/Person/Person_entities_timeline_timeline.xml"
 +
 +# Manual person matches (reconcile:) and homonyms (distinct:).
 +RECONCILE_PERSONS="../person_reconciliation.yaml"
@@ -1206,30 +1240,35 @@ index 0000000..e4d573b
 +)
 +
 +RDF_FORMAT="xml"
-+PUBLISH_DIR=""   # e.g. ../../../../lynx_dataset/processed_data/Sperlonga_Project/E21/v1.2
++PUBLISH_DIR=""   # e.g. $LYNX_DATASET/processed_data/Sperlonga_Project/E21/v1.2 (latest: v1.1)
 diff --git a/script/config/pipelines/places.conf b/script/config/pipelines/places.conf
 new file mode 100644
-index 0000000..4c00d6d
+index 0000000..7091b37
 --- /dev/null
 +++ b/script/config/pipelines/places.conf
-@@ -0,0 +1,44 @@
+@@ -0,0 +1,49 @@
 +# Places and sites -> E53, then the places found in the person timelines (add_missing_places.py).
-+# Bash syntax. Relative paths are relative to this file. See person.conf for all the options.
++# Bash syntax; see person.conf for all the options and common.conf for the shared paths.
 +# Run it after person (see all.txt): it also normalizes the latest person timeline RDF.
 +
-+SOURCES=(
-+  "../../../../lynx_dataset/raw_data/Places_and_Sites/xml/places_and_sites.xml"
++SPREADSHEETS=(
++  # "~/lynx/Places_and_Sites.xlsx"
++  # "https://docs.google.com/spreadsheets/d/<FILE_ID>/edit"
 +)
++XML_SOURCES=(
++  "$LYNX_DATASET/raw_data/Places_and_Sites/xml/places_and_sites.xml"
++)
++STYLESHEET=""      # default.xsl; set it if places have their own stylesheet
 +
 +MAPPINGS=(
 +  "e53.yaml:main"
 +)
 +
 +RDF_FORMAT="xml"   # add_missing_places.py reads and writes RDF/XML
-+PUBLISH_DIR=""     # e.g. ../../../../lynx_dataset/processed_data/Places_and_Sites/E53/v1.3
++PUBLISH_DIR=""     # e.g. $LYNX_DATASET/processed_data/Places_and_Sites/E53/v1.3 (latest: v1.2)
 +
 +# Inputs of the extra step.
-+PLACES_XML="../../../../lynx_dataset/raw_data/Sperlonga_Project/raw/person/xml/places.xml"
++PLACES_XML="$LYNX_DATASET/raw_data/Sperlonga_Project/xml/Person/places.xml"
 +GEONAMES="~/.cache/geonames/allCountries.txt"
 +PLACE_RECONCILE="../place_reconciliation.yaml"
 +PERSON_TIMELINE_RDF="../../output_data/person/latest/*/e21_timeline.rdf"
@@ -1259,15 +1298,19 @@ index 0000000..4c00d6d
 +}
 diff --git a/script/config/pipelines/scheda_catalogo.conf b/script/config/pipelines/scheda_catalogo.conf
 new file mode 100644
-index 0000000..0ad9dc0
+index 0000000..63f7c14
 --- /dev/null
 +++ b/script/config/pipelines/scheda_catalogo.conf
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,19 @@
 +# Scheda Catalogo (Sperlonga) -> E18 objects and their relations.
-+# Bash syntax. Relative paths are relative to this file. See person.conf for all the options.
++# Bash syntax; see person.conf for all the options and common.conf for the shared paths.
 +
-+SOURCES=(
-+  "../../../../lynx_dataset/raw_data/Sperlonga_Project/raw/scheda_catalogo/xml/Scheda_Catalogo_-_Scheda_Catalogo.xml"
++SPREADSHEETS=(
++  # "~/lynx/Scheda_Catalogo.xlsx"
++  # "https://docs.google.com/spreadsheets/d/<FILE_ID>/edit"
++)
++XML_SOURCES=(
++  "$LYNX_DATASET/raw_data/Sperlonga_Project/xml/Scheda_Catalogo/Scheda_Catalogo_-_Scheda_Catalogo.xml"
 +)
 +STYLESHEET="../../xslt/default.xsl"
 +
@@ -1277,20 +1320,24 @@ index 0000000..0ad9dc0
 +)
 +
 +RDF_FORMAT="xml"
-+PUBLISH_DIR=""   # e.g. ../../../../lynx_dataset/processed_data/Sperlonga_Project/E18/v1.3
++PUBLISH_DIR=""   # e.g. $LYNX_DATASET/processed_data/Sperlonga_Project/E18/v1.3 (latest: v1.2)
 diff --git a/script/config/pipelines/us_sabaudia.conf b/script/config/pipelines/us_sabaudia.conf
 new file mode 100644
-index 0000000..6ecd5e6
+index 0000000..1961b75
 --- /dev/null
 +++ b/script/config/pipelines/us_sabaudia.conf
-@@ -0,0 +1,17 @@
+@@ -0,0 +1,21 @@
 +# Schede US (Sabaudia) -> A8 stratigraphic units and their relations.
-+# Bash syntax. Relative paths are relative to this file. See person.conf for all the options.
-+# With the workbook as source, every worksheet (US_data_SAS1, SAS2, ...) is processed separately:
-+#   SOURCES=("~/lynx/US_Digitale_Rilevamento.xlsx")   or one sheet: "...xlsx::US_data_SAS1"
++# Bash syntax; see person.conf for all the options and common.conf for the shared paths.
++# Every worksheet of the workbook (US_data_SAS1, SAS2, ...) is processed separately; add ::Sheet
++# to process only one.
 +
-+SOURCES=(
-+  "../../../../lynx_dataset/raw_data/Sabaudia_Project/raw/xml/US_data_SAS*.xml"
++SPREADSHEETS=(
++  # "~/lynx/US_Digitale_Rilevamento.xlsx"
++  # "https://docs.google.com/spreadsheets/d/<FILE_ID>/edit"
++)
++XML_SOURCES=(
++  "$LYNX_DATASET/raw_data/Sabaudia_Project/xml/US/US_data_SAS*.xml"
 +)
 +STYLESHEET="../../xslt/schede_us.xsl"
 +
@@ -1300,38 +1347,42 @@ index 0000000..6ecd5e6
 +)
 +
 +RDF_FORMAT="xml"
-+PUBLISH_DIR=""   # e.g. ../../../../lynx_dataset/processed_data/Sabaudia_Project/A8_A2/v1.2
++PUBLISH_DIR=""   # e.g. $LYNX_DATASET/processed_data/Sabaudia_Project/A8_A2/v1.2 (latest: v1.1)
 diff --git a/script/run_pipeline.sh b/script/run_pipeline.sh
 new file mode 100755
-index 0000000..2370f7d
+index 0000000..42a9e6e
 --- /dev/null
 +++ b/script/run_pipeline.sh
-@@ -0,0 +1,310 @@
+@@ -0,0 +1,377 @@
 +#!/usr/bin/env bash
-+# Run dataset pipelines end to end: spreadsheets or XML -> (entities, person reconciliation) -> RDF -> extra steps.
++# Run dataset pipelines end to end:
++#   spreadsheet (local .xlsx or Google Sheets) -> XML -> (entities, person reconciliation) -> RDF -> extra steps.
 +#
-+# Each dataset has a config file in config/pipelines/<dataset>.conf. config/pipelines/all.txt lists the
-+# datasets run by --all, in order. Re-run whenever a spreadsheet, the entities, a reconciliation file or a
-+# mapping changes: every run writes a new dated folder and output_data/<dataset>/latest points to it.
++# Each dataset has a config file in config/pipelines/<dataset>.conf; config/pipelines/common.conf holds
++# what they share (paths of the other repositories, Google credentials) and all.txt the datasets run by
++# --all, in order. Re-run whenever a spreadsheet, the entities, a reconciliation file or a mapping
++# changes: every run writes a new dated folder and output_data/<dataset>/latest points to it.
 +#
 +# Usage (from any directory):
 +#   script/run_pipeline.sh person                        one dataset (config/pipelines/person.conf)
 +#   script/run_pipeline.sh person us_sabaudia            several datasets, in this order
 +#   script/run_pipeline.sh --all                         every dataset in config/pipelines/all.txt
 +#   script/run_pipeline.sh path/to/other.conf            a config file outside config/pipelines
-+#   script/run_pipeline.sh --list                        list the datasets and their sources
++#   script/run_pipeline.sh --list                        datasets, sources and mappings
 +#
 +# Options (override the config file):
-+#   --source PATH      source to process instead of SOURCES; repeatable. A .xlsx is exported first
-+#                      (PATH.xlsx::Sheet for one worksheet), a .xml is used as it is. Globs are allowed.
-+#   --extract          run entity-extraction on .xlsx sources first (needs ENTITY_EXTRACTION_DIR)
++#   --source SRC       source to process instead of the configured ones; repeatable. SRC is a local
++#                      .xlsx, a Google Sheets URL, or an exported .xml; add ::Sheet for one worksheet.
++#   --from-xml         use the configured XML_SOURCES even when SPREADSHEETS is set (skip the export)
++#   --extract          run entity-extraction on the spreadsheets first (needs ENTITY_EXTRACTION_DIR)
 +#   --format FMT       RDF format: xml, turtle, trig, nt, nquads
 +#   --out DIR          output root (default: script/output_data/<dataset>)
 +#   --publish DIR      also copy the RDF files to DIR (e.g. a new lynx_dataset/processed_data/.../vX.Y)
 +#   --dry-run          print the commands without running them
 +#   -h, --help         this help
 +
-+set -euo pipefail
++set -Eeuo pipefail
++trap 'status=$?; [[ $status -eq 141 ]] && exit 141; printf "\n\033[1;31mERROR: step failed (exit %s): %s\033[0m\n" "$status" "$BASH_COMMAND" >&2; exit "$status"' ERR
 +
 +SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 +SELF="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
@@ -1339,11 +1390,12 @@ index 0000000..2370f7d
 +info() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
 +warn() { printf '\033[1;33m%s\033[0m\n' "$*"; }
 +fail() { printf '\n\033[1;31mERROR: %s\033[0m\n' "$*" >&2; exit 1; }
-+usage() { sed -n 2,25p "$SELF"; }
-+abspath() { local p="${1/#\~/$HOME}"; [[ "$p" = /* ]] && echo "$p" || echo "$PWD/$p"; }
++usage() { sed -n 2,27p "$SELF"; }
++is_url() { [[ "$1" == http://* || "$1" == https://* ]]; }
++abspath() { local p="${1/#\~/$HOME}"; { is_url "$p" || [[ "$p" = /* ]]; } && echo "$p" || echo "$PWD/$p"; }
 +
 +find_config() {
-+  local name="$1"
++  local name="$1" candidate
 +  for candidate in "$name" "$PIPELINES_DIR/$name" "$PIPELINES_DIR/$name.conf"; do
 +    [[ -f "$candidate" ]] && { abspath "$candidate"; return 0; }
 +  done
@@ -1352,13 +1404,14 @@ index 0000000..2370f7d
 +
 +# --- arguments ---------------------------------------------------------------------------------
 +CONFIGS=()
-+OPTIONS=()          # forwarded when several configs are run
++OPTIONS=()          # forwarded when several datasets are run
 +CLI_SOURCES=()
 +CLI_FORMAT="" CLI_OUT="" CLI_PUBLISH=""
-+EXTRACT=0 DRY_RUN=0 ALL=0 LIST=0
++EXTRACT=0 DRY_RUN=0 ALL=0 LIST=0 FROM_XML=0
 +while [[ $# -gt 0 ]]; do
 +  case "$1" in
 +    --source) CLI_SOURCES+=("$(abspath "$2")"); OPTIONS+=("$1" "$2"); shift 2 ;;
++    --from-xml) FROM_XML=1; OPTIONS+=("$1"); shift ;;
 +    --extract) EXTRACT=1; OPTIONS+=("$1"); shift ;;
 +    --format) CLI_FORMAT="$2"; OPTIONS+=("$1" "$2"); shift 2 ;;
 +    --out) CLI_OUT="$(abspath "$2")"; OPTIONS+=("$1" "$2"); shift 2 ;;
@@ -1371,23 +1424,38 @@ index 0000000..2370f7d
 +    *) CONFIGS+=("$1"); shift ;;
 +  esac
 +done
++[[ $EXTRACT -eq 1 && $FROM_XML -eq 1 ]] && fail "--extract and --from-xml cannot be combined"
 +
-+if [[ $ALL -eq 1 || $LIST -eq 1 ]]; then
-+  [[ ${#CONFIGS[@]} -eq 0 ]] || fail "--all/--list cannot be combined with dataset names"
++if [[ $ALL -eq 1 || $LIST -eq 1 ]] && [[ ${#CONFIGS[@]} -eq 0 ]]; then
 +  [[ -f "$PIPELINES_DIR/all.txt" ]] || fail "Missing $PIPELINES_DIR/all.txt"
 +  mapfile -t CONFIGS < <(sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$PIPELINES_DIR/all.txt")
++elif [[ $ALL -eq 1 ]]; then
++  fail "--all cannot be combined with dataset names"
 +fi
 +[[ ${#CONFIGS[@]} -gt 0 ]] || { usage; exit 1; }
++
++load_config() {   # defaults, then common.conf, then the dataset config
++  CONFIG="$(find_config "$1")"
++  CONFIG_DIR="$(dirname "$CONFIG")"
++  DATASET="$(basename "$CONFIG" .conf)"
++  SPREADSHEETS=() XML_SOURCES=() SHEET_NAME="" STYLESHEET=""
++  ENTITY_EXTRACTION_DIR="" EXTRACT_FIELDS=() ENTITIES_JSON="" TIMELINE_XML="" RECONCILE_PERSONS=""
++  MAPPINGS=() RDF_FORMAT="xml" OUT_ROOT="" PUBLISH_DIR="" GOOGLE_SERVICE_ACCOUNT_JSON=""
++  unset -f after_mappings
++  # shellcheck source=/dev/null
++  [[ -f "$CONFIG_DIR/common.conf" && "$CONFIG" != "$CONFIG_DIR/common.conf" ]] && source "$CONFIG_DIR/common.conf"
++  # shellcheck source=/dev/null
++  source "$CONFIG"
++}
 +
 +if [[ $LIST -eq 1 ]]; then
 +  for name in "${CONFIGS[@]}"; do
 +    (
-+      SOURCES=() MAPPINGS=()
-+      # shellcheck source=/dev/null
-+      source "$(find_config "$name")"
-+      printf '%-18s %s\n' "$name" "mappings: ${MAPPINGS[*]:-none}"
-+      for s in "${SOURCES[@]}"; do printf '%-18s   source: %s\n' "" "$s"; done
-+      [[ ${#SOURCES[@]} -gt 0 ]] || printf '%-18s   source: (none, pass --source)\n' ""
++      load_config "$name"
++      printf '%-18s mappings: %s\n' "$name" "${MAPPINGS[*]:-none}"
++      for s in "${SPREADSHEETS[@]}"; do printf '%-18s   spreadsheet: %s\n' "" "$s"; done
++      [[ ${#SPREADSHEETS[@]} -gt 0 ]] || printf '%-18s   spreadsheet: (none, set SPREADSHEETS)\n' ""
++      for s in "${XML_SOURCES[@]}"; do printf '%-18s   xml:         %s\n' "" "$s"; done
 +    )
 +  done
 +  exit 0
@@ -1399,7 +1467,7 @@ index 0000000..2370f7d
 +  [[ -z "$CLI_OUT" && -z "$CLI_PUBLISH" ]] || fail "--out/--publish can only be used with one dataset"
 +  done_list=() skipped=()
 +  for name in "${CONFIGS[@]}"; do
-+    set +e; "$SELF" "$name" "${OPTIONS[@]}"; status=$?; set -e
++    status=0; "$SELF" "$name" "${OPTIONS[@]}" || status=$?
 +    case $status in
 +      0) done_list+=("$name") ;;
 +      3) skipped+=("$name") ;;
@@ -1412,27 +1480,11 @@ index 0000000..2370f7d
 +fi
 +
 +# --- one dataset: configuration -----------------------------------------------------------------
-+CONFIG="$(find_config "${CONFIGS[0]}")"
-+CONFIG_DIR="$(dirname "$CONFIG")"
-+
-+DATASET="$(basename "$CONFIG" .conf)"
-+SOURCES=()
-+SHEET_NAME=""
-+STYLESHEET=""
-+ENTITY_EXTRACTION_DIR=""
-+EXTRACT_FIELDS=()
-+ENTITIES_JSON=""
-+TIMELINE_XML=""
-+RECONCILE_PERSONS=""
-+MAPPINGS=()
-+RDF_FORMAT="xml"
-+OUT_ROOT=""
-+PUBLISH_DIR=""
-+
-+# Relative paths in the config file are relative to the config file; ~ is the home directory.
++# Relative paths in config files are relative to the config folder; ~ is the home directory.
 +rel() {
 +  local path="${1/#\~/$HOME}"
 +  [[ -z "$path" ]] && return 0
++  is_url "$path" && { echo "$path"; return 0; }
 +  [[ "$path" = /* ]] || path="$CONFIG_DIR/$path"
 +  realpath -m "$path"
 +}
@@ -1443,22 +1495,25 @@ index 0000000..2370f7d
 +
 +run() {
 +  printf '   $ %s\n' "$*"
-+  [[ $DRY_RUN -eq 1 ]] || "$@"
++  [[ $DRY_RUN -eq 1 ]] && return 0
++  local status=0
++  "$@" || status=$?
++  [[ $status -eq 0 ]] || fail "Pipeline '$DATASET' stopped: this command failed (exit $status):
++   $*"
 +}
 +
 +# Helpers for after_mappings() hooks in config files.
 +rdf_of() { echo "$UNIT_DIR/$1.$EXT"; }                       # output of mapping <name>.yaml
 +add_output() { UNIT_OUTPUTS+=("$1"); }                       # extra file to list and publish
 +
-+# shellcheck source=/dev/null
-+source "$CONFIG"
++load_config "${CONFIGS[0]}"
 +
-+[[ ${#CLI_SOURCES[@]} -gt 0 ]] && SOURCES=("${CLI_SOURCES[@]}")
 +[[ -n "$CLI_FORMAT" ]] && RDF_FORMAT="$CLI_FORMAT"
 +[[ -n "$CLI_OUT" ]] && OUT_ROOT="$CLI_OUT"
 +[[ -n "$CLI_PUBLISH" ]] && PUBLISH_DIR="$CLI_PUBLISH"
 +STYLESHEET="$(rel "$STYLESHEET")"; RECONCILE_PERSONS="$(rel "$RECONCILE_PERSONS")"
 +ENTITY_EXTRACTION_DIR="$(rel "$ENTITY_EXTRACTION_DIR")"; PUBLISH_DIR="$(rel "$PUBLISH_DIR")"
++GOOGLE_SERVICE_ACCOUNT_JSON="$(rel "$GOOGLE_SERVICE_ACCOUNT_JSON")"
 +OUT_ROOT="$(rel "${OUT_ROOT:-$SCRIPT_DIR/output_data/$DATASET}")"
 +
 +case "$RDF_FORMAT" in xml) EXT=rdf ;; turtle) EXT=ttl ;; trig) EXT=trig ;; nt) EXT=nt ;; nquads) EXT=nq ;;
@@ -1469,10 +1524,24 @@ index 0000000..2370f7d
 +  [[ -f "$SCRIPT_DIR/mappings/${entry%%:*}" ]] || fail "Mapping not found: mappings/${entry%%:*}"
 +done
 +
-+# Expand sources: config-relative paths, globs, and an optional ::Sheet suffix for workbooks.
++# Which sources: --source, else the spreadsheets, else (or with --from-xml) the exported XML.
++if [[ ${#CLI_SOURCES[@]} -gt 0 ]]; then
++  SOURCES=("${CLI_SOURCES[@]}")
++elif [[ $FROM_XML -eq 0 && ${#SPREADSHEETS[@]} -gt 0 ]]; then
++  SOURCES=("${SPREADSHEETS[@]}")
++else
++  SOURCES=("${XML_SOURCES[@]}")
++  [[ $EXTRACT -eq 1 ]] && fail "--extract needs a spreadsheet: set SPREADSHEETS in $CONFIG or pass --source"
++  if [[ ${#SOURCES[@]} -gt 0 && $FROM_XML -eq 0 ]]; then
++    warn "Pipeline '$DATASET': no SPREADSHEETS in $(basename "$CONFIG"), starting from the exported XML"
++  fi
++fi
++
++# Expand sources: config-relative paths, globs, and an optional ::Sheet suffix.
 +EXPANDED=()
 +for spec in "${SOURCES[@]}"; do
 +  path="${spec%%::*}"; sheet=""; [[ "$spec" == *::* ]] && sheet="${spec#*::}"
++  if is_url "$path"; then EXPANDED+=("$spec"); continue; fi
 +  path="$(rel "$path")"
 +  if [[ "$path" == *[*?[]* ]]; then
 +    # Globs skip the files written next to a main XML (relations, sample, entities, timeline).
@@ -1485,11 +1554,12 @@ index 0000000..2370f7d
 +  for match in "${matches[@]}"; do EXPANDED+=("$match${sheet:+::$sheet}"); done
 +done
 +if [[ ${#EXPANDED[@]} -eq 0 ]]; then
-+  warn "Pipeline '$DATASET': no sources in $CONFIG; pass --source PATH"
++  warn "Pipeline '$DATASET': no sources in $(basename "$CONFIG"); set SPREADSHEETS or pass --source"
 +  exit 3
 +fi
 +
-+# {dir} and {stem} in ENTITIES_JSON / TIMELINE_XML are the directory and name of the source file.
++# {dir} and {stem} in ENTITIES_JSON / TIMELINE_XML: directory and name of a local source; for a
++# Google Sheets URL, output_data/<dataset>/cache and the dataset name.
 +pattern() { local p="${1//\{dir\}/$2}"; p="${p//\{stem\}/$3}"; rel "$p"; }
 +
 +RUN_DIR="$OUT_ROOT/$(date +%Y-%m-%d_%H%M%S)"
@@ -1548,49 +1618,93 @@ index 0000000..2370f7d
 +  ALL_OUTPUTS+=("${UNIT_OUTPUTS[@]}")
 +}
 +
++# Export a workbook to XML. $1: --file or --url, $2: path or URL, $3: name, $4: sheet, $5: entities JSON.
++export_workbook() {
++  local mode="$1" source="$2" name="$3" sheet="$4" entities="$5"
++  local args=("$mode" "$source" --output-dir "$RUN_DIR/xml" --base-name "$name")
++  [[ -n "$sheet" ]] && args+=(--sheet-name "$sheet")
++  [[ -n "$STYLESHEET" ]] && args+=(--stylesheet-map "$STYLESHEET")
++  if [[ "$mode" == --url && -n "$GOOGLE_SERVICE_ACCOUNT_JSON" ]]; then
++    args+=(--service-account-json "$GOOGLE_SERVICE_ACCOUNT_JSON")
++  fi
++  if [[ -n "$entities" ]]; then
++    if [[ $DRY_RUN -eq 1 || -f "$entities" ]]; then
++      args+=(--entities "$entities")
++      [[ -n "$RECONCILE_PERSONS" ]] && args+=(--reconcile-persons "$RECONCILE_PERSONS")
++    else
++      warn "   entities JSON not found, <name>_entities.xml not written: $entities (use --extract)"
++    fi
++  fi
++  run "${PY[@]}" download_drive_excel.py "${args[@]}"
++}
++
++extract_entities() {   # $1: local workbook, $2: sheet, $3: entities JSON, $4: timeline XML
++  [[ -d "$ENTITY_EXTRACTION_DIR" ]] || fail "--extract: ENTITY_EXTRACTION_DIR is not a directory: $ENTITY_EXTRACTION_DIR"
++  [[ ${#EXTRACT_FIELDS[@]} -gt 0 ]] || fail "--extract: EXTRACT_FIELDS is empty in $CONFIG"
++  local args=(--file "$1" --fields "${EXTRACT_FIELDS[@]}" --output "$3" --xml-output "$4")
++  [[ -n "$2" ]] && args+=(--sheet-name "$2")
++  [[ $DRY_RUN -eq 1 ]] || mkdir -p "$(dirname "$3")" "$(dirname "$4")"
++  (cd "$ENTITY_EXTRACTION_DIR" && run "${PY[@]}" extract_entities.py "${args[@]}")
++}
++
++URL_COUNT=0
 +for spec in "${EXPANDED[@]}"; do
 +  path="${spec%%::*}"; sheet=""; [[ "$spec" == *::* ]] && sheet="${spec#*::}"
-+  src_dir="$(dirname "$path")"; src_stem="$(basename "${path%.*}")"
++  sheet="${sheet:-$SHEET_NAME}"
++  if is_url "$path"; then
++    URL_COUNT=$((URL_COUNT + 1))
++    src_dir="$OUT_ROOT/cache"; src_stem="$DATASET"; [[ $URL_COUNT -gt 1 ]] && src_stem="${DATASET}_$URL_COUNT"
++  else
++    src_dir="$(dirname "$path")"; src_stem="$(basename "${path%.*}")"
++  fi
 +  entities=""; timeline=""
 +  [[ -n "$ENTITIES_JSON" ]] && entities="$(pattern "$ENTITIES_JSON" "$src_dir" "$src_stem")"
 +  [[ -n "$TIMELINE_XML" ]] && timeline="$(pattern "$TIMELINE_XML" "$src_dir" "$src_stem")"
++  if [[ $EXTRACT -eq 1 ]]; then
++    entities="${entities:-$src_dir/${src_stem}_entities.json}"
++    timeline="${timeline:-$src_dir/${src_stem}_entities_timeline.xml}"
++  fi
 +
 +  case "${path,,}" in
 +    *.xml)
++      [[ $EXTRACT -eq 1 ]] && warn "   --extract ignored for $path: it needs the spreadsheet"
 +      process_unit "$path" "$timeline"
++      continue
++      ;;
++    http://*|https://*)
++      info "[$src_stem] Google Sheets -> XML"
++      if [[ $EXTRACT -eq 1 ]]; then
++        [[ "$path" == *gid=* ]] && fail "--extract needs the whole workbook: remove gid=... from the URL and add ::Sheet"
++        # Download first, extract from the downloaded workbook, then export it with the entities.
++        export_workbook --url "$path" "$src_stem" "$sheet" ""
++        workbook="$RUN_DIR/xml/$src_stem/$src_stem.xlsx"
++        info "[$src_stem] entity extraction (cached cells are not extracted again)"
++        extract_entities "$workbook" "$sheet" "$entities" "$timeline"
++        info "[$src_stem] spreadsheet -> XML with entities"
++        export_workbook --file "$workbook" "$src_stem" "$sheet" "$entities"
++      else
++        export_workbook --url "$path" "$src_stem" "$sheet" "$entities"
++      fi
 +      ;;
 +    *.xlsx|*.xlsm)
 +      if [[ $EXTRACT -eq 1 ]]; then
-+        [[ -d "$ENTITY_EXTRACTION_DIR" ]] || fail "--extract: ENTITY_EXTRACTION_DIR is not a directory: $ENTITY_EXTRACTION_DIR"
-+        [[ ${#EXTRACT_FIELDS[@]} -gt 0 ]] || fail "--extract: EXTRACT_FIELDS is empty in $CONFIG"
-+        entities="${entities:-$src_dir/${src_stem}_entities.json}"
-+        timeline="${timeline:-$src_dir/${src_stem}_entities_timeline.xml}"
 +        info "[$src_stem] entity extraction (cached cells are not extracted again)"
-+        args=(--file "$path" --fields "${EXTRACT_FIELDS[@]}" --output "$entities" --xml-output "$timeline")
-+        [[ -n "$sheet$SHEET_NAME" ]] && args+=(--sheet-name "${sheet:-$SHEET_NAME}")
-+        (cd "$ENTITY_EXTRACTION_DIR" && run "${PY[@]}" extract_entities.py "${args[@]}")
++        extract_entities "$path" "$sheet" "$entities" "$timeline"
 +      fi
 +      info "[$src_stem] spreadsheet -> XML"
-+      export_dir="$RUN_DIR/xml"
-+      args=(--file "$path" --output-dir "$export_dir" --base-name "$src_stem")
-+      [[ -n "$sheet$SHEET_NAME" ]] && args+=(--sheet-name "${sheet:-$SHEET_NAME}")
-+      [[ -n "$STYLESHEET" ]] && args+=(--stylesheet-map "$STYLESHEET")
-+      if [[ -n "$entities" && ( $DRY_RUN -eq 1 || -f "$entities" ) ]]; then
-+        args+=(--entities "$entities")
-+        [[ -n "$RECONCILE_PERSONS" ]] && args+=(--reconcile-persons "$RECONCILE_PERSONS")
-+      fi
-+      run "${PY[@]}" download_drive_excel.py "${args[@]}"
-+      if [[ $DRY_RUN -eq 1 ]]; then
-+        process_unit "$export_dir/$src_stem/<sheet>.xml" "$timeline"
-+      else
-+        # One CSV per exported worksheet; its XML is the main XML of that sheet.
-+        mapfile -t sheets < <(find "$export_dir/$src_stem" -maxdepth 1 -name '*.csv' | sort)
-+        [[ ${#sheets[@]} -gt 0 ]] || fail "No worksheet exported from $path"
-+        for csv in "${sheets[@]}"; do process_unit "${csv%.csv}.xml" "$timeline"; done
-+      fi
++      export_workbook --file "$path" "$src_stem" "$sheet" "$entities"
 +      ;;
-+    *) fail "Unsupported source (use .xlsx or .xml): $path" ;;
++    *) fail "Unsupported source (use .xlsx, a Google Sheets URL or .xml): $path" ;;
 +  esac
++
++  if [[ $DRY_RUN -eq 1 ]]; then
++    process_unit "$RUN_DIR/xml/$src_stem/<sheet>.xml" "$timeline"
++  else
++    # One CSV per exported worksheet; its XML is the main XML of that sheet.
++    mapfile -t sheets < <(find "$RUN_DIR/xml/$src_stem" -maxdepth 1 -name '*.csv' | sort)
++    [[ ${#sheets[@]} -gt 0 ]] || fail "No worksheet exported from $path"
++    for csv in "${sheets[@]}"; do process_unit "${csv%.csv}.xml" "$timeline"; done
++  fi
 +done
 +
 +# --- publish ------------------------------------------------------------------------------------
@@ -1619,5 +1733,6 @@ index 0000000..2370f7d
 +done
 -- 
 2.43.0
-
+ 
 __LYNX_PATCH_END__
+ 
