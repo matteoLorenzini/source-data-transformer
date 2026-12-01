@@ -18,3 +18,16 @@ publish:     # e.g. ${lynx_dataset}/processed_data/artwork_ansaldi/RDF
 person_links:
   file: ${output_dir}/person/latest/2_persons/*/person_uris.yaml
   elements: [Autore]
+
+# Datings -> years: <Cronologia> gets begin / end (lynx/ingest/dates.py: "Terzo quarto del XIX
+# secolo" -> 1850-01-01 / 1875-12-31), mapped as E52_Time-Span P82a / P82b (xsd:date).
+dates:
+  elements: [Cronologia]
+
+# Photographs: the files of `folder` whose name starts with the inventory number (d29-fronte.JPG,
+# d29_.JPG) are added to each record as <Immagine> and mapped as E36 with pico:preview ->
+# rs:PX_has_file_name. Copy the same files into the digilib image folder of ResearchSpace.
+images:
+  folder: ${lynx_dataset}/raw_data/artwork_ansaldi
+  key: N._inv
+  element: Immagine

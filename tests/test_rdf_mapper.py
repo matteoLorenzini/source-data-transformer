@@ -120,6 +120,37 @@ class RdfMapperTests(unittest.TestCase):
         with self.assertRaises(MappingError):
             self.load(MAPPING.replace("crm:E41_Appellation", "nope:E41_Appellation"))
 
+    def test_literal_datatype(self):
+        from rdflib import XSD
+
+        mapping = self.load("""
+namespaces: {crm: "http://www.cidoc-crm.org/cidoc-crm/", lynx: "http://example.org/lynx/"}
+generators:
+  dim: {prefix: lynx, pattern: "dim/{id}"}
+  value: {pattern: "{text}"}
+rules:
+  - domain: /rows/row
+    entity:
+      types: [crm:E54_Dimension]
+      uri: {generator: dim, args: {id: "@id"}}
+      additional:
+        - predicate: crm:P90_has_value
+          entity: {types: [rdfs:Literal], datatype: xsd:decimal, uri: {generator: value, args: {text: v/text()}}}
+        - predicate: crm:P82a_begin_of_the_begin
+          entity: {types: [rdfs:Literal], datatype: xsd:date, uri: {generator: value, args: {text: d/text()}}}
+""")
+        tree = etree.ElementTree(etree.fromstring(
+            "<rows><row id='1'><v>35,5</v><d>1850-01-01</d></row><row id='2'><v>circa 3</v><d>1850</d></row></rows>"))
+        graph = transform_tree(mapping, tree, new_graph([mapping]))
+        value, begin = URIRef(CRM + "P90_has_value"), URIRef(CRM + "P82a_begin_of_the_begin")
+        one, two = URIRef("http://example.org/lynx/dim/1"), URIRef("http://example.org/lynx/dim/2")
+        self.assertIn((one, value, Literal("35.5", datatype=XSD.decimal)), graph)
+        self.assertIn((one, begin, Literal("1850-01-01", datatype=XSD.date)), graph)
+        self.assertIn((two, value, Literal("circa 3")), graph)          # not a number: plain literal
+        self.assertIn((two, begin, Literal("1850")), graph)
+        with self.assertRaises(MappingError):
+            self.load(MAPPING.replace("types: [crm:E21_Person]", "types: [crm:E21_Person]\n      datatype: xsd:date", 1))
+
 
 class ShippedMappingsTests(unittest.TestCase):
     def test_all_shipped_mappings_load(self):

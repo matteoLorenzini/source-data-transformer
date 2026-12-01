@@ -201,9 +201,9 @@ class DatasetRun:
             if self.dataset.persons or (self.dataset.entities and unit.timeline):
                 heading(f"2 persons [{unit.name}]")
                 self.stage_persons(unit)
-            if self.dataset.person_links:
-                heading(f"2 persons [{unit.name}]")
-                self.link_persons(unit)
+            if self.dataset.person_links or self.dataset.dates or self.dataset.images:
+                heading(f"2 prepare [{unit.name}]")
+                self.stage_prepare(unit)
             heading(f"3 rdf [{unit.name}]")
             self.stage_rdf(unit)
             if self.dataset.places:
@@ -425,16 +425,53 @@ class DatasetRun:
                             f"(looked next to {', '.join(str(u.main_xml) for u in units)})")
         return found
 
-    def link_persons(self, unit: Unit) -> None:
+    def stage_prepare(self, unit: Unit) -> None:
+        """A copy of the main XML for the mapping (2_prepared/<unit>/), with the person ids of the
+        person run (person_links), the spans of the datings (dates) and the image files (images)."""
+
+        root = None if self.options.dry_run else parse(unit.main_xml)
+        if self.dataset.person_links:
+            self.link_persons(unit, root)
+        if self.dataset.dates:
+            say(f"   dates: {', '.join(self.dataset.dates)} -> begin / end")
+            if root is not None:
+                from lynx.ingest.dates import set_dates
+
+                converted, unknown = set_dates(root.getroot(), self.dataset.dates)
+                self.report.lines.append(f"Dates [{unit.name}]: {converted} converted to begin / end")
+                if unknown:
+                    warn(self.report, f"{len(unknown)} datings not recognized, no time-span: {'; '.join(unknown[:8])} "
+                                      "(formats: lynx/ingest/dates.py)")
+        images = self.dataset.images
+        if images:
+            say(f"   images of each {images.record} by {images.key} <- {images.folder}")
+            if root is not None:
+                from lynx.ingest.images import add_images
+
+                if not images.folder.is_dir():
+                    warn(self.report, f"image folder not found: {images.folder}")
+                with_images, count, without = add_images(root.getroot(), images.folder, images.record,
+                                                         images.key, images.element)
+                self.report.lines.append(f"Images [{unit.name}]: {count} files for {with_images} records")
+                if without:
+                    shown = ", ".join(without[:8]) + (" ..." if len(without) > 8 else "")
+                    warn(self.report, f"{len(without)} records without images ({shown})")
+        if root is None:
+            return
+        target = self.stage_dir("2_prepared", unit) / unit.main_xml.name
+        root.write(target, encoding="utf-8", xml_declaration=True)
+        unit.persons["main"] = target
+
+    def link_persons(self, unit: Unit, root) -> None:
         """Give the person elements of this dataset (e.g. <Autore>) the Unique_IDs of the person run."""
 
-        from lynx.persons.uris import read_person_uris, set_person_ids
+        from lynx.persons.uris import link_person_ids, read_person_uris
 
         links = self.dataset.person_links
         pattern = str(links.file)
         say(f"   person ids <- {pattern} ({', '.join(links.elements)})")
         found = sorted(glob.glob(pattern)) if glob.has_magic(pattern) else [p for p in [pattern] if Path(p).is_file()]
-        if self.options.dry_run:
+        if root is None:
             return
         if len(found) != 1:
             hint = f"remove person_links from {self.dataset.file.name} to keep the names"
@@ -443,9 +480,7 @@ class DatasetRun:
                 hint = (f"run  lynx run {dataset}  first, with the same output folder "
                         f"({self.project.output_dir}), or {hint}")
             raise StepError(f"person ids: {len(found)} files match {pattern}, 1 expected\n   {hint}")
-        target = self.stage_dir("2_persons", unit) / unit.main_xml.name
-        linked, missing = set_person_ids(unit.main_xml, target, links.elements, read_person_uris(Path(found[0])))
-        unit.persons["main"] = target
+        linked, missing = link_person_ids(root.getroot(), links.elements, read_person_uris(Path(found[0])))
         self.report.lines.append(f"Person ids [{unit.name}]: {linked} {'/'.join(links.elements)} linked to person/{{Unique_ID}}")
         if missing:
             shown = ", ".join(missing[:8]) + (" ..." if len(missing) > 8 else "")

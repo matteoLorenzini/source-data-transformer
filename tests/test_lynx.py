@@ -259,7 +259,7 @@ persons:
             run = DatasetRun(project, load_dataset(project, str(artwork)), Options())
             with contextlib.redirect_stdout(io.StringIO()) as out:
                 run.run()
-            linked = (run.run_dir / "2_persons" / "Foglio1" / "Foglio1.xml").read_text(encoding="utf-8")
+            linked = (run.run_dir / "2_prepared" / "Foglio1" / "Foglio1.xml").read_text(encoding="utf-8")
             unique_id = next(line.split("'")[1] for line in uris.splitlines() if line.startswith("giovanni-fattori:"))
             self.assertIn(f'<Autore unique_id="{unique_id}">Giovanni Fattori</Autore>', linked)
             self.assertIn("<Autore>Anonimo</Autore>", linked)

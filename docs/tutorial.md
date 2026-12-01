@@ -515,7 +515,7 @@ Funzionano allo stesso modo ma usano meno fasi.
 
 | Dataset | Fonte | Fasi | Mapping → RDF |
 | --- | --- | --- | --- |
-| `artwork` | `raw_data/artwork_ansaldi/csv/artwork.xlsx` | sources → autori (ID da `person`) → rdf | `e22.yaml` (opere E22) |
+| `artwork` | `raw_data/artwork_ansaldi/csv/artwork.xlsx` | sources → prepare (autori, date, immagini) → rdf | `e22.yaml` (opere E22) |
 | `places` | `raw_data/Places_and_Sites/xml/places_and_sites.xml` (XML già pronto) + luoghi della timeline dell'estrazione di `person` | sources → rdf → places | `e53.yaml` (luoghi E53) + luoghi aggiunti |
 | `scheda_catalogo` | `raw_data/Sperlonga_Project/csv/Scheda_Catalogo/*.csv` | sources → rdf | `e18.yaml` (oggetti E18), `e18_relations.yaml` |
 | `us_sabaudia` | `raw_data/Sabaudia_Project/csv/US/US_data_SAS*.csv` (una esecuzione per file) | sources → rdf | `a8_a2.yaml`, `a8_a2_relations.yaml` |
@@ -536,6 +536,24 @@ person_links:
 ```
 
 Per questo `person` va lanciato **prima** di `artwork`. Se `person` non è mai stato lanciato in quella cartella di output, `artwork` si ferma e lo dice. Un autore che `person` non conosce resta `actor/<nome>` e il report lo segnala: succede se il foglio delle opere è cambiato dopo l'ultima esecuzione di `person`, e basta rilanciare `uv run lynx run person artwork`. Quando cambia il file delle opere, lanciate sempre `person` e poi `artwork`.
+
+**Artwork: date, misure e fotografie.** Prima del mapping, `artwork` prepara una copia dell'XML delle opere in `2_prepared/<foglio>/`, con gli autori collegati (sopra) e altre due aggiunte configurate in `artwork.yaml`:
+
+- **Cronologia → anni.** `dates: {elements: [Cronologia]}` aggiunge a `<Cronologia>` gli attributi `begin` / `end`, ed `e22.yaml` li mappa come `E4_Period → P4_has_time-span → E52_Time-Span` con `P82a` / `P82b` in `xsd:date`, filtrabili per intervallo. Le espressioni riconosciute (`lynx/ingest/dates.py`):
+
+  | Cronologia | Intervallo |
+  | --- | --- |
+  | `1912`, `1912 ca.` | 1912 – 1912 |
+  | `1850-1875`, `1850-75`, `1850/1875` | 1850 – 1875 |
+  | `XIX secolo`, `sec. XIX`, `Ottocento` | 1800 – 1900 |
+  | `prima` / `seconda metà del XIX secolo` | 1800 – 1850 / 1850 – 1900 |
+  | `primo` / `secondo` / `terzo` / `ultimo quarto del XIX secolo` | 1800 – 1825 / 1825 – 1850 / 1850 – 1875 / 1875 – 1900 |
+  | `inizio` / `metà` / `fine del XIX secolo` | 1800 – 1810 / 1840 – 1860 / 1890 – 1900 |
+  | `XIX-XX secolo`, `fine XIX - inizio XX secolo` | 1800 – 2000, 1890 – 1910 |
+
+  Una cronologia non riconosciuta resta solo con l'etichetta (`E4_Period`), senza time-span, e il report la elenca: per gestirla si aggiunge il formato in `dates.py`.
+- **Fotografie.** `images: {folder, key: N._inv, element: Immagine}` aggiunge a ogni opera un `<Immagine>` per ogni file della cartella il cui nome inizia con il numero d'inventario (`d29-fronte.JPG`, `d29_.JPG`; maiuscole e minuscole non contano). `e22.yaml` li mappa come `P138i_has_representation → E36_Visual_Item → pico:preview → rs:EX_File → rs:PX_has_file_name`, la stessa forma di `e18_immagini.rdf`, così ResearchSpace mostra l'immagine servita da digilib. Due cose da fare a mano: copiare gli stessi file, con lo stesso nome, nella cartella delle immagini di digilib; ed evitare gli spazi nei nomi dei file (`d29-nota manoscritta.JPG` → `d29-nota_manoscritta.JPG`), che nell'URL servono codificati. Le opere senza immagini sono elencate nel report. La colonna `Fotografia opera` viene usata solo se contiene un nome di file (oggi contiene `#VALUE!`).
+- **Misure.** `P90_has_value` è `xsd:decimal`: `35,5` diventa `35.5`, quindi una ricerca per intervallo funziona senza `REPLACE` nella query. Lo fa il motore dei mapping, con `datatype: xsd:decimal` sul letterale (sezione 9). L'etichetta della dimensione resta il testo originale.
 
 **Places.** Dopo l'RDF dei luoghi e dei siti, la fase 4:
 
@@ -659,6 +677,18 @@ uv run lynx map --mapping mappings/<nome>.yaml \
 3. Aggiungetelo a `mappings:` nel file del dataset, con l'input giusto (tabella in 4.5).
 
 Nei mapping l'XPath è la versione 1.0: per esempio `self::*[@gnd]`, non `.[@gnd]`.
+
+Un letterale può avere un tipo con `datatype`, per esempio `xsd:decimal`, `xsd:integer`, `xsd:date`, `xsd:gYear`:
+
+```yaml
+- predicate: crm:P90_has_value
+  entity:
+    types: [rdfs:Literal]
+    datatype: xsd:decimal       # "35,5" -> "35.5"^^xsd:decimal
+    uri: {generator: Literal, args: {text: text()}}
+```
+
+I numeri accettano la virgola decimale; le date devono essere già in formato ISO (`1850-01-01`). Un valore che non rispetta il tipo resta un letterale semplice e viene segnalato nel log.
 
 ---
 
