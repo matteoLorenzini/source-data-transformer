@@ -341,6 +341,8 @@ mappings:
   e21_timeline.yaml: timeline   # timeline_reconciled.xml → eventi, ruoli, opere della biografia, con i luoghi E53
 ```
 
+Nella timeline, gli inizi e le fini degli eventi (`P82a` / `P82b` degli `E52_Time-Span`) sono `xsd:date`, come la cronologia delle opere: si possono filtrare per intervallo.
+
 Il valore dopo i due punti dice quale XML usare:
 
 | Input | File |

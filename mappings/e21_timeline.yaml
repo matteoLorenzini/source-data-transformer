@@ -8,7 +8,7 @@
 #   role   E7_Activity   person P14i_performed; organization P11_had_participant
 #   work   E65_Creation  person P14i_performed; P94_has_created E73_Information_Object
 #   birth  E67_Birth / death E69_Death
-#   all    P2_has_type E55_Type, P4_has_time-span E52_Time-Span (P82a / P82b), P7_took_place_at E53_Place,
+#   all    P2_has_type E55_Type, P4_has_time-span E52_Time-Span (P82a / P82b, xsd:date), P7_took_place_at E53_Place,
 #          P67i_is_referred_to_by E33_Linguistic_Object (the source sentence)
 #
 # Participants: run lynx persons reconcile on the timeline XML first. A participant with @unique_id
@@ -198,6 +198,7 @@ rules:
         entity:
           types:
           - rdfs:Literal
+          datatype: xsd:date
           uri:
             generator: literal
             args:
@@ -207,6 +208,7 @@ rules:
         entity:
           types:
           - rdfs:Literal
+          datatype: xsd:date
           uri:
             generator: literal
             args:
@@ -407,6 +409,7 @@ rules:
         entity:
           types:
           - rdfs:Literal
+          datatype: xsd:date
           uri:
             generator: literal
             args:
@@ -416,6 +419,7 @@ rules:
         entity:
           types:
           - rdfs:Literal
+          datatype: xsd:date
           uri:
             generator: literal
             args:
@@ -526,6 +530,7 @@ rules:
         entity:
           types:
           - rdfs:Literal
+          datatype: xsd:date
           uri:
             generator: literal
             args:
@@ -535,6 +540,7 @@ rules:
         entity:
           types:
           - rdfs:Literal
+          datatype: xsd:date
           uri:
             generator: literal
             args:
@@ -712,6 +718,7 @@ rules:
         entity:
           types:
           - rdfs:Literal
+          datatype: xsd:date
           uri:
             generator: literal
             args:
@@ -721,6 +728,7 @@ rules:
         entity:
           types:
           - rdfs:Literal
+          datatype: xsd:date
           uri:
             generator: literal
             args:
@@ -798,6 +806,7 @@ rules:
         entity:
           types:
           - rdfs:Literal
+          datatype: xsd:date
           uri:
             generator: literal
             args:
@@ -807,6 +816,7 @@ rules:
         entity:
           types:
           - rdfs:Literal
+          datatype: xsd:date
           uri:
             generator: literal
             args:
