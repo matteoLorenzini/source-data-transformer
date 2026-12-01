@@ -1,0 +1,409 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rdf:RDF
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:owl="http://www.w3.org/2002/07/owl#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+    xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+    xmlns:crm="http://www.cidoc-crm.org/cidoc-crm/"
+    xmlns:lynx="http://www.lynx.com/resource/"
+    xmlns:gnd="https://d-nb.info/gnd/"
+    xmlns:wd="http://www.wikidata.org/entity/">
+  <crm:E21_Person rdf:about="http://www.lynx.com/resource/person/9b92afe4cc73">
+    <rdfs:label>Giulio Aristide Sartorio</rdfs:label>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/person/unique-id/9b92afe4cc73">
+        <rdfs:label>9b92afe4cc73</rdfs:label>
+        <crm:P2_has_type>
+          <crm:E55_Type rdf:about="http://www.lynx.com/resource/unique-id"/>
+        </crm:P2_has_type>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E41_Appellation rdf:about="http://www.lynx.com/resource/person/9b92afe4cc73/Giulio%20Aristide%20Sartorio">
+        <skos:prefLabel>Giulio Aristide Sartorio</skos:prefLabel>
+      </crm:E41_Appellation>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E41_Appellation rdf:about="http://www.lynx.com/resource/person/9b92afe4cc73/Sartorio%20G.%20A.">
+        <rdfs:label>Sartorio G. A.</rdfs:label>
+      </crm:E41_Appellation>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E41_Appellation rdf:about="http://www.lynx.com/resource/person/9b92afe4cc73/G.%20A.%20Sartorio">
+        <rdfs:label>G. A. Sartorio</rdfs:label>
+      </crm:E41_Appellation>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E41_Appellation rdf:about="http://www.lynx.com/resource/person/9b92afe4cc73/Aristide%20Sartorio">
+        <rdfs:label>Aristide Sartorio</rdfs:label>
+      </crm:E41_Appellation>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E41_Appellation rdf:about="http://www.lynx.com/resource/person/9b92afe4cc73/A.%20Sartorio">
+        <rdfs:label>A. Sartorio</rdfs:label>
+      </crm:E41_Appellation>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E41_Appellation rdf:about="http://www.lynx.com/resource/person/9b92afe4cc73/G.%20A.%20S.">
+        <rdfs:label>G. A. S.</rdfs:label>
+      </crm:E41_Appellation>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E41_Appellation rdf:about="http://www.lynx.com/resource/person/9b92afe4cc73/Sartorio%2C%20A.%20G.">
+        <rdfs:label>Sartorio, A. G.</rdfs:label>
+      </crm:E41_Appellation>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/person/9b92afe4cc73/identifier/wikidata">
+        <rdfs:label>Q1062517</rdfs:label>
+        <crm:P2_has_type>
+          <crm:E55_Type rdf:about="http://www.lynx.com/resource/wikidata"/>
+        </crm:P2_has_type>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/person/9b92afe4cc73/identifier/gnd">
+        <rdfs:label>119536331</rdfs:label>
+        <crm:P2_has_type>
+          <crm:E55_Type rdf:about="http://www.lynx.com/resource/gnd"/>
+        </crm:P2_has_type>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P98i_was_born>
+      <crm:E67_Birth rdf:about="http://www.lynx.com/resource/person/9b92afe4cc73/birth-event">
+        <crm:P4_has_time-span>
+          <crm:E52_Time-Span rdf:about="http://www.lynx.com/resource/person/9b92afe4cc73/1860">
+            <rdfs:label>1860</rdfs:label>
+          </crm:E52_Time-Span>
+        </crm:P4_has_time-span>
+        <crm:P7_took_place_at>
+          <crm:E53_Place rdf:about="http://www.lynx.com/resource/place/Roma">
+            <rdfs:label>Roma</rdfs:label>
+            <owl:sameAs rdf:resource="https://d-nb.info/gnd/4050471-2"/>
+            <owl:sameAs rdf:resource="http://www.wikidata.org/entity/Q220"/>
+          </crm:E53_Place>
+        </crm:P7_took_place_at>
+      </crm:E67_Birth>
+    </crm:P98i_was_born>
+    <crm:P100i_died_in>
+      <crm:E69_Death rdf:about="http://www.lynx.com/resource/person/9b92afe4cc73/death-event">
+        <crm:P4_has_time-span>
+          <crm:E52_Time-Span rdf:about="http://www.lynx.com/resource/person/9b92afe4cc73/1932">
+            <rdfs:label>1932</rdfs:label>
+          </crm:E52_Time-Span>
+        </crm:P4_has_time-span>
+        <crm:P7_took_place_at>
+          <crm:E53_Place rdf:about="http://www.lynx.com/resource/place/Horti%20Galataea%20di%20Sartorio">
+            <rdfs:label>Horti Galataea di Sartorio</rdfs:label>
+            <owl:sameAs rdf:resource="http://www.wikidata.org/entity/Q61000620"/>
+          </crm:E53_Place>
+        </crm:P7_took_place_at>
+      </crm:E69_Death>
+    </crm:P100i_died_in>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/type/occupation/film-director">
+        <rdfs:label>film director</rdfs:label>
+      </crm:E55_Type>
+    </crm:P2_has_type>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/type/occupation/writer">
+        <rdfs:label>writer</rdfs:label>
+      </crm:E55_Type>
+    </crm:P2_has_type>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/type/occupation/sculptor">
+        <rdfs:label>sculptor</rdfs:label>
+      </crm:E55_Type>
+    </crm:P2_has_type>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/type/occupation/painter">
+        <rdfs:label>painter</rdfs:label>
+      </crm:E55_Type>
+    </crm:P2_has_type>
+    <owl:sameAs rdf:resource="https://d-nb.info/gnd/119536331"/>
+    <owl:sameAs rdf:resource="http://www.wikidata.org/entity/Q1062517"/>
+  </crm:E21_Person>
+  <crm:E21_Person rdf:about="http://www.lynx.com/resource/person/8bbcf8c04fe0">
+    <rdfs:label>Reinhard Herbig</rdfs:label>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/person/unique-id/8bbcf8c04fe0">
+        <rdfs:label>8bbcf8c04fe0</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/unique-id"/>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E41_Appellation rdf:about="http://www.lynx.com/resource/person/8bbcf8c04fe0/Reinhard%20Herbig">
+        <skos:prefLabel>Reinhard Herbig</skos:prefLabel>
+      </crm:E41_Appellation>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E41_Appellation rdf:about="http://www.lynx.com/resource/person/8bbcf8c04fe0/Herbig%2C%20R.">
+        <rdfs:label>Herbig, R.</rdfs:label>
+      </crm:E41_Appellation>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/person/8bbcf8c04fe0/identifier/wikidata">
+        <rdfs:label>Q1682894</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/wikidata"/>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/person/8bbcf8c04fe0/identifier/gnd">
+        <rdfs:label>118710680</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/gnd"/>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P98i_was_born>
+      <crm:E67_Birth rdf:about="http://www.lynx.com/resource/person/8bbcf8c04fe0/birth-event">
+        <crm:P4_has_time-span>
+          <crm:E52_Time-Span rdf:about="http://www.lynx.com/resource/person/8bbcf8c04fe0/1898-02-23">
+            <rdfs:label>1898-02-23</rdfs:label>
+          </crm:E52_Time-Span>
+        </crm:P4_has_time-span>
+        <crm:P7_took_place_at>
+          <crm:E53_Place rdf:about="http://www.lynx.com/resource/place/Monaco%20di%20Baviera">
+            <rdfs:label>Monaco di Baviera</rdfs:label>
+            <owl:sameAs rdf:resource="https://d-nb.info/gnd/4127793-4"/>
+            <owl:sameAs rdf:resource="http://www.wikidata.org/entity/Q1726"/>
+          </crm:E53_Place>
+        </crm:P7_took_place_at>
+      </crm:E67_Birth>
+    </crm:P98i_was_born>
+    <crm:P100i_died_in>
+      <crm:E69_Death rdf:about="http://www.lynx.com/resource/person/8bbcf8c04fe0/death-event">
+        <crm:P4_has_time-span>
+          <crm:E52_Time-Span rdf:about="http://www.lynx.com/resource/person/8bbcf8c04fe0/1961-09-29">
+            <rdfs:label>1961-09-29</rdfs:label>
+          </crm:E52_Time-Span>
+        </crm:P4_has_time-span>
+        <crm:P7_took_place_at rdf:resource="http://www.lynx.com/resource/place/Roma"/>
+      </crm:E69_Death>
+    </crm:P100i_died_in>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/type/occupation/art-historian">
+        <rdfs:label>art historian</rdfs:label>
+      </crm:E55_Type>
+    </crm:P2_has_type>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/type/occupation/archaeologist">
+        <rdfs:label>archaeologist</rdfs:label>
+      </crm:E55_Type>
+    </crm:P2_has_type>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/type/occupation/university-teacher">
+        <rdfs:label>university teacher</rdfs:label>
+      </crm:E55_Type>
+    </crm:P2_has_type>
+    <owl:sameAs rdf:resource="https://d-nb.info/gnd/118710680"/>
+    <owl:sameAs rdf:resource="http://www.wikidata.org/entity/Q1682894"/>
+  </crm:E21_Person>
+  <crm:E21_Person rdf:about="http://www.lynx.com/resource/person/b6fba18eeb63">
+    <rdfs:label>Giovanni Fattori</rdfs:label>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/person/unique-id/b6fba18eeb63">
+        <rdfs:label>b6fba18eeb63</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/unique-id"/>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E41_Appellation rdf:about="http://www.lynx.com/resource/person/b6fba18eeb63/Giovanni%20Fattori">
+        <skos:prefLabel>Giovanni Fattori</skos:prefLabel>
+      </crm:E41_Appellation>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E41_Appellation rdf:about="http://www.lynx.com/resource/person/b6fba18eeb63/Dzhovanni%20Fattori">
+        <rdfs:label>Dzhovanni Fattori</rdfs:label>
+      </crm:E41_Appellation>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/person/b6fba18eeb63/identifier/wikidata">
+        <rdfs:label>Q710089</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/wikidata"/>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/person/b6fba18eeb63/identifier/gnd">
+        <rdfs:label>118686208</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/gnd"/>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P98i_was_born>
+      <crm:E67_Birth rdf:about="http://www.lynx.com/resource/person/b6fba18eeb63/birth-event">
+        <crm:P4_has_time-span>
+          <crm:E52_Time-Span rdf:about="http://www.lynx.com/resource/person/b6fba18eeb63/1825">
+            <rdfs:label>1825</rdfs:label>
+          </crm:E52_Time-Span>
+        </crm:P4_has_time-span>
+        <crm:P7_took_place_at>
+          <crm:E53_Place rdf:about="http://www.lynx.com/resource/place/Livorno">
+            <rdfs:label>Livorno</rdfs:label>
+            <owl:sameAs rdf:resource="https://d-nb.info/gnd/4114431-4"/>
+            <owl:sameAs rdf:resource="http://www.wikidata.org/entity/Q6761"/>
+          </crm:E53_Place>
+        </crm:P7_took_place_at>
+      </crm:E67_Birth>
+    </crm:P98i_was_born>
+    <crm:P100i_died_in>
+      <crm:E69_Death rdf:about="http://www.lynx.com/resource/person/b6fba18eeb63/death-event">
+        <crm:P4_has_time-span>
+          <crm:E52_Time-Span rdf:about="http://www.lynx.com/resource/person/b6fba18eeb63/1908">
+            <rdfs:label>1908</rdfs:label>
+          </crm:E52_Time-Span>
+        </crm:P4_has_time-span>
+        <crm:P7_took_place_at>
+          <crm:E53_Place rdf:about="http://www.lynx.com/resource/place/Firenze">
+            <rdfs:label>Firenze</rdfs:label>
+            <owl:sameAs rdf:resource="https://d-nb.info/gnd/4017581-9"/>
+            <owl:sameAs rdf:resource="http://www.wikidata.org/entity/Q2044"/>
+          </crm:E53_Place>
+        </crm:P7_took_place_at>
+      </crm:E69_Death>
+    </crm:P100i_died_in>
+    <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/type/occupation/painter"/>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/type/occupation/printmaker">
+        <rdfs:label>printmaker</rdfs:label>
+      </crm:E55_Type>
+    </crm:P2_has_type>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/type/occupation/etcher">
+        <rdfs:label>etcher</rdfs:label>
+      </crm:E55_Type>
+    </crm:P2_has_type>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/type/occupation/photographer">
+        <rdfs:label>photographer</rdfs:label>
+      </crm:E55_Type>
+    </crm:P2_has_type>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/type/occupation/artist">
+        <rdfs:label>artist</rdfs:label>
+      </crm:E55_Type>
+    </crm:P2_has_type>
+    <owl:sameAs rdf:resource="https://d-nb.info/gnd/118686208"/>
+    <owl:sameAs rdf:resource="http://www.wikidata.org/entity/Q710089"/>
+  </crm:E21_Person>
+  <crm:E21_Person rdf:about="http://www.lynx.com/resource/person/1000">
+    <rdfs:label>Bernard Andreae</rdfs:label>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/person/unique-id/1000">
+        <rdfs:label>1000</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/unique-id"/>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E41_Appellation rdf:about="http://www.lynx.com/resource/person/1000/Bernard%20Andreae">
+        <skos:prefLabel>Bernard Andreae</skos:prefLabel>
+      </crm:E41_Appellation>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E41_Appellation rdf:about="http://www.lynx.com/resource/person/1000/Bernhard%20Andreae">
+        <rdfs:label>Bernhard Andreae</rdfs:label>
+      </crm:E41_Appellation>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/person/1000/identifier/wikidata">
+        <rdfs:label>Q102913</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/wikidata"/>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/person/1000/identifier/gnd">
+        <rdfs:label>117732974</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/gnd"/>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P98i_was_born>
+      <crm:E67_Birth rdf:about="http://www.lynx.com/resource/person/1000/birth-event">
+        <crm:P4_has_time-span>
+          <crm:E52_Time-Span rdf:about="http://www.lynx.com/resource/person/1000/27/07/1930">
+            <rdfs:label>27/07/1930</rdfs:label>
+          </crm:E52_Time-Span>
+        </crm:P4_has_time-span>
+        <crm:P7_took_place_at>
+          <crm:E53_Place rdf:about="http://www.lynx.com/resource/place/Graz%20%28Austria%29">
+            <rdfs:label>Graz (Austria)</rdfs:label>
+          </crm:E53_Place>
+        </crm:P7_took_place_at>
+      </crm:E67_Birth>
+    </crm:P98i_was_born>
+    <crm:P67i_is_referred_to_by>
+      <crm:E73_Information_Object rdf:about="http://www.lynx.com/resource/person/1000/biography">
+        <rdfs:label>Bernard Andreae graduated from Marburg in 1956 under Friedrich Matz, specializing in Roman sarcophagi; his thesis analyzed historical motifs within sarcophagus iconography.
+
+From 1956 to 1959, he served as Assistant at the German Archaeological Institute in Italy. In 1962, he completed his habilitation in Bonn with a monograph on Roman funerary art ("Studien zur roemischen Grabkunst"), dedicated to his mentors Friedrich Matz, Reinhard Herbig, and Ernst Langlotz.
+
+Between 1960 and 1970, he published studies on painting and sculpture, including the Esquiline fresco cycle (1962), the Aldobrandini Wedding (1962), and imitation vs. originality in 3rd-century AD sarcophagi (1970).
+
+In the 1970s and 1980s, he tracked the Rome Soprintendenza's excavations at Tiberius's Villa in Sperlonga, producing complex reconstructions of the Hellenistic-Roman sculpture groups. This work absorbed him during his tenure as professor at Bochum (1965-1977) and Marburg (from 1978), until his appointment as Director of the German Archaeological Institute in Rome in 1984 (until 1995).
+
+His contributions to Neue Forschungen in Pompeji (1974) and a new edition of the Alexander Mosaic (1977) reflect his focus on Roman painting and Late Republican/Early Imperial classicism. This interest also drove his research at Hadrian's Villa and the Baiae excavations, where he served as scientific director for underwater research. On these themes, he published "Odysseus: Archäologie des europäischen Mythos" (1982: https://archive.org/details/laokoonunddiegru0000andr/page/n5/mode/2up ; Italian trans. "L’immagine di Ulisse", Einaudi 1983, trans. Giorgio Bejor), illustrating the mythic-cultural meaning of the Sperlonga group, and "Laokoon und die Gründung Roms" (1988; Italian trans. "Laocoonte e la fondazione di Roma", Il Saggiatore 1989).
+
+Since 1974, he has edited the Roman sarcophagi corpus "Die antiken Sarkophagreliefs", authoring the 1980 volume on hunting scenes ("Die römischen Jagdsarkophage": https://digi.ub.uni-heidelberg.de/diglit/asr1_2 ).</rdfs:label>
+        <crm:P2_has_type>
+          <crm:E55_Type rdf:about="http://www.lynx.com/resource/biography"/>
+        </crm:P2_has_type>
+      </crm:E73_Information_Object>
+    </crm:P67i_is_referred_to_by>
+    <crm:P67i_is_referred_to_by>
+      <crm:E73_Information_Object rdf:about="http://www.lynx.com/resource/person/1000/contribution">
+        <rdfs:label>In the 1970s and 1980s, he tracked the Rome Soprintendenza's excavations at Tiberius's Villa in Sperlonga, producing complex reconstructions of the Hellenistic-Roman sculpture groups.</rdfs:label>
+        <crm:P2_has_type>
+          <crm:E55_Type rdf:about="http://www.lynx.com/resource/contribution"/>
+        </crm:P2_has_type>
+      </crm:E73_Information_Object>
+    </crm:P67i_is_referred_to_by>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/person/1000/role">
+        <rdfs:label>Archeologist, professor at Bochum (1965-1977) and Marburg (1978-1985), and then Director of the German Archaeological Institute in Rome (1984-1995).</rdfs:label>
+      </crm:E55_Type>
+    </crm:P2_has_type>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/type/occupation/scientific-director"/>
+    </crm:P2_has_type>
+    <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/type/occupation/art-historian"/>
+    <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/type/occupation/archaeologist"/>
+    <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/type/occupation/university-teacher"/>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/type/occupation/classical-archaeologist">
+        <rdfs:label>classical archaeologist</rdfs:label>
+      </crm:E55_Type>
+    </crm:P2_has_type>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/type/occupation/curator">
+        <rdfs:label>curator</rdfs:label>
+      </crm:E55_Type>
+    </crm:P2_has_type>
+    <owl:sameAs rdf:resource="https://d-nb.info/gnd/117732974"/>
+    <owl:sameAs rdf:resource="http://www.wikidata.org/entity/Q102913"/>
+  </crm:E21_Person>
+  <crm:E21_Person rdf:about="http://www.lynx.com/resource/person/101c14dcb2f2">
+    <rdfs:label>Ernst Langlotz</rdfs:label>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/person/unique-id/101c14dcb2f2">
+        <rdfs:label>101c14dcb2f2</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/unique-id"/>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E41_Appellation rdf:about="http://www.lynx.com/resource/person/101c14dcb2f2/Ernst%20Langlotz">
+        <skos:prefLabel>Ernst Langlotz</skos:prefLabel>
+      </crm:E41_Appellation>
+    </crm:P1_is_identified_by>
+  </crm:E21_Person>
+  <crm:E21_Person rdf:about="http://www.lynx.com/resource/person/88156b803a97">
+    <rdfs:label>Friedrich Matz</rdfs:label>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/person/unique-id/88156b803a97">
+        <rdfs:label>88156b803a97</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/unique-id"/>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E41_Appellation rdf:about="http://www.lynx.com/resource/person/88156b803a97/Friedrich%20Matz">
+        <skos:prefLabel>Friedrich Matz</skos:prefLabel>
+      </crm:E41_Appellation>
+    </crm:P1_is_identified_by>
+  </crm:E21_Person>
+</rdf:RDF>

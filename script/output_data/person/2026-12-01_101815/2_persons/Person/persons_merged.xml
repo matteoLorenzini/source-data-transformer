@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='utf-8'?>
+<persons>
+  <person uri="1000" match="sheet">
+    <unique_id>1000</unique_id>
+    <name>Bernard Andreae</name>
+    <birth_place source="sheet">Graz (Austria)</birth_place>
+    <birth_date source="sheet">27/07/1930</birth_date>
+    <biography source="sheet">Bernard Andreae graduated from Marburg in 1956 under Friedrich Matz, specializing in Roman sarcophagi; his thesis analyzed historical motifs within sarcophagus iconography.
+
+From 1956 to 1959, he served as Assistant at the German Archaeological Institute in Italy. In 1962, he completed his habilitation in Bonn with a monograph on Roman funerary art ("Studien zur roemischen Grabkunst"), dedicated to his mentors Friedrich Matz, Reinhard Herbig, and Ernst Langlotz.
+
+Between 1960 and 1970, he published studies on painting and sculpture, including the Esquiline fresco cycle (1962), the Aldobrandini Wedding (1962), and imitation vs. originality in 3rd-century AD sarcophagi (1970).
+
+In the 1970s and 1980s, he tracked the Rome Soprintendenza's excavations at Tiberius's Villa in Sperlonga, producing complex reconstructions of the Hellenistic-Roman sculpture groups. This work absorbed him during his tenure as professor at Bochum (1965-1977) and Marburg (from 1978), until his appointment as Director of the German Archaeological Institute in Rome in 1984 (until 1995).
+
+His contributions to Neue Forschungen in Pompeji (1974) and a new edition of the Alexander Mosaic (1977) reflect his focus on Roman painting and Late Republican/Early Imperial classicism. This interest also drove his research at Hadrian's Villa and the Baiae excavations, where he served as scientific director for underwater research. On these themes, he published "Odysseus: Archäologie des europäischen Mythos" (1982: https://archive.org/details/laokoonunddiegru0000andr/page/n5/mode/2up ; Italian trans. "L’immagine di Ulisse", Einaudi 1983, trans. Giorgio Bejor), illustrating the mythic-cultural meaning of the Sperlonga group, and "Laokoon und die Gründung Roms" (1988; Italian trans. "Laocoonte e la fondazione di Roma", Il Saggiatore 1989).
+
+Since 1974, he has edited the Roman sarcophagi corpus "Die antiken Sarkophagreliefs", authoring the 1980 volume on hunting scenes ("Die römischen Jagdsarkophage": https://digi.ub.uni-heidelberg.de/diglit/asr1_2 ).</biography>
+    <role source="sheet">Archeologist, professor at Bochum (1965-1977) and Marburg (1978-1985), and then Director of the German Archaeological Institute in Rome (1984-1995).</role>
+    <contribution source="sheet">In the 1970s and 1980s, he tracked the Rome Soprintendenza's excavations at Tiberius's Villa in Sperlonga, producing complex reconstructions of the Hellenistic-Roman sculpture groups.</contribution>
+    <occupation id="scientific-director" source="text" />
+    <source type="sheet" file="Person.xml" ref="1000" />
+    <source type="text" file="persons.xml" ref="bernard-andreae" subject="true" />
+  </person>
+  <person uri="88156b803a97" match="text">
+    <unique_id assigned="true">88156b803a97</unique_id>
+    <name>Friedrich Matz</name>
+    <source type="text" file="persons.xml" ref="friedrich-matz" />
+  </person>
+  <person uri="8bbcf8c04fe0" match="text">
+    <unique_id assigned="true">8bbcf8c04fe0</unique_id>
+    <name>Reinhard Herbig</name>
+    <source type="text" file="persons.xml" ref="reinhard-herbig" />
+  </person>
+  <person uri="101c14dcb2f2" match="text">
+    <unique_id assigned="true">101c14dcb2f2</unique_id>
+    <name>Ernst Langlotz</name>
+    <source type="text" file="persons.xml" ref="ernst-langlotz" />
+  </person>
+  <person uri="b6fba18eeb63" match="artwork">
+    <unique_id assigned="true">b6fba18eeb63</unique_id>
+    <name>Giovanni Fattori</name>
+    <birth_place source="artwork">Livorno</birth_place>
+    <birth_date source="artwork">1825</birth_date>
+    <death_place source="artwork">Firenze</death_place>
+    <death_date source="artwork">1908</death_date>
+    <source type="artwork" file="person.xml" ref="1" />
+  </person>
+  <person uri="9b92afe4cc73" match="artwork">
+    <unique_id assigned="true">9b92afe4cc73</unique_id>
+    <name>Giulio Aristide Sartorio</name>
+    <birth_place source="artwork">Roma</birth_place>
+    <birth_date source="artwork">1860</birth_date>
+    <death_date source="artwork">1932</death_date>
+    <source type="artwork" file="person.xml" ref="2" />
+  </person>
+</persons>

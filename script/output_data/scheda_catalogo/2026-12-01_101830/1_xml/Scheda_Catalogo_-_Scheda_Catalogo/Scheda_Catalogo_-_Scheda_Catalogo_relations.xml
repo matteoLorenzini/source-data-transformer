@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scheda>
+  <row index="3">
+    <Project_ID>http://www.lynx.com/resource/cultural-heritage-object/SPE_234</Project_ID>
+    <Attaches_to/>
+    <Attaches_to_Project_ID/>
+    <Similar_to>SPE_237</Similar_to>
+    <Similar_to_Project_ID>http://www.lynx.com/resource/cultural-heritage-object/SPE_237</Similar_to_Project_ID>
+  </row>
+  <row index="4">
+    <Project_ID>http://www.lynx.com/resource/cultural-heritage-object/SPE_235</Project_ID>
+    <Attaches_to>SPE_236</Attaches_to>
+    <Attaches_to_Project_ID>http://www.lynx.com/resource/cultural-heritage-object/SPE_236</Attaches_to_Project_ID>
+    <Similar_to/>
+    <Similar_to_Project_ID/>
+  </row>
+</scheda>
