@@ -102,7 +102,7 @@ class ConfigTests(unittest.TestCase):
         project = load_project()
         for name in project.datasets:
             load_dataset(project, name)
-        self.assertEqual(["person", "scheda_catalogo", "us_sabaudia", "places", "artwork"], project.datasets)
+        self.assertEqual(["artwork", "person", "places", "scheda_catalogo", "us_sabaudia"], project.datasets)
 
 
 class RegistryTests(unittest.TestCase):
@@ -173,6 +173,32 @@ class PipelineTests(unittest.TestCase):
             report = (root / "report.md").read_text(encoding="utf-8")
             self.assertIn("e21_persons.rdf", report)
             self.assertIn("Persons [Person]", report)
+
+    def test_text_lists_and_list_globs(self):
+        dataset = """xml_sources: ["${data}/Person.xml"]
+entities:
+  fields: [Biography]
+  json: ${data}/none.json
+  timeline: ${data}/timeline.xml
+persons:
+  lists:
+    - ${output_dir}/artwork/latest/1_xml/*/person.xml
+    - ${output_dir}/nothing/latest/*/person.xml
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Workspace(Path(directory), dataset)
+            authors = workspace.root / "out" / "artwork" / "latest" / "1_xml" / "artwork"
+            authors.mkdir(parents=True)
+            (authors / "person.xml").write_text(
+                "<persons><row><Author>Giovanni Fattori</Author></row></persons>", encoding="utf-8")
+            run, ran, out = self.run_people(workspace)
+            persons_dir = run.run_dir / "2_persons" / "Person"
+            self.assertIn("friedrich-matz", (persons_dir / "persons.xml").read_text(encoding="utf-8"))
+            self.assertTrue((persons_dir / "places.xml").is_file())
+            merged = (persons_dir / "persons_merged.xml").read_text(encoding="utf-8")
+            self.assertIn("Friedrich Matz", merged)
+            self.assertIn("Giovanni Fattori", merged)
+            self.assertIn("run  lynx run nothing  first", out)
 
     def test_missing_source_stops_with_message(self):
         with tempfile.TemporaryDirectory() as directory:

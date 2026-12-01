@@ -19,10 +19,11 @@ geonames: ~/.cache/geonames/allCountries.txt   # GeoNames dump for the places st
 wikidata_contact: ""                          # your email or a project URL for the Wikidata User-Agent
 
 # Datasets run by `lynx run --all`, in this order (files in config/datasets/).
-# person comes before places: places normalizes the latest person timeline.
+# artwork before person: person merges the artwork authors of the latest artwork run.
+# person before places: places adds the places of the latest person run and normalizes its timeline.
 datasets:
+  - artwork
   - person
+  - places
   - scheda_catalogo
   - us_sabaudia
-  - places
-  - artwork

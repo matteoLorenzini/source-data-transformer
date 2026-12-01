@@ -6,8 +6,9 @@ that are not found are added as new E53_Place entities, with English and Italian
 appellations and coordinates from a local GeoNames dump.
 
 Usage:
-    lynx places --rdf E53_new.rdf --places places.xml --geonames allCountries.txt
-        --reconcile config/place_reconciliation.yaml --out E53_new_with_places.rdf
+    lynx places --rdf e53.rdf --places places.xml --geonames allCountries.txt
+        --reconcile registries/place_reconciliation.yaml --ids registries/place_ids.yaml
+        --out e53_with_places.rdf
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ from lxml import etree
 from rdflib import Graph, Literal, Namespace, URIRef
 from rdflib.namespace import RDF, RDFS, SKOS
 
+from lynx.places.ids import PlaceIds
 from lynx.rdf.mapper import NESTING_DEPTH, RDF_ROOT
 
 CRM = Namespace("http://www.cidoc-crm.org/cidoc-crm/")
@@ -225,13 +227,20 @@ def add_places(
     reconciliation: Reconciliation,
     geonames_path: Path,
     translate: Callable[[str], str],
+    ids: PlaceIds | None = None,
 ) -> list[tuple[SourcePlace, str, GeoMatch | None, URIRef]]:
+    """Reconcile or add each place. New places take their URI from the id registry when given
+    (``place_ids.yaml``), otherwise the next free place/N in order."""
     resolutions = []
     number = next_place_number(graph)
     for place in places:
         res = resolve(graph, place, reconciliation.targets, translate, LYNX[f"place/{number}"])
         if res.is_new:
-            number += 1
+            if ids is not None and place.place_id:
+                uri, number = ids.uri(place.place_id, number)
+                res = Resolution(res.place, res.italian, URIRef(uri), is_new=True)
+            else:
+                number += 1
         resolutions.append(res)
     needs_geo = [
         res for res in resolutions if (res.entity, CRM.P168_place_is_defined_by, None) not in graph
@@ -319,6 +328,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--timeline", type=Path, help="Timeline RDF/XML file to normalize.")
     parser.add_argument("--timeline-out", type=Path, help="Output path for normalized timeline RDF/XML.")
     parser.add_argument("--reconcile", type=Path, help="YAML mapping of source place id to existing entity URI.")
+    parser.add_argument("--ids", type=Path, help="Place id registry YAML (place_ids.yaml in the registries folder): "
+                        "URIs of the added places, reused on later runs.")
     parser.add_argument("--translation-model", default=DEFAULT_MODEL, help="Hugging Face EN-IT model.")
     parser.add_argument("-v", "--verbose", action="store_true")
     args = parser.parse_args(argv)
@@ -338,7 +349,8 @@ def main(argv: list[str] | None = None) -> int:
     graph.parse(str(args.rdf), format="xml")
     places = read_places(args.places)
     reconciliation = read_reconciliation(args.reconcile)
-    results = add_places(graph, places, reconciliation, args.geonames, Translator(args.translation_model))
+    ids = PlaceIds(args.ids, str(LYNX)) if args.ids else None
+    results = add_places(graph, places, reconciliation, args.geonames, Translator(args.translation_model), ids)
 
     if args.timeline:
         timeline = Graph()
@@ -355,6 +367,8 @@ def main(argv: list[str] | None = None) -> int:
         detail = f"{geo.name} ({geo.country}, geonames {geo.geonames_id}) {geo.point}" if geo else "no coordinates"
         print(f"{status:10} {place.place_id:35} {place.name}: {detail}")
     print(f"Wrote {args.out}")
+    if ids is not None:
+        ids.save()
     return 0
 
 

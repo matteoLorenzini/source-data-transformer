@@ -38,6 +38,7 @@ REGISTRY_FILES = {
     "person_authorities": "person_authorities.yaml",
     "person_reconciliation": "person_reconciliation.yaml",
     "place_reconciliation": "place_reconciliation.yaml",
+    "place_ids": "place_ids.yaml",
 }
 FORMATS = {"xml": "rdf", "turtle": "ttl", "trig": "trig", "nt": "nt", "nquads": "nq"}
 MAPPING_INPUTS = {"main", "relations", "entities", "timeline", "persons"}
@@ -170,7 +171,7 @@ class Persons:
 @dataclass
 class Places:
     mapping: str
-    places_xml: Path | None
+    places_xml: Path | None        # default: places.xml of the latest run of person_timeline
     person_timeline: str           # dataset whose latest e21_timeline is normalized
 
 

@@ -1,7 +1,7 @@
 """Run one dataset end to end, in fixed stages (``lynx run``).
 
     1 sources   spreadsheets (.xlsx, .csv, Google Sheets) -> XML        (optional entity extraction first)
-    2 persons   timeline reconciliation, person merge, GND/Wikidata enrichment
+    2 persons   persons/places of the texts, timeline reconciliation, person merge, GND/Wikidata enrichment
     3 rdf       the mappings of the dataset
     4 places    missing places from GeoNames, person timeline normalized   (places datasets)
     5 publish   copy of the RDF to the publish folder                      (when configured)
@@ -154,7 +154,7 @@ class DatasetRun:
             configured = self.dataset.sources
         else:
             configured = self.dataset.xml_sources
-            if self.options.extract:
+            if self.options.extract and self.dataset.entities and self.dataset.entities.fields:
                 raise StepError("--extract needs a spreadsheet: set 'sources' in the dataset file or pass --source")
         expanded = []
         for spec in configured:
@@ -231,17 +231,20 @@ class DatasetRun:
             raise StepError(f"A CSV file has no worksheets: {spec}")
         stem = self.dataset.name if is_url(location) else Path(location).stem
         workbook = location
-        if self.options.extract:
-            if not entities or not entities.fields:
-                raise StepError(f"--extract: no 'entities.fields' in {self.dataset.file.name}")
+        if self.options.extract and not (entities and entities.fields):
+            say(f"   --extract: no 'entities.fields' in {self.dataset.file.name}, nothing to extract")
+        elif self.options.extract:
+            extract_input = workbook
             if is_url(location):
                 if "gid=" in location:
                     raise StepError("--extract needs the whole workbook: remove gid=... from the URL and add ::Sheet")
                 self.export(location, stem, sheet, None)            # download the workbook first
-                workbook = str(self.xml_dir / stem / f"{stem}.xlsx")
+                workbook = extract_input = str(self.xml_dir / stem / f"{stem}.xlsx")
+            elif lower.endswith(".csv"):
+                extract_input = str(self.csv_workbook(Path(location), stem))
             elif not lower.endswith(".xlsx"):
-                raise StepError(f"--extract needs an .xlsx workbook: {location}")
-            self.extract(workbook, sheet, entities_json, timeline)
+                raise StepError(f"--extract needs a spreadsheet (.xlsx, .csv or Google Sheets): {location}")
+            self.extract(extract_input, sheet, entities_json, timeline)
         self.export(workbook, stem, sheet, entities_json)
         if self.options.dry_run:
             return [Unit(stem, self.xml_dir / stem / f"{stem}.xml", timeline)]
@@ -271,6 +274,25 @@ class DatasetRun:
             return
         call_main(export_main, argv, "export")
 
+    def csv_workbook(self, csv_path: Path, stem: str) -> Path:
+        """The entity extraction reads .xlsx: copy a CSV source into a one-sheet workbook of this run."""
+
+        target = self.xml_dir / stem / f"{stem}_for_extraction.xlsx"
+        say(f"   {csv_path.name} -> {target.name} (workbook for the entity extraction)")
+        if self.options.dry_run:
+            return target
+        from openpyxl import Workbook
+
+        workbook = Workbook()
+        sheet = workbook.active
+        sheet.title = stem[:31]
+        with csv_path.open(encoding="utf-8-sig", newline="") as handle:
+            for row in csv.reader(handle):
+                sheet.append(row)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        workbook.save(target)
+        return target
+
     def extract(self, workbook: str, sheet: str, entities_json: Path | None, timeline: Path | None) -> None:
         directory = Path(self.project.variables.get("entity_extraction", ""))
         if not (directory / "extract_entities.py").is_file():
@@ -290,6 +312,7 @@ class DatasetRun:
     # --- 2 persons --------------------------------------------------------------------------
 
     def stage_persons(self, unit: Unit) -> None:
+        from lynx.entities.lists import write_lists
         from lynx.persons.merge import merge_files
         from lynx.persons.reconciliation import reconcile_file
 
@@ -308,15 +331,28 @@ class DatasetRun:
         elif self.dataset.entities:
             warn(self.report, f"[{unit.name}] no extracted timeline: timeline mappings skipped")
 
+        lists = []
+        if unit.timeline:
+            say("   persons and places of the texts -> persons.xml, places.xml")
+            if not self.options.dry_run:
+                _, _, n_persons, n_places = write_lists(unit.timeline, out)
+                self.report.lines.append(f"Texts [{unit.name}]: {n_persons} persons, {n_places} places")
+            lists.append(out / "persons.xml")
+
         persons = self.dataset.persons
         if not persons:
             return
-        lists = []
         for path in persons.lists:
-            if path.is_file() or self.options.dry_run:
-                lists.append(path)
+            matches = sorted(Path(p) for p in glob.glob(str(path))) if glob.has_magic(str(path)) else [path]
+            found = [p for p in matches if p.is_file()]
+            if found or (self.options.dry_run and not glob.has_magic(str(path))):
+                lists += found or matches
             else:
-                warn(self.report, f"person list not found, not merged: {path}")
+                hint = ""
+                if path.is_relative_to(self.project.output_dir):
+                    dataset = path.relative_to(self.project.output_dir).parts[0]
+                    hint = f" (run  lynx run {dataset}  first)"
+                warn(self.report, f"person list not found, not merged: {path}{hint}")
         merged = out / "persons_merged.xml"
         say(f"   merge persons: sheet + {', '.join(p.name for p in lists) or 'no other list'}")
         if not self.options.dry_run:
@@ -386,17 +422,27 @@ class DatasetRun:
         if geonames is None or not geonames.is_file():
             warn(self.report, f"places step skipped: GeoNames dump not found ({geonames}); see README, Workflow 4")
             return
-        if places.places_xml is None or not places.places_xml.is_file():
-            warn(self.report, f"places step skipped: places XML not found ({places.places_xml})")
+        person_run = self.project.output_dir / places.person_timeline / "latest"
+        places_xml = places.places_xml
+        if places_xml is None:
+            found = sorted(glob.glob(str(person_run / "2_persons" / "*" / "places.xml")))
+            if len(found) != 1:
+                warn(self.report, f"places step skipped: {len(found)} places.xml in the latest '{places.person_timeline}' "
+                                  f"run, 1 expected (run  lynx run {places.person_timeline}  first)")
+                return
+            places_xml = Path(found[0])
+        elif not places_xml.is_file():
+            warn(self.report, f"places step skipped: places XML not found ({places_xml})")
             return
         out = self.stage_dir("4_places", unit)
         rdf = self.run_dir / "3_rdf" / unit.name / f"{Path(places.mapping).stem}.rdf"
-        argv = ["--rdf", str(rdf), "--places", str(places.places_xml), "--geonames", str(geonames),
-                "--out", str(out / f"{Path(places.mapping).stem}_with_places.rdf")]
+        argv = ["--rdf", str(rdf), "--places", str(places_xml), "--geonames", str(geonames),
+                "--out", str(out / f"{Path(places.mapping).stem}_with_places.rdf"),
+                "--ids", str(self.project.registry("place_ids"))]
         reconcile = self.project.registry("place_reconciliation")
         if reconcile.is_file():
             argv += ["--reconcile", str(reconcile)]
-        timelines = sorted(glob.glob(str(self.project.output_dir / places.person_timeline / "latest" / "3_rdf" / "*" / "e21_timeline.rdf")))
+        timelines = sorted(glob.glob(str(person_run / "3_rdf" / "*" / "e21_timeline.rdf")))
         if len(timelines) == 1:
             argv += ["--timeline", timelines[0], "--timeline-out", str(out / "e21_timeline_normalized.rdf")]
         else:
