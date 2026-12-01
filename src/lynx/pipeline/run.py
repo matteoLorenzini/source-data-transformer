@@ -1,0 +1,492 @@
+"""Run one dataset end to end, in fixed stages (``lynx run``).
+
+    1 sources   spreadsheets (.xlsx, .csv, Google Sheets) -> XML        (optional entity extraction first)
+    2 persons   timeline reconciliation, person merge, GND/Wikidata enrichment
+    3 rdf       the mappings of the dataset
+    4 places    missing places from GeoNames, person timeline normalized   (places datasets)
+    5 publish   copy of the RDF to the publish folder                      (when configured)
+
+Every run writes ``<output_dir>/<dataset>/<date_time>/`` with one folder per stage and a
+``report.md``; ``<output_dir>/<dataset>/latest`` points to the last run. Each stage calls the
+same Python functions as the single commands (``lynx export``, ``lynx persons ...``, ``lynx map``).
+"""
+
+from __future__ import annotations
+
+import csv
+import glob
+import os
+import shutil
+import subprocess
+import sys
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Callable
+
+from lynx.paths import LEGACY_REGISTRIES_DIR, MAPPINGS_DIR
+from lynx.pipeline.project import FORMATS, REGISTRY_FILES, Dataset, Project, is_url
+
+DERIVED_XML = ("_relations", "_sample", "_entities", "_timeline")
+
+
+class StepError(RuntimeError):
+    pass
+
+
+@dataclass
+class Options:
+    sources: list[str] = field(default_factory=list)     # --source: replaces the configured sources
+    from_xml: bool = False
+    extract: bool = False
+    offline: bool = False
+    dry_run: bool = False
+    format: str = ""
+    publish: Path | None = None
+
+
+@dataclass
+class Unit:
+    """One main XML (one worksheet) and what was produced from it."""
+
+    name: str
+    main_xml: Path
+    timeline: Path | None = None             # extracted timeline of the source
+    persons: dict[str, Path] = field(default_factory=dict)   # reconciled timeline, merged / enriched persons
+    rdf: list[Path] = field(default_factory=list)
+
+
+@dataclass
+class Report:
+    lines: list[str] = field(default_factory=list)
+    review: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+
+
+def say(message: str) -> None:
+    print(message, flush=True)
+
+
+def heading(message: str) -> None:
+    say(f"\n==> {message}")
+
+
+def warn(report: Report, message: str) -> None:
+    report.warnings.append(message)
+    say(f"   ! {message}")
+
+
+def call_main(main: Callable[[list[str]], Any], argv: list[str], what: str) -> None:
+    """Run an existing command's main() in-process; argparse errors become StepError."""
+
+    say("   $ " + what + " " + " ".join(argv))
+    try:
+        status = main(argv)
+    except SystemExit as exc:
+        status = exc.code
+    except Exception as exc:                   # an unexpected error in the step: report it, stop the dataset
+        if os.environ.get("LYNX_DEBUG"):
+            raise
+        raise StepError(f"{what} failed: {type(exc).__name__}: {exc} (LYNX_DEBUG=1 for the traceback)") from exc
+    if status not in (0, None):
+        raise StepError(f"{what} failed (exit {status})")
+
+
+def csv_rows(path: Path) -> int:
+    if not path.is_file():
+        return 0
+    with path.open(encoding="utf-8", newline="") as handle:
+        return max(sum(1 for _ in csv.reader(handle)) - 1, 0)
+
+
+def check_registries(project: Project, roles: set[str]) -> None:
+    """Refuse to run when a registry is still at its old place and missing at the configured one:
+    running would create new random ids and lose the confirmed links."""
+
+    moved = []
+    for role in sorted(roles):
+        target = project.registry(role)
+        legacy = LEGACY_REGISTRIES_DIR / REGISTRY_FILES[role]
+        if not target.is_file() and legacy.is_file() and legacy.resolve() != target.resolve():
+            moved.append(f"{legacy} -> {target}")
+    if moved:
+        raise StepError("Registries not found where lynx.yaml says (registries: " + str(project.registries) + "):\n   "
+                        + "\n   ".join(moved) + "\nRun  lynx registries --move  (copies them, nothing is overwritten), "
+                        "or point 'registries' in config/lynx.yaml to their folder.")
+
+
+class DatasetRun:
+    def __init__(self, project: Project, dataset: Dataset, options: Options):
+        self.project = project
+        self.dataset = dataset
+        self.options = options
+        self.format = options.format or dataset.format
+        self.ext = FORMATS[self.format]
+        self.root = project.output_dir / dataset.name
+        self.run_dir = self.root / datetime.now().strftime("%Y-%m-%d_%H%M%S")
+        self.xml_dir = self.run_dir / "1_xml"
+        self.report = Report()
+        self.units: list[Unit] = []
+
+    # --- helpers ----------------------------------------------------------------------------
+
+    def stage_dir(self, stage: str, unit: Unit) -> Path:
+        path = self.run_dir / stage / unit.name
+        if not self.options.dry_run:
+            path.mkdir(parents=True, exist_ok=True)
+        return path
+
+    def pattern(self, value: str, source: str) -> Path | None:
+        """{dir} / {stem} of the source in the entity paths; for a URL the dataset cache folder and name."""
+
+        if not value:
+            return None
+        if is_url(source):
+            directory, stem = self.root / "cache", self.dataset.name
+        else:
+            directory, stem = Path(source).parent, Path(source).stem
+        return Path(value.replace("{dir}", str(directory)).replace("{stem}", stem))
+
+    def sources(self) -> list[str]:
+        if self.options.sources:
+            configured = self.options.sources
+        elif self.dataset.sources and not self.options.from_xml:
+            configured = self.dataset.sources
+        else:
+            configured = self.dataset.xml_sources
+            if self.options.extract:
+                raise StepError("--extract needs a spreadsheet: set 'sources' in the dataset file or pass --source")
+        expanded = []
+        for spec in configured:
+            location, separator, sheet = spec.partition("::")
+            if is_url(location):
+                expanded.append(spec)
+                continue
+            if any(ch in location for ch in "*?["):
+                matches = sorted(m for m in glob.glob(location)
+                                 if not (m.endswith(".xml") and any(tag in Path(m).stem for tag in DERIVED_XML)))
+                if not matches:
+                    raise StepError(f"No file matches {location}")
+            elif not Path(location).is_file():
+                raise StepError(f"Source not found: {location}")
+            else:
+                matches = [location]
+            expanded += [m + (separator + sheet if separator else "") for m in matches]
+        return expanded
+
+    # --- run --------------------------------------------------------------------------------
+
+    def run(self) -> bool:
+        """Run the dataset; False when it has no sources (skipped)."""
+
+        sources = self.sources()
+        if not sources:
+            say(f"\n==> {self.dataset.name}: no sources configured, skipped (set 'sources' or pass --source)")
+            return False
+        roles = {"person_ids", "person_reconciliation"} if (self.dataset.persons or self.dataset.entities) else set()
+        if self.dataset.persons and self.dataset.persons.enrich:
+            roles.add("person_authorities")
+        if self.dataset.places:
+            roles.add("place_reconciliation")
+        check_registries(self.project, roles)
+
+        heading(f"{self.dataset.name}: {len(sources)} source(s) -> {self.run_dir}")
+        if not self.options.dry_run:
+            self.run_dir.mkdir(parents=True, exist_ok=True)
+        heading("1 sources")
+        for source in sources:
+            self.units += self.stage_sources(source)
+        for unit in self.units:
+            if self.dataset.persons or (self.dataset.entities and unit.timeline):
+                heading(f"2 persons [{unit.name}]")
+                self.stage_persons(unit)
+            heading(f"3 rdf [{unit.name}]")
+            self.stage_rdf(unit)
+            if self.dataset.places:
+                heading(f"4 places [{unit.name}]")
+                self.stage_places(unit)
+        if self.options.publish or self.dataset.publish:
+            heading("5 publish")
+            self.stage_publish(self.options.publish or self.dataset.publish)
+        self.finish()
+        return True
+
+    # --- 1 sources --------------------------------------------------------------------------
+
+    def stage_sources(self, spec: str) -> list[Unit]:
+        location, _, sheet = spec.partition("::")
+        sheet = sheet or self.dataset.sheet
+        entities = self.dataset.entities
+        entities_json = self.pattern(entities.json, location) if entities else None
+        timeline = self.pattern(entities.timeline, location) if entities else None
+        lower = location.lower()
+
+        if lower.endswith(".xml"):
+            if self.options.extract:
+                warn(self.report, f"--extract ignored for {location}: it needs the spreadsheet")
+            say(f"   {location} (already exported)")
+            return [Unit(Path(location).stem, Path(location), timeline if timeline and timeline.is_file() else None)]
+
+        if lower.endswith(".csv") and sheet:
+            raise StepError(f"A CSV file has no worksheets: {spec}")
+        stem = self.dataset.name if is_url(location) else Path(location).stem
+        workbook = location
+        if self.options.extract:
+            if not entities or not entities.fields:
+                raise StepError(f"--extract: no 'entities.fields' in {self.dataset.file.name}")
+            if is_url(location):
+                if "gid=" in location:
+                    raise StepError("--extract needs the whole workbook: remove gid=... from the URL and add ::Sheet")
+                self.export(location, stem, sheet, None)            # download the workbook first
+                workbook = str(self.xml_dir / stem / f"{stem}.xlsx")
+            elif not lower.endswith(".xlsx"):
+                raise StepError(f"--extract needs an .xlsx workbook: {location}")
+            self.extract(workbook, sheet, entities_json, timeline)
+        self.export(workbook, stem, sheet, entities_json)
+        if self.options.dry_run:
+            return [Unit(stem, self.xml_dir / stem / f"{stem}.xml", timeline)]
+        sheets = sorted(p for p in (self.xml_dir / stem).glob("*.csv") if not p.stem.endswith("_candidates"))
+        if not sheets:
+            raise StepError(f"No worksheet exported from {location}")
+        return [Unit(p.stem, p.with_suffix(".xml"), timeline if timeline and timeline.is_file() else None) for p in sheets]
+
+    def export(self, source: str, stem: str, sheet: str, entities_json: Path | None) -> None:
+        from lynx.ingest.export import main as export_main
+
+        argv = ["--url" if is_url(source) else "--file", source, "--output-dir", str(self.xml_dir), "--base-name", stem]
+        if sheet:
+            argv += ["--sheet-name", sheet]
+        if self.dataset.stylesheet:
+            argv += ["--stylesheet-map", str(self.dataset.stylesheet)]
+        if entities_json is not None:
+            if entities_json.is_file() or self.options.dry_run:
+                argv += ["--entities", str(entities_json)]
+                reconcile = self.project.registry("person_reconciliation")
+                if reconcile.is_file():
+                    argv += ["--reconcile-persons", str(reconcile)]
+            else:
+                warn(self.report, f"entity extraction cache not found, entities skipped: {entities_json} (use --extract)")
+        if self.options.dry_run:
+            say("   $ export " + " ".join(argv))
+            return
+        call_main(export_main, argv, "export")
+
+    def extract(self, workbook: str, sheet: str, entities_json: Path | None, timeline: Path | None) -> None:
+        directory = Path(self.project.variables.get("entity_extraction", ""))
+        if not (directory / "extract_entities.py").is_file():
+            raise StepError(f"--extract: entity-extraction not found at {directory} (paths.entity_extraction in lynx.yaml)")
+        runner = ["uv", "run", "python"] if shutil.which("uv") else [sys.executable]
+        command = runner + ["extract_entities.py", "--file", workbook, "--fields", *self.dataset.entities.fields,
+                            "--output", str(entities_json), "--xml-output", str(timeline)]
+        if sheet:
+            command += ["--sheet-name", sheet]
+        say("   $ (entity-extraction) " + " ".join(command))
+        if self.options.dry_run:
+            return
+        entities_json.parent.mkdir(parents=True, exist_ok=True)
+        if subprocess.run(command, cwd=directory).returncode != 0:
+            raise StepError("entity extraction failed")
+
+    # --- 2 persons --------------------------------------------------------------------------
+
+    def stage_persons(self, unit: Unit) -> None:
+        from lynx.persons.merge import merge_files
+        from lynx.persons.reconciliation import reconcile_file
+
+        out = self.stage_dir("2_persons", unit)
+        ids = self.project.registry("person_ids")
+        reconcile = self.project.registry("person_reconciliation")
+        reconcile = reconcile if reconcile.is_file() else None
+        if unit.timeline:
+            target = out / "timeline_reconciled.xml"
+            say(f"   reconcile timeline {unit.timeline.name}")
+            if not self.options.dry_run:
+                summary = reconcile_file(unit.main_xml, unit.timeline, target, reconcile,
+                                         out / "timeline_person_candidates.csv", ids_path=ids)
+                self.report.lines.append(f"Timeline [{unit.name}]: {summary}")
+            unit.persons["timeline"] = target
+        elif self.dataset.entities:
+            warn(self.report, f"[{unit.name}] no extracted timeline: timeline mappings skipped")
+
+        persons = self.dataset.persons
+        if not persons:
+            return
+        lists = []
+        for path in persons.lists:
+            if path.is_file() or self.options.dry_run:
+                lists.append(path)
+            else:
+                warn(self.report, f"person list not found, not merged: {path}")
+        merged = out / "persons_merged.xml"
+        say(f"   merge persons: sheet + {', '.join(p.name for p in lists) or 'no other list'}")
+        if not self.options.dry_run:
+            result = merge_files([unit.main_xml], lists, merged, reconcile, out / "persons_merged_person_candidates.csv",
+                                 out / "persons_merged_conflicts.csv", ids)
+            self.report.lines.append(f"Persons [{unit.name}]: {result}")
+        unit.persons["persons"] = merged
+        if persons.enrich:
+            self.enrich(unit, out, merged)
+
+    def enrich(self, unit: Unit, out: Path, merged: Path) -> None:
+        from lynx.persons.enrich import enrich_file
+
+        persons = self.dataset.persons
+        enriched = out / "persons_enriched.xml"
+        mode = " (offline)" if self.options.offline else ""
+        say(f"   enrich persons from {', '.join(persons.enrich)}{mode}")
+        if not self.options.dry_run:
+            result = enrich_file(merged, enriched, self.project.registry("person_authorities"), persons.enrich,
+                                 persons.languages, self.root / "cache" / "authorities.json", self.options.offline,
+                                 out / "persons_authority_candidates.csv", out / "persons_enriched_conflicts.csv",
+                                 contact=self.project.wikidata_contact)
+            self.report.lines.append(f"Enrichment [{unit.name}]: {result}")
+            if result.failed_requests:
+                warn(self.report, f"{result.failed_requests} GND/Wikidata request(s) failed: run again to retry them")
+        unit.persons["persons"] = enriched
+
+    # --- 3 rdf ------------------------------------------------------------------------------
+
+    def stage_rdf(self, unit: Unit) -> None:
+        out = self.stage_dir("3_rdf", unit)
+        stem = unit.main_xml.stem
+        for mapping_file, source in self.dataset.mappings:
+            xml = {
+                "main": unit.main_xml,
+                "relations": unit.main_xml.with_name(f"{stem}_relations.xml"),
+                "entities": unit.main_xml.with_name(f"{stem}_entities.xml"),
+                "timeline": unit.persons.get("timeline"),
+                "persons": unit.persons.get("persons"),
+            }[source]
+            if xml is None:
+                warn(self.report, f"[{unit.name}] {mapping_file} skipped: no {source} input")
+                continue
+            if not self.options.dry_run and not xml.is_file():
+                warn(self.report, f"[{unit.name}] {mapping_file} skipped: input not found ({xml})")
+                continue
+            target = out / f"{Path(mapping_file).stem}.{self.ext}"
+            say(f"   map {mapping_file} <- {xml.name}")
+            if not self.options.dry_run:
+                from lynx.rdf.mapper import load_mapping, write_rdf
+
+                try:
+                    count = write_rdf(load_mapping(MAPPINGS_DIR / mapping_file), xml, target, self.format)
+                except (OSError, ValueError) as exc:
+                    raise StepError(f"{mapping_file}: {exc}") from exc
+                self.report.lines.append(f"RDF [{unit.name}] {target.name}: {count} triples")
+            unit.rdf.append(target)
+
+    # --- 4 places ---------------------------------------------------------------------------
+
+    def stage_places(self, unit: Unit) -> None:
+        places = self.dataset.places
+        geonames = self.project.geonames
+        if self.format != "xml":
+            warn(self.report, "places step skipped: it needs format: xml")
+            return
+        if geonames is None or not geonames.is_file():
+            warn(self.report, f"places step skipped: GeoNames dump not found ({geonames}); see README, Workflow 4")
+            return
+        if places.places_xml is None or not places.places_xml.is_file():
+            warn(self.report, f"places step skipped: places XML not found ({places.places_xml})")
+            return
+        out = self.stage_dir("4_places", unit)
+        rdf = self.run_dir / "3_rdf" / unit.name / f"{Path(places.mapping).stem}.rdf"
+        argv = ["--rdf", str(rdf), "--places", str(places.places_xml), "--geonames", str(geonames),
+                "--out", str(out / f"{Path(places.mapping).stem}_with_places.rdf")]
+        reconcile = self.project.registry("place_reconciliation")
+        if reconcile.is_file():
+            argv += ["--reconcile", str(reconcile)]
+        timelines = sorted(glob.glob(str(self.project.output_dir / places.person_timeline / "latest" / "3_rdf" / "*" / "e21_timeline.rdf")))
+        if len(timelines) == 1:
+            argv += ["--timeline", timelines[0], "--timeline-out", str(out / "e21_timeline_normalized.rdf")]
+        else:
+            warn(self.report, f"person timeline not normalized: {len(timelines)} e21_timeline.rdf in the latest "
+                              f"'{places.person_timeline}' run (run that dataset first)")
+        if self.options.dry_run:
+            say("   $ places " + " ".join(argv))
+            return
+        from lynx.places.missing import main as places_main
+
+        call_main(places_main, argv, "places")
+        unit.rdf += sorted(out.glob("*.rdf"))
+
+    # --- 5 publish and report ---------------------------------------------------------------
+
+    def stage_publish(self, target: Path) -> None:
+        for unit in self.units:
+            folder = target if len(self.units) == 1 else target / unit.name
+            for file in unit.rdf:
+                say(f"   copy {file.name} -> {folder}")
+                if not self.options.dry_run:
+                    folder.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(file, folder / file.name)
+        self.report.lines.append(f"Published to {target}")
+
+    def finish(self) -> None:
+        if self.options.dry_run:
+            heading(f"{self.dataset.name}: dry run, nothing written")
+            return
+        latest = self.root / "latest"
+        if latest.is_symlink() or latest.exists():
+            latest.unlink()
+        try:
+            latest.symlink_to(self.run_dir.name, target_is_directory=True)
+        except OSError:          # file systems without symlinks: write the name instead
+            latest.with_suffix(".txt").write_text(self.run_dir.name + "\n", encoding="utf-8")
+        checks = [
+            ("persons_authority_candidates.csv", "GND/Wikidata candidates: confirm them in", "person_authorities"),
+            ("persons_merged_person_candidates.csv", "possible person matches: confirm them in", "person_reconciliation"),
+            ("timeline_person_candidates.csv", "possible person matches in the timeline: confirm them in", "person_reconciliation"),
+            ("persons_merged_conflicts.csv", "values that differ between sources (the first is kept)", ""),
+            ("persons_enriched_conflicts.csv", "values that differ from the GND/Wikidata (kept)", ""),
+        ]
+        for name, text, role in checks:
+            for path in sorted(self.run_dir.glob(f"2_persons/*/{name}")):
+                rows = csv_rows(path)
+                if rows:
+                    where = f" {self.project.registry(role)}" if role else ""
+                    self.report.review.append(f"{rows} {text}{where} — {path.relative_to(self.run_dir)}")
+        self.write_report()
+        heading(f"{self.dataset.name}: done -> {self.run_dir}")
+        for unit in self.units:
+            for file in unit.rdf:
+                say(f"   {file.relative_to(self.run_dir)}")
+        for item in self.report.review:
+            say(f"   review: {item}")
+
+    def write_report(self) -> None:
+        lines = [f"# {self.dataset.name} — {self.run_dir.name}", ""]
+        if self.dataset.description:
+            lines += [self.dataset.description, ""]
+        lines += ["## Results", ""] + [f"- {line}" for line in self.report.lines]
+        lines += ["", "## Files", ""] + [f"- {f.relative_to(self.run_dir)}" for u in self.units for f in u.rdf]
+        if self.report.review:
+            lines += ["", "## To review", ""] + [f"- {line}" for line in self.report.review]
+        if self.report.warnings:
+            lines += ["", "## Warnings", ""] + [f"- {line}" for line in self.report.warnings]
+        (self.run_dir / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def run_datasets(project: Project, names: list[str], options: Options) -> int:
+    """Run datasets in order; stop at the first error. Return the exit code."""
+
+    from lynx.pipeline.project import ConfigError, load_dataset
+
+    done, skipped = [], []
+    for name in names:
+        try:
+            dataset = load_dataset(project, name)
+            ran = DatasetRun(project, dataset, options).run()
+        except Exception as exc:
+            if os.environ.get("LYNX_DEBUG") or not isinstance(exc, (StepError, ConfigError, OSError, ValueError)):
+                if os.environ.get("LYNX_DEBUG"):
+                    raise
+                exc = f"{type(exc).__name__}: {exc} (LYNX_DEBUG=1 for the traceback)"
+            say(f"\nERROR in {name}: {exc}")
+            if done:
+                say(f"Completed before the error: {', '.join(done)}")
+            return 1
+        (done if ran else skipped).append(name)
+    if len(names) > 1:
+        heading(f"completed: {', '.join(done) or 'none'}" + (f"; skipped (no sources): {', '.join(skipped)}" if skipped else ""))
+    return 0
