@@ -357,7 +357,37 @@ output_data/person/
 
 `report.md` riassume l'esecuzione: quante persone e luoghi sono stati trovati nei testi, quante persone ci sono in tutto e da quali fonti, quanti collegamenti GND/Wikidata, quante triple per file, gli avvisi, e **quali CSV contengono qualcosa da controllare e in quale registro confermarlo**. È la prima cosa da aprire dopo ogni esecuzione. `latest` punta sempre all'ultima.
 
-Per scrivere altrove: `output_dir:` in `config/lynx.yaml`, oppure `--output-dir` per una sola esecuzione. Attenzione: `person` e `places` cercano l'ultima esecuzione degli altri dataset nella stessa cartella di output, quindi con `--output-dir` lanciateli tutti con la stessa cartella.
+Per scrivere i risultati in un'altra cartella, vedete 4.7.
+
+### 4.7 Cambiare la cartella di output
+
+Di norma i risultati vanno in `output_data/`, dentro `source-data-transformer`. Si cambia in due modi.
+
+**Sempre:** modificate `output_dir` in `config/lynx.yaml`.
+
+```yaml
+output_dir: ~/lynx_output        # al posto di output_data
+```
+
+**Per una sola esecuzione:** aggiungete `--output-dir` a `lynx run`.
+
+```bash
+uv run lynx run person --output-dir ~/lynx_output
+uv run lynx run --all --output-dir ~/lynx_output
+```
+
+Tre cose da sapere:
+
+- **Percorsi relativi.** Sia `output_dir` sia `--output-dir` partono dalla cartella principale di `source-data-transformer`, non dalla cartella in cui vi trovate: `--output-dir prova` scrive in `source-data-transformer/prova`. Per non sbagliare usate un percorso assoluto o con `~`.
+- **Una sola cartella per artwork, person e places.** `person` cerca gli autori nell'ultima esecuzione di `artwork`, e `places` cerca luoghi e timeline nell'ultima esecuzione di `person`, sempre dentro la cartella di output. Lanciate questi tre dataset con la stessa cartella; se la cambiate in `lynx.yaml` il problema non si pone. Altrimenti il report avvisa che l'elenco degli autori o dei luoghi non è stato trovato, e quei dati mancano dall'RDF.
+- **La cache di GND e Wikidata.** Sta in `<cartella di output>/person/cache/authorities.json`. In una cartella nuova spostatela, così le richieste già fatte non vengono ripetute:
+
+```bash
+mkdir -p ~/lynx_output/person
+mv output_data/person/cache ~/lynx_output/person/
+```
+
+`uv run lynx list` mostra, alla riga `Output:`, la cartella in uso.
 
 ---
 
@@ -689,7 +719,7 @@ Attenzione: anche a mano, `--ids` e `--authorities` scrivono nei registri veri. 
 ```bash
 cd ~/lavoro/source-data-transformer
 
-uv run lynx list                                   # dataset, fonti, fasi, mapping
+uv run lynx list                                   # dataset, fonti, fasi, mapping, cartella di output
 uv run lynx registries                             # dove sono i registri
 uv run lynx run person --dry-run                   # cosa farebbe, senza scrivere
 
@@ -700,9 +730,10 @@ uv run lynx run person --offline                   # senza richieste a GND/Wikid
 uv run lynx run person --source F.xlsx             # un'altra fonte, solo per questa volta
 uv run lynx run artwork --from-xml                 # dall'XML già esportato
 uv run lynx run person --format turtle             # altro formato RDF
+uv run lynx run --all --output-dir ~/lynx_output   # risultati in un'altra cartella (sempre: output_dir in lynx.yaml)
 uv run lynx run person --publish ../lynx_dataset/processed_data/Sperlonga_Project/E21/v1.2
 
 uv run python -m unittest discover -s tests        # test
 ```
 
-Dopo ogni esecuzione: `output_data/<dataset>/latest/report.md`.
+Dopo ogni esecuzione: `<cartella di output>/<dataset>/latest/report.md` (di norma `output_data/`).
