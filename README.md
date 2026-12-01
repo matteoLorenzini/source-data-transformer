@@ -63,12 +63,14 @@ Each package uses only the ones before it in the workflow; `pipeline/` coordinat
 
 ## Quick start: lynx
 
+A step-by-step tutorial (in Italian), from the spreadsheet to the RDF with entity extraction and reconciliation, is in [docs/tutorial.md](docs/tutorial.md).
+
 ```bash
 uv sync                                 # once: environment and the lynx command
 uv run lynx list                        # datasets, sources, stages, mappings
 uv run lynx run person                  # one dataset end to end
 uv run lynx run --all                   # every dataset, in the order of lynx.yaml
-uv run lynx run person --extract        # re-run the entity extraction first
+uv run lynx run person --extract --source Person.xlsx   # entity extraction first (needs .xlsx or a Google Sheet)
 uv run lynx run person --offline        # no GND/Wikidata requests (registry and cache only)
 uv run lynx run us_sabaudia --source "~/lynx/US.xlsx::US_data_SAS2"   # another source, one worksheet
 uv run lynx run --all --dry-run         # show the stages without running them
