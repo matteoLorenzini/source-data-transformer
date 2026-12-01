@@ -1,10 +1,19 @@
 # Artwork records (artwork.xsl main XML) to CIDOC-CRM, following the artwork
 # reference template paths (artwork_1_identifier, artwork_5_name, ...).
+#
+# Revision 2026-12-01:
+# - rdf / rdfs namespaces declared (rdf:value, rdfs:Literal were used without a prefix declaration)
+# - linked authors (@unique_id) typed crm:E21_Person, as in e21_persons.yaml, without a second rdfs:label
+# - title IRI no longer built from the title text (titles with "/" produced a nested IRI path)
+# - every optional source field guarded against empty values and '#VALUE!' (Excel errors)
+# - conservation description typed with P2_has_type like the other P129i descriptions
 name: ARTWORK_E22
 source: main
 namespaces:
   lynx: http://www.lynx.com/resource/
   crm: http://www.cidoc-crm.org/cidoc-crm/
+  rdf: http://www.w3.org/1999/02/22-rdf-syntax-ns#
+  rdfs: http://www.w3.org/2000/01/rdf-schema#
 generators:
   URIwithType:
     pattern: '{type}'
@@ -19,8 +28,9 @@ generators:
   artwork-identifier:
     pattern: artwork/{id}/identifier/{text}
     prefix: lynx
+  # one title per record: the IRI no longer contains the title text
   artwork-title:
-    pattern: artwork/{id}/title/{text}
+    pattern: artwork/{id}/title
     prefix: lynx
   artwork-production:
     pattern: artwork/{id}/production
@@ -107,6 +117,13 @@ rules:
               type:
                 const: artwork/identifier/inventory-number
   - range: OA
+    when:
+      and:
+      - exists: text()
+      - not:
+          equals:
+          - text()
+          - '#VALUE!'
     predicate: crm:P1_is_identified_by
     entity:
       types:
@@ -128,6 +145,13 @@ rules:
               type:
                 const: artwork/identifier/oa-number
   - range: Lista
+    when:
+      and:
+      - exists: text()
+      - not:
+          equals:
+          - text()
+          - '#VALUE!'
     predicate: crm:P1_is_identified_by
     entity:
       types:
@@ -150,6 +174,13 @@ rules:
                 const: artwork/identifier/list
   # artwork_5_name: ->P1->E33_E41 and ->P1->E33_E41->P2->E55
   - range: Soggetto
+    when:
+      and:
+      - exists: text()
+      - not:
+          equals:
+          - text()
+          - '#VALUE!'
     predicate: crm:P1_is_identified_by
     entity:
       types:
@@ -158,7 +189,6 @@ rules:
         generator: artwork-title
         args:
           id: ../N._inv/text()
-          text: text()
       pref_label: text()
       additional:
       - predicate: crm:P2_has_type
@@ -171,8 +201,9 @@ rules:
               type:
                 const: title
   # artwork_135_creator: ->P108i->E12->P14->E39
-  # An author linked by lynx run (person_links in artwork.yaml: @unique_id from person_uris.yaml)
-  # is person/{Unique_ID}, the same IRI as in e21_persons.yaml; otherwise actor/{name}.
+  # Author linked by lynx run (person_links in artwork.yaml: @unique_id from person_uris.yaml):
+  # same IRI and class as in e21_persons.yaml (person/{Unique_ID}, E21_Person). Name and labels
+  # come from the person record, so no rdfs:label is added here.
   - range: Autore
     when:
       exists: '@unique_id'
@@ -188,18 +219,24 @@ rules:
     predicate: crm:P14_carried_out_by
     entity:
       types:
-      - crm:E39_Actor
+      - crm:E21_Person
       uri:
         generator: URIwithTypeAndId
         args:
           type:
             const: person
           id: '@unique_id'
-      label: text()
+  # Author not linked to a person record: generic actor/{name}
   - range: Autore
     when:
-      not:
-        exists: '@unique_id'
+      and:
+      - not:
+          exists: '@unique_id'
+      - exists: text()
+      - not:
+          equals:
+          - text()
+          - '#VALUE!'
     through:
     - predicate: crm:P108i_was_produced_by
       entity:
@@ -220,6 +257,13 @@ rules:
       label: text()
   # artwork_91_technique: ->P108i->E12->P32->E55
   - range: Tecnica
+    when:
+      and:
+      - exists: text()
+      - not:
+          equals:
+          - text()
+          - '#VALUE!'
     through:
     - predicate: crm:P108i_was_produced_by
       entity:
@@ -240,6 +284,13 @@ rules:
       label: text()
   # artwork_61_production_period: ->P108i->E12->P10->E4
   - range: Cronologia
+    when:
+      and:
+      - exists: text()
+      - not:
+          equals:
+          - text()
+          - '#VALUE!'
     through:
     - predicate: crm:P108i_was_produced_by
       entity:
@@ -260,6 +311,13 @@ rules:
       label: text()
   # artwork_86/87/88 dimensions: ->P39i->E16->P40->E54 with P2 type, P90 value, P91 unit
   - range: Misure_hxl/h
+    when:
+      and:
+      - exists: text()
+      - not:
+          equals:
+          - text()
+          - '#VALUE!'
     through:
     - predicate: crm:P39i_was_measured_by
       entity:
@@ -308,6 +366,13 @@ rules:
               text: ../unit/text()
           label: ../unit/text()
   - range: Misure_hxl/l
+    when:
+      and:
+      - exists: text()
+      - not:
+          equals:
+          - text()
+          - '#VALUE!'
     through:
     - predicate: crm:P39i_was_measured_by
       entity:
@@ -356,6 +421,13 @@ rules:
               text: ../unit/text()
           label: ../unit/text()
   - range: Misure_con_cornice/h
+    when:
+      and:
+      - exists: text()
+      - not:
+          equals:
+          - text()
+          - '#VALUE!'
     through:
     - predicate: crm:P39i_was_measured_by
       entity:
@@ -404,6 +476,13 @@ rules:
               text: ../unit/text()
           label: ../unit/text()
   - range: Misure_con_cornice/l
+    when:
+      and:
+      - exists: text()
+      - not:
+          equals:
+          - text()
+          - '#VALUE!'
     through:
     - predicate: crm:P39i_was_measured_by
       entity:
@@ -453,6 +532,13 @@ rules:
           label: ../unit/text()
   # artwork_199_location_-_institution: ->P53->E53 (with P2 type)
   - range: Collocazione
+    when:
+      and:
+      - exists: text()
+      - not:
+          equals:
+          - text()
+          - '#VALUE!'
     predicate: crm:P53_has_former_or_current_location
     entity:
       types:
@@ -473,6 +559,13 @@ rules:
               type:
                 const: collocation
   - range: N._rastrelliera_o_scaffale
+    when:
+      and:
+      - exists: text()
+      - not:
+          equals:
+          - text()
+          - '#VALUE!'
     predicate: crm:P53_has_former_or_current_location
     entity:
       types:
@@ -495,7 +588,12 @@ rules:
   # artwork_188/190 description: ->P129i->E33 with P2 type
   - range: Iscrizioni
     when:
-      exists: text()
+      and:
+      - exists: text()
+      - not:
+          equals:
+          - text()
+          - '#VALUE!'
     predicate: crm:P129i_is_subject_of
     entity:
       types:
@@ -548,7 +646,12 @@ rules:
                 const: other
   - range: Inventari
     when:
-      exists: text()
+      and:
+      - exists: text()
+      - not:
+          equals:
+          - text()
+          - '#VALUE!'
     predicate: crm:P129i_is_subject_of
     entity:
       types:
@@ -572,7 +675,12 @@ rules:
                 const: inventory
   - range: Esposizioni
     when:
-      exists: text()
+      and:
+      - exists: text()
+      - not:
+          equals:
+          - text()
+          - '#VALUE!'
     predicate: crm:P129i_is_subject_of
     entity:
       types:
@@ -594,10 +702,15 @@ rules:
             args:
               type:
                 const: exhibition
-  # artwork_112 conservation event description: ->P31i->E11->P129i->E33
+  # artwork_112 conservation event description: ->P31i->E11->P129i->E33 (typed like the other descriptions)
   - range: UR_restauro
     when:
-      exists: text()
+      and:
+      - exists: text()
+      - not:
+          equals:
+          - text()
+          - '#VALUE!'
     through:
     - predicate: crm:P31i_was_modified_by
       entity:
@@ -616,10 +729,25 @@ rules:
         args:
           id: ../N._inv/text()
       label: text()
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: conservation
   # artwork_196_citation: ->P129i->E33->rdf:value->rdf:Literal and ->P129i->E33->P2->E55
   - range: Note_e_bibliografia
     when:
-      exists: text()
+      and:
+      - exists: text()
+      - not:
+          equals:
+          - text()
+          - '#VALUE!'
     predicate: crm:P129i_is_subject_of
     entity:
       types:
@@ -647,13 +775,15 @@ rules:
             args:
               type:
                 const: citation
-  # artwork_195_image: ->P138i->E36
+  # artwork_195_image: ->P138i->E36 (empty cells no longer produce an E36)
   - range: Fotografia_opera
     when:
-      not:
-        equals:
-        - text()
-        - '#VALUE!'
+      and:
+      - exists: text()
+      - not:
+          equals:
+          - text()
+          - '#VALUE!'
     predicate: crm:P138i_has_representation
     entity:
       types:
@@ -663,3 +793,4 @@ rules:
         args:
           text: text()
       label: text()
+ 
