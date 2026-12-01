@@ -1,4 +1,4 @@
-description: Places and sites -> E53, plus the places of the person timelines (GeoNames).
+description: Places and sites -> E53, plus the places of the person texts (GeoNames) and their URIs for the person timeline.
 
 # No spreadsheet configured yet: the exported XML below is used. Add the CSV / workbook to
 # `sources` to start from the spreadsheet.
@@ -9,12 +9,13 @@ xml_sources:
 mappings:
   e53.yaml: main
 
-# Missing places from GeoNames (geonames in lynx.yaml) and normalization of the person timeline.
-# The places come from places.xml of the latest person run (the places found in the texts);
-# places_xml: FILE uses another list. New places keep their URI in registries/place_ids.yaml.
+# Places of the texts: the places named in the entity timeline of the dataset `texts` are reconciled
+# with the E53 above or added (coordinates from GeoNames, geonames in lynx.yaml; URIs kept in
+# registries/place_ids.yaml). place_uris.yaml lists the URI of every place, for the person timeline.
+# places_xml: FILE uses another list of places instead.
 places:
   mapping: e53.yaml
-  person_timeline: person
+  texts: person
 
 format: xml          # the places step reads and writes RDF/XML
 publish:     # e.g. ${lynx_dataset}/processed_data/Places_and_Sites/E53/v1.3

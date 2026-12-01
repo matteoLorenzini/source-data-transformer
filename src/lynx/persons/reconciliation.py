@@ -382,6 +382,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--candidates", type=Path, help="CSV of possible matches to review; defaults to <out>_person_candidates.csv.")
     parser.add_argument("--ids", type=Path, help="Id registry YAML (person_ids.yaml in the registries folder): unlinked persons get "
                         "a random Unique_ID, stored there and reused on later runs.")
+    parser.add_argument("--place-uris", type=Path, help="place_uris.yaml of a places run: set uri on the <place> "
+                        "elements of a timeline, so e21_timeline.yaml uses the E53 URIs.")
     parser.add_argument(
         "--fuzzy-threshold",
         type=float,
@@ -407,4 +409,9 @@ def main(argv: Iterable[str] | None = None) -> int:
         parser.error(str(exc))
     print(f"Wrote {output_path} ({summary})")
     print(f"Wrote {len(summary.candidates)} candidate match(es) to {candidates_path}")
+    if args.place_uris:
+        from lynx.places.ids import read_place_uris, set_place_uris
+
+        linked, missing = set_place_uris(output_path, read_place_uris(args.place_uris))
+        print(f"Places: {linked} with their URI" + (f"; not in {args.place_uris.name}: {', '.join(missing)}" if missing else ""))
     return 0

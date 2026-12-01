@@ -159,6 +159,7 @@ class Entities:
     fields: list[str]
     json: str                      # path pattern with {dir} / {stem} of the source
     timeline: str
+    place_uris: Path | None = None # place_uris.yaml of a places run: URIs of the timeline places
 
 
 @dataclass
@@ -171,8 +172,8 @@ class Persons:
 @dataclass
 class Places:
     mapping: str
-    places_xml: Path | None        # default: places.xml of the latest run of person_timeline
-    person_timeline: str           # dataset whose latest e21_timeline is normalized
+    places_xml: Path | None        # default: the places of the timeline of the dataset `texts`
+    texts: str                     # dataset whose entity timeline names the places
 
 
 @dataclass
@@ -212,9 +213,10 @@ def load_dataset(project: Project, name: str) -> Dataset:
     entities = None
     if document.get("entities"):
         section = document["entities"]
-        check_keys(f"{where} entities", section, {"fields", "json", "timeline"})
+        check_keys(f"{where} entities", section, {"fields", "json", "timeline", "place_uris"})
         entities = Entities([str(f) for f in section.get("fields") or []],
-                            project.expand(str(section.get("json") or "")), project.expand(str(section.get("timeline") or "")))
+                            project.expand(str(section.get("json") or "")), project.expand(str(section.get("timeline") or "")),
+                            project.path(section.get("place_uris")))
     persons = None
     if document.get("persons"):
         section = document["persons"]
@@ -239,9 +241,9 @@ def load_dataset(project: Project, name: str) -> Dataset:
     places = None
     if document.get("places"):
         section = document["places"]
-        check_keys(f"{where} places", section, {"mapping", "places_xml", "person_timeline"})
+        check_keys(f"{where} places", section, {"mapping", "places_xml", "texts"})
         places = Places(str(section.get("mapping") or "e53.yaml"), project.path(section.get("places_xml")),
-                        str(section.get("person_timeline") or "person"))
+                        str(section.get("texts") or "person"))
     rdf_format = str(document.get("format") or "xml")
     if rdf_format not in FORMATS:
         raise ConfigError(f"{where}: format must be one of {', '.join(FORMATS)}")

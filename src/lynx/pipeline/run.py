@@ -1,7 +1,7 @@
 """Run one dataset end to end, in fixed stages (``lynx run``).
 
     1 sources   spreadsheets (.xlsx, .csv, Google Sheets) -> XML        (optional entity extraction first)
-    2 persons   persons/places of the texts, timeline reconciliation, person merge, GND/Wikidata enrichment
+    2 persons   timeline reconciliation and place URIs, persons of the texts, person merge, GND/Wikidata enrichment
     3 rdf       the mappings of the dataset
     4 places    missing places from GeoNames, person timeline normalized   (places datasets)
     5 publish   copy of the RDF to the publish folder                      (when configured)
@@ -23,9 +23,10 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
+from xml.etree.ElementTree import Element, ElementTree, indent, parse
 
 from lynx.paths import LEGACY_REGISTRIES_DIR, MAPPINGS_DIR
-from lynx.pipeline.project import FORMATS, REGISTRY_FILES, Dataset, Project, is_url
+from lynx.pipeline.project import FORMATS, REGISTRY_FILES, Dataset, Project, is_url, load_dataset
 
 DERIVED_XML = ("_relations", "_sample", "_entities", "_timeline")
 
@@ -311,8 +312,32 @@ class DatasetRun:
 
     # --- 2 persons --------------------------------------------------------------------------
 
+    def set_place_uris(self, unit: Unit, timeline: Path) -> None:
+        """Give the places of the timeline the URIs of the latest places run (E53)."""
+
+        from lynx.places.ids import read_place_uris, set_place_uris
+
+        pattern = str(self.dataset.entities.place_uris)
+        say(f"   place URIs <- {pattern}")
+        found = sorted(glob.glob(pattern)) if glob.has_magic(pattern) else [p for p in [pattern] if Path(p).is_file()]
+        if self.options.dry_run:
+            return
+        if len(found) != 1:
+            hint = f"remove entities.place_uris from {self.dataset.file.name} to keep place/<id>"
+            if Path(pattern).is_relative_to(self.project.output_dir):
+                dataset = Path(pattern).relative_to(self.project.output_dir).parts[0]
+                hint = (f"run  lynx run {dataset}  first, with the same output folder "
+                        f"({self.project.output_dir}), or {hint}")
+            raise StepError(f"place URIs: {len(found)} files match {pattern}, 1 expected\n   {hint}")
+        linked, missing = set_place_uris(timeline, read_place_uris(Path(found[0])))
+        self.report.lines.append(f"Places [{unit.name}]: {linked} places of the timeline with their E53 URI")
+        if missing:
+            shown = ", ".join(missing[:8]) + (" ..." if len(missing) > 8 else "")
+            warn(self.report, f"{len(missing)} places of the timeline are not in the latest places run ({shown}): "
+                              f"they stay place/<id>; run  lynx run places person  again")
+
     def stage_persons(self, unit: Unit) -> None:
-        from lynx.entities.lists import write_lists
+        from lynx.entities.lists import write_person_list
         from lynx.persons.merge import merge_files
         from lynx.persons.reconciliation import reconcile_file
 
@@ -327,16 +352,18 @@ class DatasetRun:
                 summary = reconcile_file(unit.main_xml, unit.timeline, target, reconcile,
                                          out / "timeline_person_candidates.csv", ids_path=ids)
                 self.report.lines.append(f"Timeline [{unit.name}]: {summary}")
+            if self.dataset.entities and self.dataset.entities.place_uris:
+                self.set_place_uris(unit, target)
             unit.persons["timeline"] = target
         elif self.dataset.entities:
             warn(self.report, f"[{unit.name}] no extracted timeline: timeline mappings skipped")
 
         lists = []
         if unit.timeline:
-            say("   persons and places of the texts -> persons.xml, places.xml")
+            say("   persons of the texts -> persons.xml")
             if not self.options.dry_run:
-                _, _, n_persons, n_places = write_lists(unit.timeline, out)
-                self.report.lines.append(f"Texts [{unit.name}]: {n_persons} persons, {n_places} places")
+                n_persons = write_person_list(unit.timeline, out / "persons.xml")
+                self.report.lines.append(f"Texts [{unit.name}]: {n_persons} persons")
             lists.append(out / "persons.xml")
 
         persons = self.dataset.persons
@@ -345,7 +372,7 @@ class DatasetRun:
         for path in persons.lists:
             matches = sorted(Path(p) for p in glob.glob(str(path))) if glob.has_magic(str(path)) else [path]
             found = [p for p in matches if p.is_file()]
-            if found or (self.options.dry_run and not glob.has_magic(str(path))):
+            if found or self.options.dry_run:
                 lists += found or matches
             else:
                 # A missing list would silently drop its persons from the RDF: stop instead.
@@ -421,35 +448,28 @@ class DatasetRun:
         if self.format != "xml":
             warn(self.report, "places step skipped: it needs format: xml")
             return
-        if geonames is None or not geonames.is_file():
-            warn(self.report, f"places step skipped: GeoNames dump not found ({geonames}); see README, Workflow 4")
-            return
-        person_run = self.project.output_dir / places.person_timeline / "latest"
+        out = self.stage_dir("4_places", unit)
         places_xml = places.places_xml
         if places_xml is None:
-            found = sorted(glob.glob(str(person_run / "2_persons" / "*" / "places.xml")))
-            if len(found) != 1:
-                warn(self.report, f"places step skipped: {len(found)} places.xml in the latest '{places.person_timeline}' "
-                                  f"run, 1 expected (run  lynx run {places.person_timeline}  first)")
+            places_xml = self.texts_places(places.texts, out)
+            if places_xml is None:
                 return
-            places_xml = Path(found[0])
         elif not places_xml.is_file():
             warn(self.report, f"places step skipped: places XML not found ({places_xml})")
             return
-        out = self.stage_dir("4_places", unit)
         rdf = self.run_dir / "3_rdf" / unit.name / f"{Path(places.mapping).stem}.rdf"
-        argv = ["--rdf", str(rdf), "--places", str(places_xml), "--geonames", str(geonames),
+        argv = ["--rdf", str(rdf), "--places", str(places_xml),
                 "--out", str(out / f"{Path(places.mapping).stem}_with_places.rdf"),
+                "--uris-out", str(out / "place_uris.yaml"),
                 "--ids", str(self.project.registry("place_ids"))]
+        if geonames is not None and geonames.is_file():
+            argv += ["--geonames", str(geonames)]
+        else:
+            warn(self.report, f"GeoNames dump not found ({geonames}): the added places get no coordinates; "
+                              "see the tutorial, 2.3")
         reconcile = self.project.registry("place_reconciliation")
         if reconcile.is_file():
             argv += ["--reconcile", str(reconcile)]
-        timelines = sorted(glob.glob(str(person_run / "3_rdf" / "*" / "e21_timeline.rdf")))
-        if len(timelines) == 1:
-            argv += ["--timeline", timelines[0], "--timeline-out", str(out / "e21_timeline_normalized.rdf")]
-        else:
-            warn(self.report, f"person timeline not normalized: {len(timelines)} e21_timeline.rdf in the latest "
-                              f"'{places.person_timeline}' run (run that dataset first)")
         if self.options.dry_run:
             say("   $ places " + " ".join(argv))
             return
@@ -457,6 +477,43 @@ class DatasetRun:
 
         call_main(places_main, argv, "places")
         unit.rdf += sorted(out.glob("*.rdf"))
+        self.report.lines.append(f"Place URIs [{unit.name}]: {out.relative_to(self.run_dir) / 'place_uris.yaml'} "
+                                 f"(used by the timeline of '{places.texts}')")
+
+    def texts_places(self, texts: str, out: Path) -> Path | None:
+        """places.xml with the places of the entity timeline(s) of the dataset ``texts``."""
+
+        from lynx.entities.lists import place_list
+
+        dataset = load_dataset(self.project, texts)
+        if not dataset.entities or not dataset.entities.timeline:
+            warn(self.report, f"places step skipped: dataset '{texts}' has no entities.timeline")
+            return None
+        timelines = []
+        for source in dataset.sources:
+            path = self.pattern(dataset.entities.timeline, source.partition("::")[0])
+            if path not in timelines:
+                timelines.append(path)
+        found = [path for path in timelines if path.is_file()]
+        if not found:
+            warn(self.report, f"places step skipped: no entity timeline of '{texts}' "
+                              f"({', '.join(map(str, timelines))}); run  lynx run {texts} --extract")
+            return None
+        target = out / "places.xml"
+        say(f"   places of the texts of '{texts}' -> {target.name}")
+        if self.options.dry_run:
+            return target
+        root = Element("places")
+        seen: set[str] = set()
+        for path in found:
+            for place in place_list(parse(path).getroot()):
+                if place.get("id") not in seen:
+                    seen.add(place.get("id"))
+                    root.append(place)
+        indent(root)
+        ElementTree(root).write(target, encoding="utf-8", xml_declaration=True)
+        self.report.lines.append(f"Texts of '{texts}': {len(root)} places")
+        return target
 
     # --- 5 publish and report ---------------------------------------------------------------
 

@@ -1,6 +1,6 @@
 # Person timeline -> CIDOC-CRM.
 # Input: the timeline XML written by extract_entities.py (<persons><person><timeline><entry ...>).
-# Run:   python xml_to_rdf.py --mapping mappings/e21_timeline.yaml --xml Person_entities_timeline.xml --out person_timeline.ttl
+# Run:   lynx map --mapping mappings/e21_timeline.yaml --xml timeline_reconciled.xml --out e21_timeline.rdf
 #
 # Person URIs are person/{Unique_ID}, as in e21.yaml; birth and death reuse its birth-event / death-event URIs.
 #   event  E7_Activity   person P11i_took_part_in; organization P14_carried_out_by; participants P11_had_participant
@@ -11,10 +11,14 @@
 #   all    P2_has_type E55_Type, P4_has_time-span E52_Time-Span (P82a / P82b), P7_took_place_at E53_Place,
 #          P67i_is_referred_to_by E33_Linguistic_Object (the source sentence)
 #
-# Participants: run reconcile_persons.py on the timeline XML first. A participant with @unique_id
+# Participants: run lynx persons reconcile on the timeline XML first. A participant with @unique_id
 # (linked to a spreadsheet row, or given a random id with --ids) becomes person/{unique_id}, the same
 # node as in e21.yaml / e21_persons.yaml; a participant without it stays person/by-name/{id}.
 # Participants are labelled with their text.
+#
+# Places: lynx run person sets @uri on each <place> from place_uris.yaml of the latest places run,
+# so a place is the same E53 node as in e53_with_places.rdf (place/N, or a reconciled site); a
+# place without @uri stays place/{id}.
 name: Person_timeline
 source: main
 namespaces:
@@ -63,6 +67,8 @@ generators:
   lynxPlace:
     pattern: place/{id}
     prefix: lynx
+  placeUri:
+    kind: uri_or_uuid
   lynxGroup:
     pattern: group/{id}
     prefix: lynx
@@ -207,6 +213,21 @@ rules:
               value: ../end/text()
           label: ../end/text()
   - range: place
+    when:
+      exists: '@uri'
+    predicate: crm:P7_took_place_at
+    entity:
+      types:
+      - crm:E53_Place
+      uri:
+        generator: placeUri
+        args:
+          uri: '@uri'
+      label: text()
+  - range: place
+    when:
+      not:
+        exists: '@uri'
     predicate: crm:P7_took_place_at
     entity:
       types:
@@ -401,6 +422,21 @@ rules:
               value: ../end/text()
           label: ../end/text()
   - range: place
+    when:
+      exists: '@uri'
+    predicate: crm:P7_took_place_at
+    entity:
+      types:
+      - crm:E53_Place
+      uri:
+        generator: placeUri
+        args:
+          uri: '@uri'
+      label: text()
+  - range: place
+    when:
+      not:
+        exists: '@uri'
     predicate: crm:P7_took_place_at
     entity:
       types:
@@ -505,6 +541,21 @@ rules:
               value: ../end/text()
           label: ../end/text()
   - range: place
+    when:
+      exists: '@uri'
+    predicate: crm:P7_took_place_at
+    entity:
+      types:
+      - crm:E53_Place
+      uri:
+        generator: placeUri
+        args:
+          uri: '@uri'
+      label: text()
+  - range: place
+    when:
+      not:
+        exists: '@uri'
     predicate: crm:P7_took_place_at
     entity:
       types:
@@ -676,6 +727,21 @@ rules:
               value: ../end/text()
           label: ../end/text()
   - range: place
+    when:
+      exists: '@uri'
+    predicate: crm:P7_took_place_at
+    entity:
+      types:
+      - crm:E53_Place
+      uri:
+        generator: placeUri
+        args:
+          uri: '@uri'
+      label: text()
+  - range: place
+    when:
+      not:
+        exists: '@uri'
     predicate: crm:P7_took_place_at
     entity:
       types:
@@ -747,6 +813,21 @@ rules:
               value: ../end/text()
           label: ../end/text()
   - range: place
+    when:
+      exists: '@uri'
+    predicate: crm:P7_took_place_at
+    entity:
+      types:
+      - crm:E53_Place
+      uri:
+        generator: placeUri
+        args:
+          uri: '@uri'
+      label: text()
+  - range: place
+    when:
+      not:
+        exists: '@uri'
     predicate: crm:P7_took_place_at
     entity:
       types:

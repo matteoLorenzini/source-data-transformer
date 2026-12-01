@@ -43,22 +43,25 @@ I tre repository devono stare **uno accanto all'altro**: `config/lynx.yaml` li c
           ▼
  1. sources   foglio → CSV + XML (XSLT), entità agganciate alle righe
           ▼
- 2. persons   persone e luoghi dei testi → riconciliazione → un solo XML persone → GND/Wikidata
+ 2. persons   riconciliazione della timeline (persone e URI dei luoghi) → un solo XML persone → GND/Wikidata
           ▼
  3. rdf       XML → RDF con i mapping YAML (CIDOC-CRM)
           ▼
- 4. places    luoghi dei testi non ancora nell'RDF, da GeoNames (solo dataset places)
+ 4. places    luoghi dei testi: riconciliati con l'E53 o aggiunti da GeoNames (solo dataset places)
           ▼
  5. publish   copia dell'RDF in lynx_dataset/processed_data (solo se richiesto)
 ```
 
-Ogni dataset (`artwork`, `person`, `places`, `scheda_catalogo`, `us_sabaudia`) è descritto da un file in `config/datasets/`, che dice quali fonti leggere, quale XSLT usare, quali mapping applicare e quali fasi servono. Le fasi che un dataset non usa vengono saltate.
+Ogni dataset (`artwork`, `places`, `person`, `scheda_catalogo`, `us_sabaudia`) è descritto da un file in `config/datasets/`, che dice quali fonti leggere, quale XSLT usare, quali mapping applicare e quali fasi servono. Le fasi che un dataset non usa vengono saltate.
 
 Tre dataset dipendono l'uno dall'altro, e `lynx run --all` li lancia in quest'ordine:
 
 ```text
-artwork ──(autori delle opere)──► person ──(luoghi dei testi, timeline)──► places
+artwork ──(autori delle opere)────────────────────────► person
+places  ──(URI dei luoghi dei testi, place_uris.yaml)──► person
 ```
+
+`places` legge i luoghi direttamente dalla timeline dell'estrazione, quindi non dipende da `person`. `person` usa gli autori di `artwork` e gli URI dei luoghi di `places`, e produce **una sola** timeline (`e21_timeline.rdf`), che punta già agli stessi `E53_Place` di `e53_with_places.rdf`.
 
 ### Chi scrive dove
 
@@ -111,7 +114,7 @@ wget https://download.geonames.org/export/dump/allCountries.zip
 unzip allCountries.zip        # crea allCountries.txt (circa 1,5 GB)
 ```
 
-Il percorso è impostato in `config/lynx.yaml` alla voce `geonames:`. Senza questo file la fase places viene saltata con un avviso, e il resto gira lo stesso.
+Il percorso è impostato in `config/lynx.yaml` alla voce `geonames:`. Senza questo file la fase places gira lo stesso, ma i luoghi aggiunti restano senza coordinate (il report lo segnala).
 
 ### 2.4 Contatto per Wikidata
 
@@ -162,10 +165,10 @@ Mostra ogni passo con i comandi esatti, **senza scrivere niente**. Conviene lanc
 
 Il dataset `person` è quello che usa tutte le fasi: è il caso migliore per capire la pipeline. La configurazione è in `config/datasets/person.yaml`.
 
-Siccome `person` legge gli autori delle opere dall'ultima esecuzione di `artwork`, la prima volta lanciate prima `artwork`:
+Siccome `person` legge gli autori delle opere dall'ultima esecuzione di `artwork` e gli URI dei luoghi dall'ultima esecuzione di `places`, la prima volta lanciate prima questi due:
 
 ```bash
-uv run lynx run artwork
+uv run lynx run artwork places
 ```
 
 ### 4.1 La fonte
@@ -248,14 +251,9 @@ Person_entities_person_candidates.csv     # possibili corrispondenze da controll
 Person_sample.xml  Person_relations_sample.xml
 ```
 
-### 4.4 Fase 2, persons: persone e luoghi dei testi, riconciliazione, un solo XML
+### 4.4 Fase 2, persons: timeline, persone dei testi, un solo XML
 
-**a) Persone e luoghi dei testi.** Dalla timeline, `lynx` ricava due elenchi, con ogni persona e ogni luogo una volta sola, nell'ordine in cui compaiono:
-
-- `persons.xml`: le persone di cui c'è una biografia (`subject="true"`, con la loro occupazione) e tutte quelle citate nelle voci;
-- `places.xml`: tutti i luoghi citati.
-
-Vengono scritti a ogni esecuzione, quindi corrispondono sempre all'ultima estrazione. Una persona o un luogo nuovo nei testi arriva fino all'RDF senza che dobbiate aggiornare niente a mano.
+**a) Persone dei testi.** Dalla timeline, `lynx` ricava `persons.xml`: le persone di cui c'è una biografia (`subject="true"`, con la loro occupazione) e tutte quelle citate nelle voci, una volta sola, nell'ordine in cui compaiono. Viene scritto a ogni esecuzione, quindi corrisponde sempre all'ultima estrazione: una persona nuova nei testi arriva fino all'RDF senza che dobbiate aggiornare niente a mano. (I luoghi dei testi li ricava la fase places, vedi sezione 6.)
 
 **b) Riconciliazione della timeline.** La timeline è la fonte di `e21_timeline.rdf`, e le persone vi compaiono dentro gli eventi con l'id del testo (`<participant id="friedrich-matz">`). Questo passo dà a ciascuna lo stesso Unique_ID che avrà in `persons_merged.xml`; senza, la timeline creerebbe per la stessa persona un secondo nodo con un altro URI. Non aggiunge né toglie persone. Ogni `<participant>` viene collegato a una persona del foglio. Nell'ordine:
 
@@ -264,6 +262,15 @@ Vengono scritti a ogni esecuzione, quindi corrispondono sempre all'ultima estraz
 3. altrimenti nessun collegamento. I casi dubbi (iniziali, nomi simili, omonimi) finiscono in `timeline_person_candidates.csv` e **non** vengono collegati automaticamente.
 
 I nomi elencati in `distinct:` non vengono mai collegati. Chi non è nel foglio prende il suo Unique_ID dal registro `person_ids.yaml` (punto d), lo stesso usato nell'unione. Nel report la riga `Timeline` riassume: quanti partecipanti sono collegati al foglio, quanti hanno l'ID dal registro, quanti hanno candidati da controllare.
+
+**Luoghi della timeline.** Nello stesso passo ogni `<place>` della timeline riceve l'URI che gli ha dato l'ultima esecuzione di `places` (`place_uris.yaml`): `place/5` per Marburg, `site/1` per la villa di Tiberio, e così via. `e21_timeline.rdf` usa direttamente questi URI, quindi c'è un'unica timeline e i suoi luoghi sono gli stessi `E53_Place` di `e53_with_places.rdf`. In `person.yaml`:
+
+```yaml
+entities:
+  place_uris: ${output_dir}/places/latest/4_places/*/place_uris.yaml
+```
+
+Se `places` non è mai stato lanciato in quella cartella di output, `person` si ferma e indica il comando da lanciare prima. Se nella timeline c'è un luogo che `places` non conosce (per esempio dopo un `--extract` lanciato dopo `places`), quel luogo resta `place/<id>` e il report lo segnala: rilanciate `uv run lynx run places person`. Il report riassume con la riga `Places [Person]: N places of the timeline with their E53 URI`.
 
 **c) Unione.** Le persone di tutte le fonti diventano una sola lista, `persons_merged.xml`. Le fonti, in ordine di priorità:
 
@@ -307,8 +314,8 @@ uv run lynx run person --offline      # usa solo registro e cache
 Risultato in `2_persons/Person/`:
 
 ```text
-persons.xml, places.xml               persone e luoghi dei testi
-timeline_reconciled.xml               timeline con gli Unique_ID dei partecipanti
+persons.xml                           persone dei testi
+timeline_reconciled.xml               timeline con gli Unique_ID dei partecipanti e gli URI dei luoghi
 timeline_person_candidates.csv
 persons_merged.xml                    tutte le persone, una volta sola
 persons_merged_person_candidates.csv
@@ -325,7 +332,7 @@ Ogni mapping YAML di `mappings/` trasforma un XML in RDF. In `person.yaml`:
 ```yaml
 mappings:
   e21_persons.yaml: persons     # persons_enriched.xml → E21_Person, nomi, nascita/morte, owl:sameAs GND/Wikidata
-  e21_timeline.yaml: timeline   # timeline_reconciled.xml → eventi, ruoli, opere della biografia
+  e21_timeline.yaml: timeline   # timeline_reconciled.xml → eventi, ruoli, opere della biografia, con i luoghi E53
 ```
 
 Il valore dopo i due punti dice quale XML usare:
@@ -355,7 +362,7 @@ output_data/person/
 └── cache/authorities.json
 ```
 
-`report.md` riassume l'esecuzione: quante persone e luoghi sono stati trovati nei testi, quante persone ci sono in tutto e da quali fonti, quanti collegamenti GND/Wikidata, quante triple per file, gli avvisi, e **quali CSV contengono qualcosa da controllare e in quale registro confermarlo**. È la prima cosa da aprire dopo ogni esecuzione. `latest` punta sempre all'ultima.
+`report.md` riassume l'esecuzione: quante persone sono state trovate nei testi e quanti luoghi della timeline hanno l'URI dell'E53, quante persone ci sono in tutto e da quali fonti, quanti collegamenti GND/Wikidata, quante triple per file, gli avvisi, e **quali CSV contengono qualcosa da controllare e in quale registro confermarlo**. È la prima cosa da aprire dopo ogni esecuzione. `latest` punta sempre all'ultima.
 
 Per scrivere i risultati in un'altra cartella, vedete 4.7.
 
@@ -379,7 +386,7 @@ uv run lynx run --all --output-dir ~/lynx_output
 Tre cose da sapere:
 
 - **Percorsi relativi.** Sia `output_dir` sia `--output-dir` partono dalla cartella principale di `source-data-transformer`, non dalla cartella in cui vi trovate: `--output-dir prova` scrive in `source-data-transformer/prova`. Per non sbagliare usate un percorso assoluto o con `~`.
-- **Una sola cartella per artwork, person e places.** `person` cerca gli autori nell'ultima esecuzione di `artwork`, e `places` cerca luoghi e timeline nell'ultima esecuzione di `person`, sempre dentro la cartella di output. Lanciate questi tre dataset con la stessa cartella; se la cambiate in `lynx.yaml` il problema non si pone. Altrimenti il report avvisa che l'elenco degli autori o dei luoghi non è stato trovato, e quei dati mancano dall'RDF.
+- **Una sola cartella per artwork, places e person.** `person` cerca gli autori nell'ultima esecuzione di `artwork` e gli URI dei luoghi nell'ultima esecuzione di `places`, sempre dentro la cartella di output. Lanciate questi tre dataset con la stessa cartella; se la cambiate in `lynx.yaml` il problema non si pone. Altrimenti `person` si ferma e dice quale dataset lanciare prima.
 - **La cache di GND e Wikidata.** Sta in `<cartella di output>/person/cache/authorities.json`. In una cartella nuova spostatela, così le richieste già fatte non vengono ripetute:
 
 ```bash
@@ -466,7 +473,7 @@ Un luogo dei testi viene cercato, nell'ordine:
 3. in `registries/place_ids.yaml`, se è già stato aggiunto in un'esecuzione precedente;
 4. se non c'è da nessuna parte, viene aggiunto come nuovo `place/N`, con il numero successivo al più alto usato, e registrato in `place_ids.yaml`.
 
-Così un luogo mantiene il suo URI anche quando nei testi compaiono luoghi nuovi prima di lui.
+Così un luogo mantiene il suo URI anche quando nei testi compaiono luoghi nuovi prima di lui. L'URI finale di ogni luogo, comunque sia stato trovato, è scritto in `4_places/places_and_sites/place_uris.yaml`, che `person` usa per la timeline (4.4).
 
 ```yaml
 # place_reconciliation.yaml
@@ -482,12 +489,12 @@ italy: http://www.lynx.com/resource/place/4
 marburg: http://www.lynx.com/resource/place/5
 ```
 
-Se un luogo ha preso le coordinate sbagliate (un'omonima in un altro paese), fissatelo con `geonames:`. Se un luogo aggiunto è in realtà un sito già esistente, aggiungetelo a `reconcile:`.
+Se un luogo ha preso le coordinate sbagliate (un'omonima in un altro paese), fissatelo con `geonames:`. Se un luogo aggiunto è in realtà un sito già esistente, aggiungetelo a `reconcile:`. Dopo ogni modifica ai registri dei luoghi rilanciate `places` e poi `person`, così anche la timeline prende gli URI nuovi.
 
 ### 5.5 Rilanciare e salvare
 
 ```bash
-uv run lynx run person places
+uv run lynx run places person
 cd ../lynx_dataset
 git add registries && git commit -m "Conferme di riconciliazione e authority" && git push
 ```
@@ -503,7 +510,7 @@ Funzionano allo stesso modo ma usano meno fasi.
 | Dataset | Fonte | Fasi | Mapping → RDF |
 | --- | --- | --- | --- |
 | `artwork` | `raw_data/artwork_ansaldi/csv/artwork.xlsx` | sources → rdf | `e22.yaml` (opere E22) |
-| `places` | `raw_data/Places_and_Sites/xml/places_and_sites.xml` (XML già pronto) + luoghi dell'ultima esecuzione di `person` | sources → rdf → places | `e53.yaml` (luoghi E53) + luoghi aggiunti |
+| `places` | `raw_data/Places_and_Sites/xml/places_and_sites.xml` (XML già pronto) + luoghi della timeline dell'estrazione di `person` | sources → rdf → places | `e53.yaml` (luoghi E53) + luoghi aggiunti |
 | `scheda_catalogo` | `raw_data/Sperlonga_Project/csv/Scheda_Catalogo/*.csv` | sources → rdf | `e18.yaml` (oggetti E18), `e18_relations.yaml` |
 | `us_sabaudia` | `raw_data/Sabaudia_Project/csv/US/US_data_SAS*.csv` (una esecuzione per file) | sources → rdf | `a8_a2.yaml`, `a8_a2_relations.yaml` |
 
@@ -518,12 +525,12 @@ uv run lynx run us_sabaudia
 
 **Places.** Dopo l'RDF dei luoghi e dei siti, la fase 4:
 
-1. legge i luoghi trovati nei testi, cioè `places.xml` dell'ultima esecuzione di `person`;
+1. legge i luoghi citati nella timeline dell'estrazione del dataset indicato in `places.yaml` (`texts: person`, cioè `Person_entities_timeline.xml`) e li scrive in `4_places/places_and_sites/places.xml`;
 2. li risolve come descritto in 5.4;
 3. aggiunge quelli nuovi come `E53_Place`, con nome inglese e italiano (tradotto) e coordinate da GeoNames;
-4. **normalizza la timeline delle persone** dell'ultima esecuzione di `person`, così i luoghi della biografia puntano agli stessi URI.
+4. scrive `place_uris.yaml`, l'URI di ogni luogo, che `person` usa per la timeline.
 
-Per questo `person` va lanciato **prima** di `places`. Risultato in `4_places/places_and_sites/`: `e53_with_places.rdf` ed `e21_timeline_normalized.rdf`. La fase places lavora solo in RDF/XML (`format: xml`). Per usare un altro elenco di luoghi, indicatelo con `places_xml:` nella sezione `places` di `places.yaml`.
+Per questo `places` va lanciato **prima** di `person`. Risultato in `4_places/places_and_sites/`: `e53_with_places.rdf`, `places.xml` e `place_uris.yaml`. La fase places lavora solo in RDF/XML (`format: xml`). Per usare un altro elenco di luoghi, indicatelo con `places_xml:` nella sezione `places` di `places.yaml`.
 
 **Usare l'XML già esportato.** Se il foglio non c'è o non volete ri-esportarlo:
 
@@ -541,14 +548,14 @@ uv run lynx run --all --dry-run     # controllo
 uv run lynx run --all               # tutti i dataset di config/lynx.yaml, nell'ordine
 ```
 
-L'ordine è quello di `datasets:` in `config/lynx.yaml`: `artwork`, `person`, `places`, `scheda_catalogo`, `us_sabaudia`. `artwork` viene prima di `person` per gli autori delle opere, `person` prima di `places` per i luoghi dei testi e la timeline.
+L'ordine è quello di `datasets:` in `config/lynx.yaml`: `artwork`, `places`, `person`, `scheda_catalogo`, `us_sabaudia`. `artwork` e `places` vengono prima di `person`, che usa gli autori delle opere e gli URI dei luoghi.
 
 Si possono combinare le opzioni:
 
 ```bash
 uv run lynx run --all --offline --format turtle
 uv run lynx run --all --extract                  # rifà l'estrazione dove è configurata (entities:)
-uv run lynx run person places                    # solo questi due, in quest'ordine
+uv run lynx run places person                    # solo questi due, in quest'ordine
 ```
 
 Se un dataset fallisce, `lynx` si ferma lì, mostra l'errore e dice quali dataset aveva già completato: correggete e rilanciate a partire da quello. `LYNX_DEBUG=1` mostra l'errore completo:
@@ -560,9 +567,9 @@ LYNX_DEBUG=1 uv run lynx run person
 ### Il flusso consigliato quando cambiano i dati
 
 1. Aggiornate il foglio in `lynx_dataset/raw_data/` (o il Google Sheet).
-2. Se sono cambiati i testi biografici: `uv run lynx run --all --extract`; altrimenti `uv run lynx run --all`.
+2. Se sono cambiati i testi biografici: `uv run lynx run --all --extract`, poi `uv run lynx run places person`. L'estrazione avviene dentro `person`, cioè dopo `places`: il secondo giro dà l'URI anche ai luoghi nuovi (il report di `person` li segnala). Se i testi non sono cambiati basta `uv run lynx run --all`.
 3. Aprite i `report.md` in `output_data/<dataset>/latest/` e controllate i CSV (sezione 5).
-4. Scrivete le decisioni nei registri e rilanciate i dataset interessati (per le persone: `uv run lynx run person places`).
+4. Scrivete le decisioni nei registri e rilanciate i dataset interessati (per persone e luoghi: `uv run lynx run places person`).
 5. Quando l'RDF è giusto, pubblicate (sezione 8) e fate il commit di `lynx_dataset`: fonti, cache e timeline delle entità, registri, `processed_data`.
 
 ---
@@ -583,7 +590,7 @@ uv run lynx run places --publish ../lynx_dataset/processed_data/Places_and_Sites
 publish: ${lynx_dataset}/processed_data/Sperlonga_Project/E21/v1.2
 ```
 
-Con `places`, la versione pubblicata contiene anche `e21_timeline_normalized.rdf`: è la timeline delle persone con i luoghi risolti, ed è quella da caricare al posto di `e21_timeline.rdf`.
+La timeline è una sola: `e21_timeline.rdf` di `person`, già con gli URI dei luoghi di `places`. Pubblicate `places` e `person` dalla stessa serie di esecuzioni (prima `places`, poi `person`), così i luoghi della timeline sono quelli di `e53_with_places.rdf`.
 
 Poi, in `lynx_dataset`:
 
@@ -654,34 +661,37 @@ uv run lynx export --file ../lynx_dataset/raw_data/Sperlonga_Project/csv/Person/
   --output-dir /tmp/xml --base-name Person --stylesheet-map xslt/person.xsl \
   --entities $P/Person_entities.json --reconcile-persons $R/person_reconciliation.yaml
 
-# 2a. Riconciliare la timeline con il foglio
+# 2. Luoghi dei testi (prima delle persone): E53 + URI di ogni luogo
+uv run lynx map --mapping mappings/e53.yaml --format xml \
+  --xml ../lynx_dataset/raw_data/Places_and_Sites/xml/places_and_sites.xml --out /tmp/e53.rdf
+uv run python -c "from pathlib import Path; from lynx.entities.lists import write_lists; \
+  write_lists(Path('$P/Person_entities_timeline.xml'), Path('/tmp/lists'))"     # /tmp/lists/places.xml
+uv run lynx places --rdf /tmp/e53.rdf --places /tmp/lists/places.xml \
+  --geonames ~/.cache/geonames/allCountries.txt \
+  --reconcile $R/place_reconciliation.yaml --ids $R/place_ids.yaml \
+  --out /tmp/e53_with_places.rdf --uris-out /tmp/place_uris.yaml
+
+# 3a. Riconciliare la timeline con il foglio e dare ai luoghi gli URI di place_uris.yaml
 uv run lynx persons reconcile --main /tmp/xml/Person/Person.xml \
   --xml $P/Person_entities_timeline.xml --out /tmp/timeline_reconciled.xml \
-  --reconcile $R/person_reconciliation.yaml --ids $R/person_ids.yaml
+  --reconcile $R/person_reconciliation.yaml --ids $R/person_ids.yaml \
+  --place-uris /tmp/place_uris.yaml
 
-# 2b. Unire le persone (persons.xml: quello dell'ultima esecuzione, o la timeline stessa)
+# 3b. Unire le persone (persons.xml dei testi: /tmp/lists, scritto al passo 2)
 uv run lynx persons merge --sheet /tmp/xml/Person/Person.xml \
-  --persons output_data/person/latest/2_persons/Person/persons.xml \
+  --persons /tmp/lists/persons.xml \
   --persons output_data/artwork/latest/1_xml/artwork/person.xml \
   --out /tmp/persons_merged.xml \
   --reconcile $R/person_reconciliation.yaml --ids $R/person_ids.yaml
 
-# 2c. Arricchire da GND e Wikidata
+# 3c. Arricchire da GND e Wikidata
 uv run lynx persons enrich --xml /tmp/persons_merged.xml --out /tmp/persons_enriched.xml \
   --authorities $R/person_authorities.yaml \
   --cache output_data/person/cache/authorities.json --contact matteo-lorenzini@outlook.it
 
-# 3. XML → RDF
+# 4. XML → RDF: una sola timeline, con i luoghi E53
 uv run lynx map --mapping mappings/e21_persons.yaml --xml /tmp/persons_enriched.xml --out /tmp/e21_persons.rdf
 uv run lynx map --mapping mappings/e21_timeline.yaml --xml /tmp/timeline_reconciled.xml --out /tmp/e21_timeline.rdf
-
-# 4. Luoghi dei testi
-uv run lynx places --rdf output_data/places/latest/3_rdf/places_and_sites/e53.rdf \
-  --places output_data/person/latest/2_persons/Person/places.xml \
-  --geonames ~/.cache/geonames/allCountries.txt \
-  --reconcile $R/place_reconciliation.yaml --ids $R/place_ids.yaml \
-  --timeline /tmp/e21_timeline.rdf --timeline-out /tmp/e21_timeline_normalized.rdf \
-  --out /tmp/e53_with_places.rdf
 ```
 
 Il nome della cartella degli autori (`1_xml/artwork/`) dipende dalla fonte di `artwork`: è il nome del file Excel, o il nome del foglio per un CSV.
@@ -701,9 +711,10 @@ Attenzione: anche a mano, `--ids` e `--authorities` scrivono nei registri veri. 
 | `--extract needs the whole workbook: remove gid=` | URL di Google Sheets con `gid=` | togliete `gid=...` e indicate il foglio con `::NomeFoglio` |
 | `entity extraction cache not found, entities skipped` | manca la cache delle entità | lanciate una volta con `--extract` |
 | `ERROR in person: person list not found: .../artwork/latest/...` | `artwork` non è mai stato lanciato in questa cartella di output | `uv run lynx run artwork person` (con la stessa `--output-dir`, se la usate) |
-| `places step skipped: 0 places.xml in the latest 'person' run` | `person` non è stato lanciato, o non ha una timeline | `uv run lynx run person places` |
-| `person timeline not normalized` | come sopra | come sopra |
-| `places step skipped: GeoNames dump not found` | manca `allCountries.txt` | sezione 2.3 |
+| `ERROR in person: place URIs: 0 files match .../places/latest/...` | `places` non è mai stato lanciato in questa cartella di output | `uv run lynx run places person` |
+| `N places of the timeline are not in the latest places run (...)` | nuova estrazione dopo `places` | `uv run lynx run places person` |
+| `places step skipped: no entity timeline of 'person'` | manca la timeline dell'estrazione | `uv run lynx run person --extract`, poi `places person` |
+| `GeoNames dump not found: the added places get no coordinates` | manca `allCountries.txt` | sezione 2.3 |
 | `Google denied access` | foglio privato | rendetelo leggibile con il link, o `export GOOGLE_ACCESS_TOKEN=...` |
 | `429 Too Many Requests` da Wikidata | troppe richieste | impostate `wikidata_contact`, aspettate e rilanciate: la cache conserva le risposte già ricevute |
 | `N GND/Wikidata request(s) failed: run again` | rete o servizio non disponibili | rilanciate; nel frattempo `--offline` |
@@ -724,8 +735,8 @@ uv run lynx registries                             # dove sono i registri
 uv run lynx run person --dry-run                   # cosa farebbe, senza scrivere
 
 uv run lynx run --all                              # tutti i dataset, nell'ordine giusto
-uv run lynx run --all --extract                    # con nuova estrazione delle entità
-uv run lynx run artwork person places              # solo la catena delle persone e dei luoghi
+uv run lynx run --all --extract                    # con nuova estrazione delle entità (poi: places person)
+uv run lynx run artwork places person              # solo la catena delle persone e dei luoghi
 uv run lynx run person --offline                   # senza richieste a GND/Wikidata
 uv run lynx run person --source F.xlsx             # un'altra fonte, solo per questa volta
 uv run lynx run artwork --from-xml                 # dall'XML già esportato

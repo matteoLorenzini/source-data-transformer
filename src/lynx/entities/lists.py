@@ -21,7 +21,8 @@ person and place found in the texts. This module lists them once each, in order 
       <place id="marburg"><name>Marburg</name></place>
     </places>
 
-The lists are written into each run, so they always match the timeline they come from.
+The lists are written into each run (persons.xml by the person stage, places.xml by the places
+stage), so they always match the timeline they come from.
 """
 
 from __future__ import annotations
@@ -68,6 +69,16 @@ def place_list(timeline: Element) -> Element:
         seen.add(place_id)
         SubElement(SubElement(root, "place", {"id": place_id}), "name").text = name
     return root
+
+
+def write_person_list(timeline_path: Path, target: Path) -> int:
+    """Write persons.xml for a timeline; return the number of persons."""
+
+    root = person_list(parse(timeline_path).getroot())
+    indent(root)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    ElementTree(root).write(target, encoding="utf-8", xml_declaration=True)
+    return len(root)
 
 
 def write_lists(timeline_path: Path, out_dir: Path) -> tuple[Path, Path, int, int]:

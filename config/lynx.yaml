@@ -20,10 +20,10 @@ wikidata_contact: ""                          # your email or a project URL for 
 
 # Datasets run by `lynx run --all`, in this order (files in config/datasets/).
 # artwork before person: person merges the artwork authors of the latest artwork run.
-# person before places: places adds the places of the latest person run and normalizes its timeline.
+# places before person: places resolves the places of the texts, person uses their URIs in the timeline.
 datasets:
   - artwork
-  - person
   - places
+  - person
   - scheda_catalogo
   - us_sabaudia
