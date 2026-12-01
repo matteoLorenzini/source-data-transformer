@@ -70,7 +70,7 @@ uv sync                                 # once: environment and the lynx command
 uv run lynx list                        # datasets, sources, stages, mappings
 uv run lynx run person                  # one dataset end to end
 uv run lynx run --all                   # every dataset, in the order of lynx.yaml
-uv run lynx run person --extract --source Person.xlsx   # entity extraction first (needs .xlsx or a Google Sheet)
+uv run lynx run person --extract        # re-run the entity extraction first (.xlsx, .csv or Google Sheets)
 uv run lynx run person --offline        # no GND/Wikidata requests (registry and cache only)
 uv run lynx run us_sabaudia --source "~/lynx/US.xlsx::US_data_SAS2"   # another source, one worksheet
 uv run lynx run --all --dry-run         # show the stages without running them
@@ -85,9 +85,9 @@ Without installing, `PYTHONPATH=src python -m lynx ...` works the same.
 | Stage | What | Configured by |
 |---|---|---|
 | 1 sources | spreadsheet (`.xlsx`, `.csv`, Google Sheets URL) -> XML with the stylesheet; optional entity extraction first (`--extract`) | `sources`, `stylesheet`, `entities` |
-| 2 persons | timeline reconciliation, merge of the person lists with a Unique_ID for every person, GND/Wikidata enrichment | `entities.timeline`, `persons` |
+| 2 persons | persons and places of the texts (from the timeline), timeline reconciliation, merge of the person lists with a Unique_ID for every person, GND/Wikidata enrichment | `entities.timeline`, `persons` |
 | 3 rdf | the mappings | `mappings` |
-| 4 places | missing places from GeoNames, normalization of the latest person timeline | `places` |
+| 4 places | places of the latest person run not yet in the RDF, from GeoNames (stable URIs in `place_ids.yaml`); normalization of the latest person timeline | `places` |
 | 5 publish | copy of the RDF to a folder (e.g. a new `lynx_dataset/processed_data/.../vX.Y`) | `publish` or `--publish` |
 
 Each run writes `<output_dir>/<dataset>/<date_time>/` with `1_xml/`, `2_persons/`, `3_rdf/`, `4_places/` (one sub-folder per worksheet) and a `report.md` with the results, the files, what to review (candidates, conflicts) and the warnings; `<output_dir>/<dataset>/latest` points to the last run. `--output-dir DIR` changes the output folder for one run. A failing stage stops the dataset with the error; `--all` stops at the first failing dataset.
@@ -113,7 +113,7 @@ Relative paths are relative to the repository root; `~` is the home directory. U
 
 ### Registries
 
-The files that decide identities and links are data, versioned in `lynx_dataset/registries/` (`registries` in `lynx.yaml`): `person_ids.yaml` (Unique_IDs given to persons outside the spreadsheet), `person_authorities.yaml` (GND / Wikidata ids), `person_reconciliation.yaml` and `place_reconciliation.yaml` (manual matches). `lynx registries` shows where they are. `lynx run` refuses to start while a registry is only at its former place (`script/config/`, before the move), since running would create new ids; `lynx registries --move` copies it without overwriting anything.
+The files that decide identities and links are data, versioned in `lynx_dataset/registries/` (`registries` in `lynx.yaml`): `person_ids.yaml` (Unique_IDs given to persons outside the spreadsheet), `person_authorities.yaml` (GND / Wikidata ids), `person_reconciliation.yaml` and `place_reconciliation.yaml` (manual matches), `place_ids.yaml` (URIs of the places added from GeoNames). `lynx registries` shows where they are. `lynx run` refuses to start while a registry is only at its former place (`script/config/`, before the move), since running would create new ids; `lynx registries --move` copies it without overwriting anything.
 
 In `lynx_dataset` each folder has one writer: `raw_data/` is edited by people, `registries/` is updated by `lynx run` and checked by people (candidates, conflicts), `processed_data/` is written only by `lynx run --publish`.
 
@@ -192,25 +192,27 @@ The stylesheet input is raw source XML. A custom stylesheet accepts `output_mode
 
 ## Workflow 2: Entity extraction (optional)
 
-Extract free-text entities with the separate [entity-extraction project](https://github.com/matteoLorenzini/entity-extraction), then pass its JSON output to this project. Use the same workbook and headers for both steps:
+Free-text entities are extracted by the separate [entity-extraction project](https://github.com/matteoLorenzini/entity-extraction). `lynx run person --extract` runs it on the source spreadsheet (a CSV source is first copied into a one-sheet workbook of the run, `1_xml/<name>/<name>_for_extraction.xlsx`) and updates the two files of `entities` in `person.yaml`: the JSON cache (`Person_entities.json`, one entry per text cell, so later runs only extract new or changed cells) and the timeline XML (`Person_entities_timeline.xml`). Without `--extract` both files are only read. By hand, with the same workbook and headers for both steps:
 
 ```bash
 # In entity-extraction:
-python extract_entities.py --file /path/to/Person.xlsx --fields Biography Role Contribution
+uv run python extract_entities.py --file /path/to/Person.xlsx --fields Biography Role Contribution \
+  --output ../lynx_dataset/raw_data/Sperlonga_Project/xml/Person/Person_entities.json \
+  --xml-output ../lynx_dataset/raw_data/Sperlonga_Project/xml/Person/Person_entities_timeline.xml
 
-# In source-data-transformer/script:
+# In source-data-transformer:
 uv run lynx export --file /path/to/Person.xlsx --stylesheet-map xslt/person.xsl \
-  --entities /path/to/entity-extraction/output_data/Person_entities.json
+  --entities ../lynx_dataset/raw_data/Sperlonga_Project/xml/Person/Person_entities.json
 ```
 
-Existing extraction caches remain usable: pass their path to `--output` in the extraction project. See its README for installation, options, the JSON contract, and timeline XML. The timeline is mapped in [Workflow 3](#workflow-3-xml-to-cidoc-crm-rdf) with `e21_timeline.yaml`.
+From the timeline, `lynx run` writes in each run the persons and the places found in the texts, once each (`2_persons/<sheet>/persons.xml` and `places.xml`, module `lynx.entities.lists`): they are the input of the person merge and of the places step, so they always match the extraction. The README of entity-extraction describes installation, options, the JSON contract, and the timeline XML. The timeline is mapped in [Workflow 3](#workflow-3-xml-to-cidoc-crm-rdf) with `e21_timeline.yaml`.
 - With `--entities`, `<name>.xml` keeps only the spreadsheet fields and the entities are written to `<name>_entities.xml`, grouped by spreadsheet row: each `<row index="...">` holds the row's `<Unique_ID>` followed by `<Persons>` (other people mentioned), `<Places>`, `<Organizations>`, `<Roles>`, `<Events>`, and `<Works>`; empty groups are skipped. Each `<Person>`, `<Place>`, `<Organization>` and `<Work>` has a `<Relation>` (for example `teacher`, `place of study`, `employer`, or `author`) when the text states how it relates to the row's subject. Records have an `id` such as `place-sperlonga` (the same place gets the same id in every row) or `role-3` (numbered across the file). Places and organizations appear once per row with all their `<Source>` mentions (the verbatim sentence, its `row`, and its `field`) and list the roles and events that refer to them (`<Role ref="role-4">` with its `<Title>`, `<From>`, and `<To>`). Roles and events have a `<Title>` or `<Label>`, optional `<From>` / `<To>`, and `<Organization ref="..."/>` / `<Place ref="..."/>` references; events also have a `<Person ref="..."/>` for each other person involved, and those persons list the event back (`<Event ref="event-1">`). Identical roles found in several columns of a row are merged into one record with several sources. This is the input for the later RDF step. The CSV export is unchanged.
 
 ### Person reconciliation
 
 Persons mentioned in free text are separate from the spreadsheet persons: without reconciliation the timeline mapping gives them `person/by-name/{id}` URIs, so a person who is both a spreadsheet row and a mention in another biography becomes two nodes. `lynx persons reconcile` links each mentioned person to a spreadsheet `Unique_ID` (matched on `Name_Surname`) by adding `unique_id` and `match` attributes; `e21_timeline.yaml` then uses `person/{unique_id}`, the same URI as `e21.yaml`.
 
-Run it on the timeline XML before mapping it, from the `script` directory:
+Run it on the timeline XML before mapping it:
 
 ```bash
 uv run lynx persons reconcile --main /path/to/Person.xml --xml /path/to/Person_entities_timeline.xml \
@@ -226,7 +228,7 @@ To reconcile `<name>_entities.xml` within workflow 1, add `--reconcile-persons` 
 
 ### Merging the person lists
 
-Persons come from several lists: the spreadsheet rows (`Person.xml`), every person the entity extraction finds in the texts (`persons.xml`: `<person id="..."><name>`, `subject="true"` for the subject of a biography) and other lists such as the artwork authors written by `xslt/artwork.xsl` (`person.xml`: `<persons><row><Author>`). `merge_persons.py` merges them into one XML, mapped by `mappings/e21_persons.yaml`:
+Persons come from several lists: the spreadsheet rows (`Person.xml`), every person the entity extraction finds in the texts (`persons.xml`, written from the timeline: `<person id="..."><name>`, `subject="true"` for the subject of a biography) and other lists such as the artwork authors written by `xslt/artwork.xsl` (`person.xml`: `<persons><row><Author>`). `lynx persons merge` merges them into one XML, mapped by `mappings/e21_persons.yaml`:
 
 ```bash
 uv run lynx persons merge --sheet /path/to/Person.xml \
@@ -240,7 +242,7 @@ uv run lynx map --mapping mappings/e21_persons.yaml --xml persons_merged.xml --o
 - Each field keeps the value of the first list that has it (spreadsheet, then the `--persons` files in order) and records it in `@source`; differing values go to `<out>_conflicts.csv`. Every input is listed as a `<source type="sheet|text|artwork|list" file="..." ref="..."/>`.
 - `e21_persons.yaml` maps the person, identifier, appellations, birth and death (date and place, when either is known), biography and contribution (`E73`), role and occupations (`type/occupation/{id}`, as in the timeline). It gives the spreadsheet persons the same URIs as `e21.yaml`, which it replaces in the person pipeline.
 
-In `lynx run person` the merge runs on each exported sheet with the `persons.lists` of `person.yaml` and the `person_ids.yaml` registry (the timeline reconciliation uses it too); mappings read the result with the input `persons`.
+In `lynx run person` the merge runs on each exported sheet with the persons of the texts, then the `persons.lists` of `person.yaml` (globs allowed: the artwork authors are read from the latest artwork run, `${output_dir}/artwork/latest/1_xml/*/person.xml`, so `artwork` runs before `person` in `lynx.yaml`), and the `person_ids.yaml` registry (the timeline reconciliation uses it too); mappings read the result with the input `persons`.
 
 ### Filling missing person data from the GND and Wikidata
 
@@ -305,11 +307,12 @@ unzip allCountries.zip
 
 ```bash
 uv run lynx places \
-  --rdf /path/to/E53_new.rdf \
+  --rdf /path/to/e53.rdf \
   --places /path/to/places.xml \
   --geonames ~/.cache/geonames/allCountries.txt \
   --reconcile ../lynx_dataset/registries/place_reconciliation.yaml \
-  --out /path/to/E53_new_with_places.rdf
+  --ids ../lynx_dataset/registries/place_ids.yaml \
+  --out /path/to/e53_with_places.rdf
 ```
 
 The input RDF is not modified; the result is written to `--out`. Add `-v` for detailed logging.
@@ -317,6 +320,8 @@ The input RDF is not modified; the result is written to `--out`. Add `-v` for de
 - To normalize a timeline RDF/XML generated by `e21_timeline.yaml` in the same run, also pass `--timeline /path/to/timeline.rdf --timeline-out /path/to/timeline_normalized.rdf`. Both options are required together. Timeline place IRIs based on source place IDs are replaced with the corresponding resolved place or site IRIs, including newly numbered places. Other timeline data and the input file are preserved. Timeline places absent from the source places are left unchanged and logged as warnings. Repeat this step after regenerating the timeline RDF.
 - `--reconcile` points to `place_reconciliation.yaml` in the registries folder. Its `reconcile:` section maps a source place id to an existing entity URI, so that place adds its missing names to that entity instead of creating a new one (for example, `tiberius-s-villa-in-sperlonga` → `site/1`). Places that are not listed are also matched by their English or Italian label against existing labels.
 - Its `geonames:` section pins a source place to a GeoNames id when the name is ambiguous (for example, `italy` → `3175395` and `marburg` → `2873759`). Add an entry there when a place resolves to the wrong location.
+- New places get `place/N`, continuing after the highest number. With `--ids` the URI is stored in `place_ids.yaml` under the source place id and reused on later runs, so a place keeps its URI when places are added before it in the texts; commit the registry with the data.
+- In `lynx run places` the places are `places.xml` of the latest person run (or `places_xml` in `places.yaml`), the registries are those of `lynx.yaml`, and the timeline of the latest person run is normalized.
 - The script is idempotent: running it again on its own output adds nothing new.
 - `--translation-model` selects another Hugging Face translation model.
 
@@ -324,7 +329,7 @@ Tests for this step: `uv run python -m unittest discover -s tests`.
 
 ## Code layout
 
-See [Repository layout](#repository-layout). `lynx.cli` parses the command; `lynx.pipeline.project` reads `config/lynx.yaml` and the dataset files, and `lynx.pipeline.run` runs the stages by calling the functions of the stage packages directly: `lynx.ingest` (`export`: options and orchestration of the export, `google_drive`: downloads and authentication, `source_xml`: worksheet to source XML, `xslt_runner`: stylesheets and exports), `lynx.entities` (`integration`: entity JSON, `tables`: per-domain entity files), `lynx.persons` (`reconciliation`, `ids`, `merge`, `enrich`), `lynx.rdf` (`mapper`: the mapping engine) and `lynx.places` (`missing`). `lynx.paths` holds the repository folders.
+See [Repository layout](#repository-layout). `lynx.cli` parses the command; `lynx.pipeline.project` reads `config/lynx.yaml` and the dataset files, and `lynx.pipeline.run` runs the stages by calling the functions of the stage packages directly: `lynx.ingest` (`export`: options and orchestration of the export, `google_drive`: downloads and authentication, `source_xml`: worksheet to source XML, `xslt_runner`: stylesheets and exports), `lynx.entities` (`integration`: entity JSON, `tables`: per-domain entity files, `lists`: persons and places of the timeline), `lynx.persons` (`reconciliation`, `ids`, `merge`, `enrich`), `lynx.rdf` (`mapper`: the mapping engine) and `lynx.places` (`missing`, `ids`). `lynx.paths` holds the repository folders.
 
 ## Tests
 

@@ -6,19 +6,22 @@ sources:
   - ${lynx_dataset}/raw_data/Sperlonga_Project/csv/Person/Person.csv
 stylesheet: xslt/person.xsl
 
-# Entity extraction (entity-extraction project): `lynx run person --extract` updates these files;
-# otherwise they are only read. {dir} and {stem}: folder and name of the source.
+# Entity extraction (entity-extraction project): `lynx run person --extract` updates these two files
+# (a CSV source is copied into a workbook for it); otherwise they are only read.
+# json: cache of the extraction, one entry per text cell; timeline: one <person> per row, dated entries.
+# {dir} and {stem}: folder and name of the source.
 entities:
   fields: [Biography, Role, Contribution]
-  json: ${lynx_dataset}/raw_data/Sperlonga_Project/xml/Person/Person_entities_timeline.xml
-  timeline: ${lynx_dataset}/raw_data/Sperlonga_Project/xml/Person/Person_entities_timeline_timeline.xml
+  json: ${lynx_dataset}/raw_data/Sperlonga_Project/xml/Person/Person_entities.json
+  timeline: ${lynx_dataset}/raw_data/Sperlonga_Project/xml/Person/Person_entities_timeline.xml
 
-# One persons XML: the sheet rows plus these lists (persons found in the texts, artwork authors).
+# One persons XML: the sheet rows, the persons found in the texts (persons.xml, written in each run
+# from the timeline) and these lists, in priority order. Globs allowed; ${output_dir}/<dataset>/latest
+# is the last run of another dataset (run it first: artwork comes before person in lynx.yaml).
 # Every person gets a Unique_ID; missing data come from the GND / Wikidata.
 persons:
   lists:
-    - ${lynx_dataset}/raw_data/Sperlonga_Project/xml/Person/persons.xml
-    - ${lynx_dataset}/raw_data/artwork_ansaldi/xml/artwork.xml/google_sheet_export/person.xml
+    - ${output_dir}/artwork/latest/1_xml/*/person.xml      # authors of the artworks (artwork.xsl)
   enrich: [gnd, wikidata]
   languages: [it, en, de]
 

@@ -9,10 +9,11 @@ xml_sources:
 mappings:
   e53.yaml: main
 
-# Missing places from GeoNames (geonames in lynx.yaml) and normalization of the latest person timeline.
+# Missing places from GeoNames (geonames in lynx.yaml) and normalization of the person timeline.
+# The places come from places.xml of the latest person run (the places found in the texts);
+# places_xml: FILE uses another list. New places keep their URI in registries/place_ids.yaml.
 places:
   mapping: e53.yaml
-  places_xml: ${lynx_dataset}/raw_data/Sperlonga_Project/xml/Person/places.xml
   person_timeline: person
 
 format: xml          # the places step reads and writes RDF/XML

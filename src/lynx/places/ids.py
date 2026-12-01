@@ -1,0 +1,67 @@
+"""Stable URIs for the places added by ``lynx places`` (registry ``place_ids.yaml``).
+
+A place of the texts that is not already in the RDF becomes a new ``place/N``. The number is
+stored here under the source place id and reused on every later run, so a place keeps its URI
+when other places are added before it in the texts. New numbers continue after the highest one
+in the RDF and in the registry.
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+PLACE_NUMBER = re.compile(r"/place/(\d+)$")
+
+HEADER = """# URI of each place added by `lynx places`, keyed by the source place id (written by lynx places).
+# Do not change or remove an entry: the URI is used in the published RDF. To link a source place to
+# an existing entity instead, add it to the reconcile: section of place_reconciliation.yaml.
+"""
+
+
+class PlaceIds:
+    def __init__(self, path: Path | None, base: str):
+        self.path = path
+        self.base = base.rstrip("/") + "/"
+        self.ids: dict[str, str] = {}
+        self.changed = False
+        if path is not None and path.is_file():
+            import yaml
+
+            data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+            if not isinstance(data, dict):
+                raise ValueError(f"{path}: expected 'place id: URI' entries")
+            self.ids = {str(key): str(value) for key, value in data.items()}
+
+    def numbers(self) -> list[int]:
+        return [int(match.group(1)) for uri in self.ids.values() if (match := PLACE_NUMBER.search(uri))]
+
+    def uri(self, place_id: str, next_number: int) -> tuple[str, int]:
+        """URI of a new place and the next free number after it."""
+
+        next_number = max([next_number, *(n + 1 for n in self.numbers())])
+        if place_id in self.ids:
+            return self.ids[place_id], next_number
+        uri = f"{self.base}place/{next_number}"
+        self.ids[place_id] = uri
+        self.changed = True
+        return uri, next_number + 1
+
+    def save(self) -> None:
+        if self.path is None or not self.changed:
+            return
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        lines = [HEADER]
+        for place_id, uri in sorted(self.ids.items(), key=lambda item: natural_key(item[1])):
+            lines.append(f"{quote_key(place_id)}: {uri}")
+        self.path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        self.changed = False
+
+
+def natural_key(uri: str) -> tuple[int, str]:
+    match = PLACE_NUMBER.search(uri)
+    return (int(match.group(1)) if match else 1 << 30, uri)
+
+
+def quote_key(key: str) -> str:
+    return key if re.fullmatch(r"[A-Za-z][A-Za-z0-9_.-]*", key) and key.lower() not in {"yes", "no", "true", "false", "null", "on", "off", "none"} else repr(key)

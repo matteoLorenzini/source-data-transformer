@@ -71,6 +71,29 @@ class PlacesTests(unittest.TestCase):
         self.assertNotIn((LYNX["place/rome"], RDF.type, CRM.E53_Place), graph)
         self.assertEqual(len(list(graph.objects(entity, CRM.P168_place_is_defined_by))), 1)
 
+    def test_registry_keeps_place_uris_when_the_order_changes(self):
+        from lynx.places.ids import PlaceIds
+
+        def fresh_graph():
+            graph = Graph()
+            graph.add((LYNX["place/3"], RDF.type, CRM.E53_Place))
+            return graph
+
+        with tempfile.TemporaryDirectory() as tmp:
+            geonames, registry = write_geonames(tmp), Path(tmp) / "place_ids.yaml"
+            ids = PlaceIds(registry, str(LYNX))
+            add_places(fresh_graph(), [SourcePlace("rome", "Rome"), SourcePlace("italy", "Italy")],
+                       Reconciliation({}, {}), geonames, fake_translate, ids)
+            ids.save()
+            ids = PlaceIds(registry, str(LYNX))
+            results = add_places(fresh_graph(), [SourcePlace("bonn", "Bonn"), SourcePlace("italy", "Italy"),
+                                                 SourcePlace("rome", "Rome")],
+                                 Reconciliation({}, {}), geonames, fake_translate, ids)
+        uris = {place.place_id: entity for place, _, _, entity in results}
+        self.assertEqual(LYNX["place/4"], uris["rome"])
+        self.assertEqual(LYNX["place/5"], uris["italy"])
+        self.assertEqual(LYNX["place/6"], uris["bonn"])
+
     def test_reconciled_place_gets_names_but_no_new_entity(self):
         site = URIRef("http://www.lynx.com/resource/site/1")
         graph = Graph()
