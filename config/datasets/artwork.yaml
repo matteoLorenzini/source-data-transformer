@@ -11,3 +11,10 @@ mappings:
 
 format: xml
 publish:     # e.g. ${lynx_dataset}/processed_data/artwork_ansaldi/RDF
+
+# Authors -> persons: each <Autore> gets the Unique_ID that the latest person run gave it
+# (person_uris.yaml), so e22.yaml uses person/{Unique_ID}, the same IRI as e21_persons.yaml.
+# person comes before artwork in lynx.yaml.
+person_links:
+  file: ${output_dir}/person/latest/2_persons/*/person_uris.yaml
+  elements: [Autore]

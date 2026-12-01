@@ -52,16 +52,17 @@ I tre repository devono stare **uno accanto all'altro**: `config/lynx.yaml` li c
  5. publish   copia dell'RDF in lynx_dataset/processed_data (solo se richiesto)
 ```
 
-Ogni dataset (`artwork`, `places`, `person`, `scheda_catalogo`, `us_sabaudia`) è descritto da un file in `config/datasets/`, che dice quali fonti leggere, quale XSLT usare, quali mapping applicare e quali fasi servono. Le fasi che un dataset non usa vengono saltate.
+Ogni dataset (`places`, `person`, `artwork`, `scheda_catalogo`, `us_sabaudia`) è descritto da un file in `config/datasets/`, che dice quali fonti leggere, quale XSLT usare, quali mapping applicare e quali fasi servono. Le fasi che un dataset non usa vengono saltate.
 
 Tre dataset dipendono l'uno dall'altro, e `lynx run --all` li lancia in quest'ordine:
 
 ```text
-artwork ──(autori delle opere)────────────────────────► person
-places  ──(URI dei luoghi dei testi, place_uris.yaml)──► person
+places ──(URI dei luoghi dei testi, place_uris.yaml)──► person ──(Unique_ID degli autori, person_uris.yaml)──► artwork
 ```
 
-`places` legge i luoghi direttamente dalla timeline dell'estrazione, quindi non dipende da `person`. `person` usa gli autori di `artwork` e gli URI dei luoghi di `places`, e produce **una sola** timeline (`e21_timeline.rdf`), che punta già agli stessi `E53_Place` di `e53_with_places.rdf`.
+- `places` legge i luoghi direttamente dalla timeline dell'estrazione, quindi non dipende da nessun altro dataset.
+- `person` decide gli Unique_ID di tutte le persone: righe del foglio, persone dei testi e autori delle opere. Gli autori li prende esportando da sé il foglio delle opere, con lo stesso XSLT di `artwork`. Produce **una sola** timeline (`e21_timeline.rdf`), con i luoghi che puntano agli stessi `E53_Place` di `e53_with_places.rdf`.
+- `artwork` dà a ogni autore lo Unique_ID deciso da `person`: in `e22` l'autore è `person/{Unique_ID}`, lo stesso IRI che ha in `e21_persons.rdf`.
 
 ### Chi scrive dove
 
@@ -165,10 +166,10 @@ Mostra ogni passo con i comandi esatti, **senza scrivere niente**. Conviene lanc
 
 Il dataset `person` è quello che usa tutte le fasi: è il caso migliore per capire la pipeline. La configurazione è in `config/datasets/person.yaml`.
 
-Siccome `person` legge gli autori delle opere dall'ultima esecuzione di `artwork` e gli URI dei luoghi dall'ultima esecuzione di `places`, la prima volta lanciate prima questi due:
+Siccome `person` legge gli URI dei luoghi dall'ultima esecuzione di `places`, la prima volta lanciate prima quello:
 
 ```bash
-uv run lynx run artwork places
+uv run lynx run places
 ```
 
 ### 4.1 La fonte
@@ -278,23 +279,26 @@ Se `places` non è mai stato lanciato in quella cartella di output, `person` si 
 | --- | --- | --- |
 | il foglio Person | `1_xml/Person/Person.xml` | `sheet` |
 | le persone dei testi | `2_persons/Person/persons.xml` (punto a) | `text` |
-| gli autori delle opere | `output_data/artwork/latest/1_xml/*/person.xml`, cioè l'ultima esecuzione di `artwork` | `artwork` |
+| gli autori delle opere | `person.xml` scritto da `artwork.xsl`: `person` esporta da sé il foglio delle opere in `2_persons/Person/artwork_export/` | `artwork` |
 
-Gli elenchi aggiuntivi si configurano in `person.yaml`, alla voce `persons.lists`. Si possono usare caratteri jolly (`*`), e `${output_dir}/<dataset>/latest` indica l'ultima esecuzione di un altro dataset:
+Gli elenchi aggiuntivi si configurano in `person.yaml`, alla voce `persons.lists`. Un elenco è un file (si possono usare caratteri jolly, `*`) oppure un file prodotto dall'export di un altro dataset:
 
 ```yaml
 persons:
   lists:
-    - ${output_dir}/artwork/latest/1_xml/*/person.xml
+    - dataset: artwork        # esporta le fonti di artwork.yaml dentro questa esecuzione
+      file: person.xml        # e legge il file scritto dal suo XSLT
 ```
 
-Se un elenco non c'è (per esempio `artwork` non è mai stato lanciato in quella cartella di output), `person` si ferma con un errore che indica il comando da lanciare prima: così nessuna persona sparisce dall'RDF senza che ve ne accorgiate.
+Così `person` non dipende da un'esecuzione precedente di `artwork`, e gli autori corrispondono sempre al foglio delle opere attuale. Se un elenco non c'è, `person` si ferma con un errore: nessuna persona sparisce dall'RDF senza che ve ne accorgiate.
 
 Nell'unione:
 
 - la stessa persona trovata in più fonti diventa un solo `<person>`;
 - ogni campo indica da dove viene (`source="sheet"`, `"text"`, `"artwork"`);
 - se due fonti danno valori diversi vince la prima in ordine di priorità (il foglio prima di tutto), e la differenza viene registrata in `persons_merged_conflicts.csv`.
+
+**Gli ID per gli altri dataset.** Dopo l'unione, `person` scrive `person_uris.yaml`: per ogni nome (e variante di nome) lo Unique_ID della persona, per esempio `giovanni-fattori: 'b6fba18eeb63'`. `artwork` lo usa per i suoi autori (sezione 6). Un nome che appartiene a due persone diverse resta fuori dalla tabella, e il report lo segnala.
 
 **d) Unique_ID.** Chi è nel foglio tiene il suo `Unique_ID`. Chi non c'è riceve un ID casuale di 12 caratteri (es. `88156b803a97`), salvato in `registries/person_ids.yaml` e **riusato a ogni esecuzione**. L'ID entra nell'URI (`person/{Unique_ID}`), perciò non va mai cambiato né cancellato.
 
@@ -315,9 +319,11 @@ Risultato in `2_persons/Person/`:
 
 ```text
 persons.xml                           persone dei testi
+artwork_export/                       export del foglio delle opere (per gli autori, person.xml)
 timeline_reconciled.xml               timeline con gli Unique_ID dei partecipanti e gli URI dei luoghi
 timeline_person_candidates.csv
 persons_merged.xml                    tutte le persone, una volta sola
+person_uris.yaml                      nome → Unique_ID, per gli altri dataset (artwork)
 persons_merged_person_candidates.csv
 persons_merged_conflicts.csv
 persons_enriched.xml                  persons_merged + dati GND/Wikidata  → va in RDF
@@ -386,7 +392,7 @@ uv run lynx run --all --output-dir ~/lynx_output
 Tre cose da sapere:
 
 - **Percorsi relativi.** Sia `output_dir` sia `--output-dir` partono dalla cartella principale di `source-data-transformer`, non dalla cartella in cui vi trovate: `--output-dir prova` scrive in `source-data-transformer/prova`. Per non sbagliare usate un percorso assoluto o con `~`.
-- **Una sola cartella per artwork, places e person.** `person` cerca gli autori nell'ultima esecuzione di `artwork` e gli URI dei luoghi nell'ultima esecuzione di `places`, sempre dentro la cartella di output. Lanciate questi tre dataset con la stessa cartella; se la cambiate in `lynx.yaml` il problema non si pone. Altrimenti `person` si ferma e dice quale dataset lanciare prima.
+- **Una sola cartella per places, person e artwork.** `person` cerca gli URI dei luoghi nell'ultima esecuzione di `places`, e `artwork` cerca gli Unique_ID degli autori nell'ultima esecuzione di `person`, sempre dentro la cartella di output. Lanciate questi tre dataset con la stessa cartella; se la cambiate in `lynx.yaml` il problema non si pone. Altrimenti il dataset che non trova i dati si ferma e dice quale lanciare prima.
 - **La cache di GND e Wikidata.** Sta in `<cartella di output>/person/cache/authorities.json`. In una cartella nuova spostatela, così le richieste già fatte non vengono ripetute:
 
 ```bash
@@ -494,7 +500,7 @@ Se un luogo ha preso le coordinate sbagliate (un'omonima in un altro paese), fis
 ### 5.5 Rilanciare e salvare
 
 ```bash
-uv run lynx run places person
+uv run lynx run places person artwork
 cd ../lynx_dataset
 git add registries && git commit -m "Conferme di riconciliazione e authority" && git push
 ```
@@ -509,7 +515,7 @@ Funzionano allo stesso modo ma usano meno fasi.
 
 | Dataset | Fonte | Fasi | Mapping → RDF |
 | --- | --- | --- | --- |
-| `artwork` | `raw_data/artwork_ansaldi/csv/artwork.xlsx` | sources → rdf | `e22.yaml` (opere E22) |
+| `artwork` | `raw_data/artwork_ansaldi/csv/artwork.xlsx` | sources → autori (ID da `person`) → rdf | `e22.yaml` (opere E22) |
 | `places` | `raw_data/Places_and_Sites/xml/places_and_sites.xml` (XML già pronto) + luoghi della timeline dell'estrazione di `person` | sources → rdf → places | `e53.yaml` (luoghi E53) + luoghi aggiunti |
 | `scheda_catalogo` | `raw_data/Sperlonga_Project/csv/Scheda_Catalogo/*.csv` | sources → rdf | `e18.yaml` (oggetti E18), `e18_relations.yaml` |
 | `us_sabaudia` | `raw_data/Sabaudia_Project/csv/US/US_data_SAS*.csv` (una esecuzione per file) | sources → rdf | `a8_a2.yaml`, `a8_a2_relations.yaml` |
@@ -521,7 +527,15 @@ uv run lynx run scheda_catalogo
 uv run lynx run us_sabaudia
 ```
 
-**Artwork e autori.** `xslt/artwork.xsl` scrive, accanto all'XML delle opere, anche l'elenco degli autori (`1_xml/<foglio>/person.xml`), con luogo e data di nascita e di morte ricavati dal campo `Autore`. Il dataset `person` lo legge dall'ultima esecuzione di `artwork`: quando cambia il file delle opere, lanciate `artwork` e poi `person`. Con `--from-xml` (sotto) l'XSLT non gira, quindi l'elenco degli autori non viene riscritto.
+**Artwork e autori.** `xslt/artwork.xsl` scrive, accanto all'XML delle opere, anche l'elenco degli autori (`person.xml`), con luogo e data di nascita e di morte ricavati dal campo `Autore`. Gli autori diventano persone del dataset `person`, che esporta da sé il foglio delle opere (4.4 c). Poi, in `artwork`, ogni `<Autore>` riceve lo Unique_ID che `person` gli ha dato (da `person_uris.yaml` dell'ultima esecuzione di `person`), e `e22.yaml` lo mappa come `person/{Unique_ID}`: lo stesso IRI di `e21_persons.rdf`, così opere e persone sono collegate. In `artwork.yaml`:
+
+```yaml
+person_links:
+  file: ${output_dir}/person/latest/2_persons/*/person_uris.yaml
+  elements: [Autore]
+```
+
+Per questo `person` va lanciato **prima** di `artwork`. Se `person` non è mai stato lanciato in quella cartella di output, `artwork` si ferma e lo dice. Un autore che `person` non conosce resta `actor/<nome>` e il report lo segnala: succede se il foglio delle opere è cambiato dopo l'ultima esecuzione di `person`, e basta rilanciare `uv run lynx run person artwork`. Quando cambia il file delle opere, lanciate sempre `person` e poi `artwork`.
 
 **Places.** Dopo l'RDF dei luoghi e dei siti, la fase 4:
 
@@ -548,7 +562,7 @@ uv run lynx run --all --dry-run     # controllo
 uv run lynx run --all               # tutti i dataset di config/lynx.yaml, nell'ordine
 ```
 
-L'ordine è quello di `datasets:` in `config/lynx.yaml`: `artwork`, `places`, `person`, `scheda_catalogo`, `us_sabaudia`. `artwork` e `places` vengono prima di `person`, che usa gli autori delle opere e gli URI dei luoghi.
+L'ordine è quello di `datasets:` in `config/lynx.yaml`: `places`, `person`, `artwork`, `scheda_catalogo`, `us_sabaudia`. `places` viene prima di `person`, che usa gli URI dei luoghi; `person` viene prima di `artwork`, che usa gli Unique_ID degli autori.
 
 Si possono combinare le opzioni:
 
@@ -567,9 +581,9 @@ LYNX_DEBUG=1 uv run lynx run person
 ### Il flusso consigliato quando cambiano i dati
 
 1. Aggiornate il foglio in `lynx_dataset/raw_data/` (o il Google Sheet).
-2. Se sono cambiati i testi biografici: `uv run lynx run --all --extract`, poi `uv run lynx run places person`. L'estrazione avviene dentro `person`, cioè dopo `places`: il secondo giro dà l'URI anche ai luoghi nuovi (il report di `person` li segnala). Se i testi non sono cambiati basta `uv run lynx run --all`.
+2. Se sono cambiati i testi biografici: `uv run lynx run --all --extract`, poi `uv run lynx run places person artwork`. L'estrazione avviene dentro `person`, cioè dopo `places`: il secondo giro dà l'URI anche ai luoghi nuovi (il report di `person` li segnala). Se i testi non sono cambiati basta `uv run lynx run --all`.
 3. Aprite i `report.md` in `output_data/<dataset>/latest/` e controllate i CSV (sezione 5).
-4. Scrivete le decisioni nei registri e rilanciate i dataset interessati (per persone e luoghi: `uv run lynx run places person`).
+4. Scrivete le decisioni nei registri e rilanciate i dataset interessati (per luoghi, persone e autori: `uv run lynx run places person artwork`).
 5. Quando l'RDF è giusto, pubblicate (sezione 8) e fate il commit di `lynx_dataset`: fonti, cache e timeline delle entità, registri, `processed_data`.
 
 ---
@@ -677,10 +691,12 @@ uv run lynx persons reconcile --main /tmp/xml/Person/Person.xml \
   --reconcile $R/person_reconciliation.yaml --ids $R/person_ids.yaml \
   --place-uris /tmp/place_uris.yaml
 
-# 3b. Unire le persone (persons.xml dei testi: /tmp/lists, scritto al passo 2)
+# 3b. Unire le persone (persons.xml dei testi: /tmp/lists, scritto al passo 2; autori delle opere:
+#     uv run lynx export --file ../lynx_dataset/raw_data/artwork_ansaldi/csv/artwork.xlsx \
+#       --output-dir /tmp/art --base-name artwork --stylesheet-map xslt/artwork.xsl)
 uv run lynx persons merge --sheet /tmp/xml/Person/Person.xml \
   --persons /tmp/lists/persons.xml \
-  --persons output_data/artwork/latest/1_xml/artwork/person.xml \
+  --persons /tmp/art/artwork/person.xml \
   --out /tmp/persons_merged.xml \
   --reconcile $R/person_reconciliation.yaml --ids $R/person_ids.yaml
 
@@ -694,7 +710,7 @@ uv run lynx map --mapping mappings/e21_persons.yaml --xml /tmp/persons_enriched.
 uv run lynx map --mapping mappings/e21_timeline.yaml --xml /tmp/timeline_reconciled.xml --out /tmp/e21_timeline.rdf
 ```
 
-Il nome della cartella degli autori (`1_xml/artwork/`) dipende dalla fonte di `artwork`: è il nome del file Excel, o il nome del foglio per un CSV.
+Il nome della cartella degli autori (`/tmp/art/artwork/`) è il nome del file Excel (o del foglio, per un CSV). Il collegamento degli autori di `e22` agli Unique_ID (`person_links`) lo fa solo `lynx run artwork`: a mano, `e22.yaml` usa `person/{Unique_ID}` solo per gli `<Autore>` che hanno l'attributo `unique_id`.
 
 Attenzione: anche a mano, `--ids` e `--authorities` scrivono nei registri veri. Per una prova che non deve lasciare tracce, passate una copia dei registri.
 
@@ -710,7 +726,9 @@ Attenzione: anche a mano, `--ids` e `--authorities` scrivono nei registri veri. 
 | errore YAML su `[${...}/...]` | `${` dentro una lista tra `[ ]` | mettete il valore tra virgolette o usate una lista a righe `- ...` |
 | `--extract needs the whole workbook: remove gid=` | URL di Google Sheets con `gid=` | togliete `gid=...` e indicate il foglio con `::NomeFoglio` |
 | `entity extraction cache not found, entities skipped` | manca la cache delle entità | lanciate una volta con `--extract` |
-| `ERROR in person: person list not found: .../artwork/latest/...` | `artwork` non è mai stato lanciato in questa cartella di output | `uv run lynx run artwork person` (con la stessa `--output-dir`, se la usate) |
+| `ERROR in person: person list not found: ...` | un file di `persons.lists` non esiste | correggete il percorso in `person.yaml` |
+| `ERROR in artwork: person ids: 0 files match .../person/latest/...` | `person` non è mai stato lanciato in questa cartella di output | `uv run lynx run person artwork` (con la stessa `--output-dir`, se la usate) |
+| `N names not among the persons of the latest person run` | foglio delle opere cambiato dopo `person` | `uv run lynx run person artwork` |
 | `ERROR in person: place URIs: 0 files match .../places/latest/...` | `places` non è mai stato lanciato in questa cartella di output | `uv run lynx run places person` |
 | `N places of the timeline are not in the latest places run (...)` | nuova estrazione dopo `places` | `uv run lynx run places person` |
 | `places step skipped: no entity timeline of 'person'` | manca la timeline dell'estrazione | `uv run lynx run person --extract`, poi `places person` |
@@ -735,8 +753,8 @@ uv run lynx registries                             # dove sono i registri
 uv run lynx run person --dry-run                   # cosa farebbe, senza scrivere
 
 uv run lynx run --all                              # tutti i dataset, nell'ordine giusto
-uv run lynx run --all --extract                    # con nuova estrazione delle entità (poi: places person)
-uv run lynx run artwork places person              # solo la catena delle persone e dei luoghi
+uv run lynx run --all --extract                    # con nuova estrazione (poi: places person artwork)
+uv run lynx run places person artwork              # solo la catena di luoghi, persone e opere
 uv run lynx run person --offline                   # senza richieste a GND/Wikidata
 uv run lynx run person --source F.xlsx             # un'altra fonte, solo per questa volta
 uv run lynx run artwork --from-xml                 # dall'XML già esportato

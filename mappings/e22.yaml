@@ -171,7 +171,35 @@ rules:
               type:
                 const: title
   # artwork_135_creator: ->P108i->E12->P14->E39
+  # An author linked by lynx run (person_links in artwork.yaml: @unique_id from person_uris.yaml)
+  # is person/{Unique_ID}, the same IRI as in e21_persons.yaml; otherwise actor/{name}.
   - range: Autore
+    when:
+      exists: '@unique_id'
+    through:
+    - predicate: crm:P108i_was_produced_by
+      entity:
+        types:
+        - crm:E12_Production
+        uri:
+          generator: artwork-production
+          args:
+            id: ../N._inv/text()
+    predicate: crm:P14_carried_out_by
+    entity:
+      types:
+      - crm:E39_Actor
+      uri:
+        generator: URIwithTypeAndId
+        args:
+          type:
+            const: person
+          id: '@unique_id'
+      label: text()
+  - range: Autore
+    when:
+      not:
+        exists: '@unique_id'
     through:
     - predicate: crm:P108i_was_produced_by
       entity:

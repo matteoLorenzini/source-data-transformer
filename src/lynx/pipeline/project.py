@@ -163,10 +163,26 @@ class Entities:
 
 
 @dataclass
+class DatasetFile:
+    """A file written by the export (stage 1) of another dataset, e.g. the artwork authors."""
+
+    dataset: str
+    file: str
+
+
+@dataclass
 class Persons:
-    lists: list[Path]
+    lists: list[Path | DatasetFile]
     enrich: list[str]
     languages: list[str]
+
+
+@dataclass
+class PersonLinks:
+    """Elements of this dataset that name persons of the person dataset (person_uris.yaml)."""
+
+    file: Path                     # person_uris.yaml of a person run (globs allowed)
+    elements: list[str]            # element names, e.g. Autore
 
 
 @dataclass
@@ -188,6 +204,7 @@ class Dataset:
     persons: Persons | None
     mappings: list[tuple[str, str]]          # (mapping file in mappings/, input)
     places: Places | None
+    person_links: PersonLinks | None
     format: str
     publish: Path | None
     description: str = ""
@@ -195,7 +212,7 @@ class Dataset:
 
 
 DATASET_KEYS = {"description", "sources", "xml_sources", "stylesheet", "sheet", "entities", "persons",
-                "mappings", "places", "format", "publish"}
+                "mappings", "places", "person_links", "format", "publish"}
 
 
 def load_dataset(project: Project, name: str) -> Dataset:
@@ -225,8 +242,16 @@ def load_dataset(project: Project, name: str) -> Dataset:
         unknown = set(enrich) - {"gnd", "wikidata"}
         if unknown:
             raise ConfigError(f"{where}: persons.enrich accepts gnd and wikidata, not {', '.join(sorted(unknown))}")
-        persons = Persons([project.path(p) for p in section.get("lists") or []], enrich,
-                          [str(l) for l in section.get("languages") or ["it", "en", "de"]])
+        lists: list[Path | DatasetFile] = []
+        for entry in section.get("lists") or []:
+            if isinstance(entry, dict):
+                check_keys(f"{where} persons.lists", entry, {"dataset", "file"})
+                if not entry.get("dataset") or not entry.get("file"):
+                    raise ConfigError(f"{where}: a persons.lists entry needs both dataset and file")
+                lists.append(DatasetFile(str(entry["dataset"]), str(entry["file"])))
+            else:
+                lists.append(project.path(entry))
+        persons = Persons(lists, enrich, [str(l) for l in section.get("languages") or ["it", "en", "de"]])
     mappings: list[tuple[str, str]] = []
     raw_mappings = document.get("mappings") or {}
     if not isinstance(raw_mappings, dict):
@@ -244,6 +269,14 @@ def load_dataset(project: Project, name: str) -> Dataset:
         check_keys(f"{where} places", section, {"mapping", "places_xml", "texts"})
         places = Places(str(section.get("mapping") or "e53.yaml"), project.path(section.get("places_xml")),
                         str(section.get("texts") or "person"))
+    person_links = None
+    if document.get("person_links"):
+        section = document["person_links"]
+        check_keys(f"{where} person_links", section, {"file", "elements"})
+        elements = [str(e) for e in section.get("elements") or []]
+        if not section.get("file") or not elements:
+            raise ConfigError(f"{where}: person_links needs file and elements")
+        person_links = PersonLinks(project.path(section["file"]), elements)
     rdf_format = str(document.get("format") or "xml")
     if rdf_format not in FORMATS:
         raise ConfigError(f"{where}: format must be one of {', '.join(FORMATS)}")
@@ -253,7 +286,7 @@ def load_dataset(project: Project, name: str) -> Dataset:
         xml_sources=[project.source(s) for s in as_list("xml_sources")],
         stylesheet=project.path(document.get("stylesheet")),
         sheet=str(document.get("sheet") or ""),
-        entities=entities, persons=persons, mappings=mappings, places=places,
+        entities=entities, persons=persons, mappings=mappings, places=places, person_links=person_links,
         format=rdf_format, publish=project.path(document.get("publish")),
         description=str(document.get("description") or ""),
     )
