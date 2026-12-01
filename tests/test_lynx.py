@@ -103,7 +103,7 @@ class ConfigTests(unittest.TestCase):
         project = load_project()
         for name in project.datasets:
             load_dataset(project, name)
-        self.assertEqual(["artwork", "places", "person", "scheda_catalogo", "us_sabaudia"], project.datasets)
+        self.assertEqual(["places", "person", "artwork", "scheda_catalogo", "us_sabaudia"], project.datasets)
 
 
 class RegistryTests(unittest.TestCase):
@@ -220,6 +220,51 @@ entities:
             self.assertIn('<place id="marburg" uri="http://www.lynx.com/resource/place/5">', timeline)
             self.assertIn('<place id="baiae">', timeline)
             self.assertIn("not in the latest places run (baiae)", out)
+
+    def test_authors_of_another_dataset_share_the_person_ids(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            works = root / "works"
+            works.mkdir()
+            (works / "Foglio1.xml").write_text(
+                "<scheda><row><N._inv>a1</N._inv><Autore>Giovanni Fattori</Autore></row>"
+                "<row><N._inv>a2</N._inv><Autore>Anonimo</Autore></row></scheda>", encoding="utf-8")
+            (works / "person.xml").write_text(
+                "<persons><row><Author>Giovanni Fattori</Author><Birth_date>1825</Birth_date></row></persons>",
+                encoding="utf-8")
+            artwork = root / "artwork.yaml"
+            artwork.write_text(f"""xml_sources: [{works / 'Foglio1.xml'}]
+person_links:
+  file: ${{output_dir}}/people/latest/2_persons/*/person_uris.yaml
+  elements: [Autore]
+""", encoding="utf-8")
+            workspace = Workspace(root, f"""xml_sources: ["${{data}}/Person.xml"]
+persons:
+  lists:
+    - dataset: {artwork}
+      file: person.xml
+""")
+            project = workspace.project()
+            with contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaises(StepError) as raised:      # no person run yet
+                    DatasetRun(project, load_dataset(project, str(artwork)), Options()).run()
+            self.assertIn("run  lynx run people  first", str(raised.exception))
+
+            people, _, _ = self.run_people(workspace)
+            persons_dir = people.run_dir / "2_persons" / "Person"
+            self.assertIn("Giovanni Fattori", (persons_dir / "persons_merged.xml").read_text(encoding="utf-8"))
+            uris = (persons_dir / "person_uris.yaml").read_text(encoding="utf-8")
+            self.assertIn("giovanni-fattori:", uris)
+
+            run = DatasetRun(project, load_dataset(project, str(artwork)), Options())
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                run.run()
+            linked = (run.run_dir / "2_persons" / "Foglio1" / "Foglio1.xml").read_text(encoding="utf-8")
+            unique_id = next(line.split("'")[1] for line in uris.splitlines() if line.startswith("giovanni-fattori:"))
+            self.assertIn(f'<Autore unique_id="{unique_id}">Giovanni Fattori</Autore>', linked)
+            self.assertIn("<Autore>Anonimo</Autore>", linked)
+            self.assertIn("names not among the persons", out.getvalue())
+            self.assertNotIn("unique_id", (works / "Foglio1.xml").read_text(encoding="utf-8"))
 
     def test_missing_person_list_stops_the_run(self):
         dataset = """xml_sources: ["${data}/Person.xml"]

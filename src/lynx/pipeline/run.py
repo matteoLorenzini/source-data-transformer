@@ -26,7 +26,7 @@ from typing import Any, Callable
 from xml.etree.ElementTree import Element, ElementTree, indent, parse
 
 from lynx.paths import LEGACY_REGISTRIES_DIR, MAPPINGS_DIR
-from lynx.pipeline.project import FORMATS, REGISTRY_FILES, Dataset, Project, is_url, load_dataset
+from lynx.pipeline.project import FORMATS, REGISTRY_FILES, Dataset, DatasetFile, Project, is_url, load_dataset
 
 DERIVED_XML = ("_relations", "_sample", "_entities", "_timeline")
 
@@ -201,6 +201,9 @@ class DatasetRun:
             if self.dataset.persons or (self.dataset.entities and unit.timeline):
                 heading(f"2 persons [{unit.name}]")
                 self.stage_persons(unit)
+            if self.dataset.person_links:
+                heading(f"2 persons [{unit.name}]")
+                self.link_persons(unit)
             heading(f"3 rdf [{unit.name}]")
             self.stage_rdf(unit)
             if self.dataset.places:
@@ -369,7 +372,11 @@ class DatasetRun:
         persons = self.dataset.persons
         if not persons:
             return
-        for path in persons.lists:
+        for entry in persons.lists:
+            if isinstance(entry, DatasetFile):
+                lists += self.dataset_files(entry, out)
+                continue
+            path = entry
             matches = sorted(Path(p) for p in glob.glob(str(path))) if glob.has_magic(str(path)) else [path]
             found = [p for p in matches if p.is_file()]
             if found or self.options.dry_run:
@@ -388,9 +395,62 @@ class DatasetRun:
             result = merge_files([unit.main_xml], lists, merged, reconcile, out / "persons_merged_person_candidates.csv",
                                  out / "persons_merged_conflicts.csv", ids)
             self.report.lines.append(f"Persons [{unit.name}]: {result}")
+            from lynx.persons.uris import write_person_uris
+
+            count, ambiguous = write_person_uris(merged, out / "person_uris.yaml")
+            self.report.lines.append(f"Person ids [{unit.name}]: {count} names in person_uris.yaml (used by other datasets)")
+            if ambiguous:
+                warn(self.report, f"names shared by different persons, not in person_uris.yaml: {', '.join(ambiguous)}")
         unit.persons["persons"] = merged
         if persons.enrich:
             self.enrich(unit, out, merged)
+
+    def dataset_files(self, entry: DatasetFile, out: Path) -> list[Path]:
+        """Export another dataset's sources (stage 1 only) into this run and return its ``file``s,
+        e.g. the artwork authors (person.xml) written by artwork.xsl."""
+
+        sub = DatasetRun(self.project, load_dataset(self.project, entry.dataset),
+                         Options(dry_run=self.options.dry_run, offline=self.options.offline))
+        sub.run_dir = out / f"{entry.dataset}_export"
+        sub.xml_dir = sub.run_dir / "1_xml"
+        say(f"   {entry.file} of dataset '{entry.dataset}': export its sources")
+        units = []
+        for source in sub.sources():
+            units += sub.stage_sources(source)
+        if self.options.dry_run:
+            return [sub.xml_dir / entry.file]
+        found = sorted({path for unit in units for path in unit.main_xml.parent.glob(entry.file)})
+        if not found:
+            raise StepError(f"{entry.file} not written by the export of dataset '{entry.dataset}' "
+                            f"(looked next to {', '.join(str(u.main_xml) for u in units)})")
+        return found
+
+    def link_persons(self, unit: Unit) -> None:
+        """Give the person elements of this dataset (e.g. <Autore>) the Unique_IDs of the person run."""
+
+        from lynx.persons.uris import read_person_uris, set_person_ids
+
+        links = self.dataset.person_links
+        pattern = str(links.file)
+        say(f"   person ids <- {pattern} ({', '.join(links.elements)})")
+        found = sorted(glob.glob(pattern)) if glob.has_magic(pattern) else [p for p in [pattern] if Path(p).is_file()]
+        if self.options.dry_run:
+            return
+        if len(found) != 1:
+            hint = f"remove person_links from {self.dataset.file.name} to keep the names"
+            if Path(pattern).is_relative_to(self.project.output_dir):
+                dataset = Path(pattern).relative_to(self.project.output_dir).parts[0]
+                hint = (f"run  lynx run {dataset}  first, with the same output folder "
+                        f"({self.project.output_dir}), or {hint}")
+            raise StepError(f"person ids: {len(found)} files match {pattern}, 1 expected\n   {hint}")
+        target = self.stage_dir("2_persons", unit) / unit.main_xml.name
+        linked, missing = set_person_ids(unit.main_xml, target, links.elements, read_person_uris(Path(found[0])))
+        unit.persons["main"] = target
+        self.report.lines.append(f"Person ids [{unit.name}]: {linked} {'/'.join(links.elements)} linked to person/{{Unique_ID}}")
+        if missing:
+            shown = ", ".join(missing[:8]) + (" ..." if len(missing) > 8 else "")
+            warn(self.report, f"{len(missing)} names not among the persons of the latest person run ({shown}): "
+                              f"they keep their own IRI; run  lynx run person {self.dataset.name}  again")
 
     def enrich(self, unit: Unit, out: Path, merged: Path) -> None:
         from lynx.persons.enrich import enrich_file
@@ -416,7 +476,7 @@ class DatasetRun:
         stem = unit.main_xml.stem
         for mapping_file, source in self.dataset.mappings:
             xml = {
-                "main": unit.main_xml,
+                "main": unit.persons.get("main", unit.main_xml),
                 "relations": unit.main_xml.with_name(f"{stem}_relations.xml"),
                 "entities": unit.main_xml.with_name(f"{stem}_entities.xml"),
                 "timeline": unit.persons.get("timeline"),

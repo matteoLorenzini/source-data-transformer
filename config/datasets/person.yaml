@@ -19,12 +19,14 @@ entities:
   place_uris: ${output_dir}/places/latest/4_places/*/place_uris.yaml
 
 # One persons XML: the sheet rows, the persons found in the texts (persons.xml, written in each run
-# from the timeline) and these lists, in priority order. Globs allowed; ${output_dir}/<dataset>/latest
-# is the last run of another dataset (run it first: artwork comes before person in lynx.yaml).
-# Every person gets a Unique_ID; missing data come from the GND / Wikidata.
+# from the timeline) and these lists, in priority order. A list is a file (globs allowed) or a file
+# written by the export of another dataset ({dataset, file}: its sources are exported into this run).
+# Every person gets a Unique_ID; missing data come from the GND / Wikidata. person_uris.yaml (name ->
+# Unique_ID) lets other datasets use the same person IRIs (person_links in artwork.yaml).
 persons:
   lists:
-    - ${output_dir}/artwork/latest/1_xml/*/person.xml      # authors of the artworks (artwork.xsl)
+    - dataset: artwork              # authors of the artworks, written by artwork.xsl
+      file: person.xml
   enrich: [gnd, wikidata]
   languages: [it, en, de]
 

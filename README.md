@@ -85,7 +85,7 @@ Without installing, `PYTHONPATH=src python -m lynx ...` works the same.
 | Stage | What | Configured by |
 |---|---|---|
 | 1 sources | spreadsheet (`.xlsx`, `.csv`, Google Sheets URL) -> XML with the stylesheet; optional entity extraction first (`--extract`) | `sources`, `stylesheet`, `entities` |
-| 2 persons | persons and places of the texts (from the timeline), timeline reconciliation, merge of the person lists with a Unique_ID for every person, GND/Wikidata enrichment | `entities.timeline`, `persons` |
+| 2 persons | timeline reconciliation with the place URIs of the places run, persons of the texts, merge of the person lists with a Unique_ID for every person (`person_uris.yaml`), GND/Wikidata enrichment; in other datasets, person elements linked to those Unique_IDs | `entities`, `persons`, `person_links` |
 | 3 rdf | the mappings | `mappings` |
 | 4 places | places of the texts (entity timeline of `person`) reconciled with the E53 or added from GeoNames (stable URIs in `place_ids.yaml`); `place_uris.yaml`, used by the person timeline | `places` |
 | 5 publish | copy of the RDF to a folder (e.g. a new `lynx_dataset/processed_data/.../vX.Y`) | `publish` or `--publish` |
@@ -244,7 +244,9 @@ uv run lynx map --mapping mappings/e21_persons.yaml --xml persons_merged.xml --o
 - Each field keeps the value of the first list that has it (spreadsheet, then the `--persons` files in order) and records it in `@source`; differing values go to `<out>_conflicts.csv`. Every input is listed as a `<source type="sheet|text|artwork|list" file="..." ref="..."/>`.
 - `e21_persons.yaml` maps the person, identifier, appellations, birth and death (date and place, when either is known), biography and contribution (`E73`), role and occupations (`type/occupation/{id}`, as in the timeline). It gives the spreadsheet persons the same URIs as `e21.yaml`, which it replaces in the person pipeline.
 
-In `lynx run person` the merge runs on each exported sheet with the persons of the texts, then the `persons.lists` of `person.yaml` (globs allowed: the artwork authors are read from the latest artwork run, `${output_dir}/artwork/latest/1_xml/*/person.xml`, so `artwork` runs before `person` in `lynx.yaml`), and the `person_ids.yaml` registry (the timeline reconciliation uses it too); mappings read the result with the input `persons`.
+In `lynx run person` the merge runs on each exported sheet with the persons of the texts, then the `persons.lists` of `person.yaml` (a file, globs allowed, or `{dataset: artwork, file: person.xml}`: the sources of that dataset are exported into the person run and the file written by its stylesheet is read, so the artwork authors always match the artwork workbook), and the `person_ids.yaml` registry (the timeline reconciliation uses it too); mappings read the result with the input `persons`.
+
+The person run also writes `2_persons/<sheet>/person_uris.yaml` (module `lynx.persons.uris`): the Unique_ID of every person by normalized name and name variant (names shared by two persons are left out). A dataset with `person_links` (`artwork.yaml`: `file` = that table of the latest person run, `elements: [Autore]`) copies its main XML into `2_persons/` with `unique_id` set on those elements, and `e22.yaml` maps a linked `<Autore>` to `person/{Unique_ID}`, the same IRI as `e21_persons.yaml` (unlinked authors stay `actor/{name}` and are reported). `person` therefore runs before `artwork` in `lynx.yaml`.
 
 ### Filling missing person data from the GND and Wikidata
 
