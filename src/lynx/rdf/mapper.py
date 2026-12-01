@@ -24,6 +24,8 @@ Mapping format (see mappings/ for complete examples)::
           label: place_name/text()              # optional rdfs:label (pref_label: skos:prefLabel)
           additional:                           # extra triples from this entity
             - {predicate: crm:P2_has_type, entity: {types: [crm:E55_Type], uri: {...}}}
+          # a literal entity (types: [rdfs:Literal]) may have datatype: xsd:decimal, xsd:date, ...;
+          # decimals accept a comma ("35,5" -> "35.5"); a value that does not fit stays a plain literal
         links:
           - range: place_name                   # XPath relative to the domain node
             predicate: crm:P1_is_identified_by
@@ -59,6 +61,31 @@ GENERATOR_KINDS = {"pattern", "uuid", "uri_or_uuid"}
 SOURCES = {"main", "relations", "entities"}
 NESTING_DEPTH = 50  # pretty-xml nests typed nodes up to this depth (rdflib default is 3)
 LABEL_PROPERTIES = {"label": RDFS.label, "pref_label": SKOS.prefLabel}
+NUMERIC_TYPES = {XSD.decimal, XSD.double, XSD.float, XSD.integer}
+DATE_PATTERNS = {
+    XSD.date: re.compile(r"^-?\d{4}-\d{2}-\d{2}$"),
+    XSD.gYear: re.compile(r"^-?\d{4}$"),
+    XSD.dateTime: re.compile(r"^-?\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}"),
+}
+
+
+def typed_literal(value: str, datatype: URIRef) -> Literal | None:
+    """The value as a literal of ``datatype``, or None when it does not fit.
+
+    Numbers accept a decimal comma and spaces ("35,5" -> 35.5); dates must already be ISO."""
+
+    text = value.strip()
+    if datatype in NUMERIC_TYPES:
+        number = text.replace(" ", "").replace("\u00a0", "")
+        if "," in number and "." not in number:
+            number = number.replace(",", ".")
+        pattern = r"^[+-]?\d+$" if datatype == XSD.integer else r"^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$"
+        if datatype == XSD.decimal:
+            pattern = r"^[+-]?(\d+(\.\d*)?|\.\d+)$"
+        return Literal(number, datatype=datatype) if re.match(pattern, number) else None
+    if datatype in DATE_PATTERNS:
+        return Literal(text, datatype=datatype) if DATE_PATTERNS[datatype].match(text) else None
+    return Literal(text, datatype=datatype)
 PLACEHOLDER = re.compile(r"\{([^{}]+)\}")
 ABSOLUTE_URI = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*://\S+$")
 RDF_FORMATS = {
@@ -215,6 +242,10 @@ def validate_mapping(mapping: Mapping) -> None:
                 raise MappingError(f"{where}: generator prefix {generator.prefix!r} has no namespace.")
         elif "rdfs:Literal" in entity.get("types", []):
             raise MappingError(f"{where}: a literal entity needs a 'uri' generator for its value.")
+        if "datatype" in entity:
+            if "rdfs:Literal" not in entity.get("types", []):
+                raise MappingError(f"{where}: datatype is only for literal entities (types: [rdfs:Literal]).")
+            mapping.expand(entity["datatype"])
         for label_key in LABEL_PROPERTIES:
             if label_key in entity:
                 check_xpath(entity[label_key], f"{where} {label_key}")
@@ -320,6 +351,12 @@ class Transformer:
         if term is None:
             self.entities_skipped += 1
             return None
+        if is_literal and "datatype" in entity:
+            typed = typed_literal(str(term), self.mapping.expand(entity["datatype"]))
+            if typed is None:
+                LOGGER.warning("Value %r is not a valid %s: kept as a plain literal", str(term), entity["datatype"])
+            else:
+                term = typed
         self.entities_created += 1
 
         if not is_literal:

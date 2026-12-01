@@ -70,9 +70,18 @@ def set_person_ids(source: Path, target: Path, elements: list[str], ids: dict[st
     known name. Return how many were linked and the names not found (once each, sorted)."""
 
     tree = parse(source)
+    result = link_person_ids(tree.getroot(), elements, ids)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tree.write(target, encoding="utf-8", xml_declaration=True)
+    return result
+
+
+def link_person_ids(root, elements: list[str], ids: dict[str, str]) -> tuple[int, list[str]]:
+    """set_person_ids on a parsed tree, in place."""
+
     linked, missing = 0, set()
     wanted = set(elements)
-    for element in tree.getroot().iter():
+    for element in root.iter():
         if element.tag not in wanted:
             continue
         element.attrib.pop("unique_id", None)
@@ -85,6 +94,4 @@ def set_person_ids(source: Path, target: Path, elements: list[str], ids: dict[st
             linked += 1
         else:
             missing.add(name)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    tree.write(target, encoding="utf-8", xml_declaration=True)
     return linked, sorted(missing)

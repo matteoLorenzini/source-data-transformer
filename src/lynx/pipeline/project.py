@@ -186,6 +186,16 @@ class PersonLinks:
 
 
 @dataclass
+class Images:
+    """Image files of the records, found by name in a folder (lynx.ingest.images)."""
+
+    folder: Path
+    key: str                       # element of a record whose value starts the file names (N._inv)
+    element: str                   # element added to the record for each file (Immagine)
+    record: str = "row"
+
+
+@dataclass
 class Places:
     mapping: str
     places_xml: Path | None        # default: the places of the timeline of the dataset `texts`
@@ -205,6 +215,8 @@ class Dataset:
     mappings: list[tuple[str, str]]          # (mapping file in mappings/, input)
     places: Places | None
     person_links: PersonLinks | None
+    dates: list[str]                         # elements whose dating text gets begin / end
+    images: Images | None
     format: str
     publish: Path | None
     description: str = ""
@@ -212,7 +224,7 @@ class Dataset:
 
 
 DATASET_KEYS = {"description", "sources", "xml_sources", "stylesheet", "sheet", "entities", "persons",
-                "mappings", "places", "person_links", "format", "publish"}
+                "mappings", "places", "person_links", "dates", "images", "format", "publish"}
 
 
 def load_dataset(project: Project, name: str) -> Dataset:
@@ -277,6 +289,19 @@ def load_dataset(project: Project, name: str) -> Dataset:
         if not section.get("file") or not elements:
             raise ConfigError(f"{where}: person_links needs file and elements")
         person_links = PersonLinks(project.path(section["file"]), elements)
+    dates: list[str] = []
+    if document.get("dates"):
+        section = document["dates"]
+        check_keys(f"{where} dates", section, {"elements"})
+        dates = [str(e) for e in section.get("elements") or []]
+    images = None
+    if document.get("images"):
+        section = document["images"]
+        check_keys(f"{where} images", section, {"folder", "key", "element", "record"})
+        if not section.get("folder") or not section.get("key"):
+            raise ConfigError(f"{where}: images needs folder and key")
+        images = Images(project.path(section["folder"]), str(section["key"]),
+                        str(section.get("element") or "Immagine"), str(section.get("record") or "row"))
     rdf_format = str(document.get("format") or "xml")
     if rdf_format not in FORMATS:
         raise ConfigError(f"{where}: format must be one of {', '.join(FORMATS)}")
@@ -287,6 +312,7 @@ def load_dataset(project: Project, name: str) -> Dataset:
         stylesheet=project.path(document.get("stylesheet")),
         sheet=str(document.get("sheet") or ""),
         entities=entities, persons=persons, mappings=mappings, places=places, person_links=person_links,
+        dates=dates, images=images,
         format=rdf_format, publish=project.path(document.get("publish")),
         description=str(document.get("description") or ""),
     )

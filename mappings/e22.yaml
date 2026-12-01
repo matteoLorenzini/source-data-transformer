@@ -7,6 +7,9 @@
 # - title IRI no longer built from the title text (titles with "/" produced a nested IRI path)
 # - every optional source field guarded against empty values and '#VALUE!' (Excel errors)
 # - conservation description typed with P2_has_type like the other P129i descriptions
+# - measures as xsd:decimal ("35,5" -> 35.5); Cronologia with an E52_Time-Span (P82a / P82b,
+#   xsd:date) from the begin / end set by lynx run; photographs (<Immagine>, Fotografia_opera)
+#   with pico:preview -> rs:EX_File -> rs:PX_has_file_name, as in e18_immagini.rdf
 name: ARTWORK_E22
 source: main
 namespaces:
@@ -14,6 +17,9 @@ namespaces:
   crm: http://www.cidoc-crm.org/cidoc-crm/
   rdf: http://www.w3.org/1999/02/22-rdf-syntax-ns#
   rdfs: http://www.w3.org/2000/01/rdf-schema#
+  pico: http://data.cochrane.org/ontologies/pico/
+  rs: http://www.researchspace.org/ontology/
+  rsres: http://www.researchspace.org/resource/
 generators:
   URIwithType:
     pattern: '{type}'
@@ -62,6 +68,15 @@ generators:
   lynx-period:
     pattern: period/{text}
     prefix: lynx
+  lynx-period-time-span:
+    pattern: period/{text}/time-span
+    prefix: lynx
+  artwork-image:
+    pattern: artwork/{id}/image/{file}
+    prefix: lynx
+  rs-file:
+    pattern: EX_File/{file}
+    prefix: rsres
   lynx-location:
     pattern: location/{text}
     prefix: lynx
@@ -309,6 +324,38 @@ rules:
         args:
           text: text()
       label: text()
+      # begin / end set by lynx run (dates in artwork.yaml, lynx/ingest/dates.py): "Terzo quarto
+      # del XIX secolo" -> 1850-01-01 / 1875-12-31. Not recognized: no time-span (reported).
+      additional:
+      - predicate: crm:P4_has_time-span
+        entity:
+          types:
+          - crm:E52_Time-Span
+          uri:
+            generator: lynx-period-time-span
+            args:
+              text: text()
+              begin: '@begin'
+          label: text()
+          additional:
+          - predicate: crm:P82a_begin_of_the_begin
+            entity:
+              types:
+              - rdfs:Literal
+              datatype: xsd:date
+              uri:
+                generator: Literal
+                args:
+                  text: '@begin'
+          - predicate: crm:P82b_end_of_the_end
+            entity:
+              types:
+              - rdfs:Literal
+              datatype: xsd:date
+              uri:
+                generator: Literal
+                args:
+                  text: '@end'
   # artwork_86/87/88 dimensions: ->P39i->E16->P40->E54 with P2 type, P90 value, P91 unit
   - range: Misure_hxl/h
     when:
@@ -352,6 +399,7 @@ rules:
         entity:
           types:
           - rdfs:Literal
+          datatype: xsd:decimal       # "35,5" -> "35.5"^^xsd:decimal
           uri:
             generator: Literal
             args:
@@ -407,6 +455,7 @@ rules:
         entity:
           types:
           - rdfs:Literal
+          datatype: xsd:decimal       # "35,5" -> "35.5"^^xsd:decimal
           uri:
             generator: Literal
             args:
@@ -462,6 +511,7 @@ rules:
         entity:
           types:
           - rdfs:Literal
+          datatype: xsd:decimal       # "35,5" -> "35.5"^^xsd:decimal
           uri:
             generator: Literal
             args:
@@ -517,6 +567,7 @@ rules:
         entity:
           types:
           - rdfs:Literal
+          datatype: xsd:decimal       # "35,5" -> "35.5"^^xsd:decimal
           uri:
             generator: Literal
             args:
@@ -775,6 +826,74 @@ rules:
             args:
               type:
                 const: citation
+  # Photographs: ->P138i->E36 with pico:preview -> rs:EX_File -> rs:PX_has_file_name (the file name
+  # served by digilib, as in e18_immagini.rdf). <Immagine>: the files of the image folder whose name
+  # starts with N._inv (images in artwork.yaml, lynx/ingest/images.py).
+  - range: Immagine
+    predicate: crm:P138i_has_representation
+    entity:
+      types:
+      - crm:E36_Visual_Item
+      uri:
+        generator: artwork-image
+        args:
+          id: ../N._inv/text()
+          file: text()
+      label: text()
+      additional:
+      - predicate: pico:preview
+        entity:
+          types:
+          - rs:EX_File
+          uri:
+            generator: rs-file
+            args:
+              file: text()
+          additional:
+          - predicate: rs:PX_has_file_name
+            entity:
+              types:
+              - rdfs:Literal
+              uri:
+                generator: Literal
+                args:
+                  text: text()
+  # Fotografia_opera holding a file name: pico:preview for the E36 of the rule below (same IRI)
+  - range: Fotografia_opera
+    when:
+      and:
+      - exists: text()
+      - not:
+          equals:
+          - text()
+          - '#VALUE!'
+    predicate: crm:P138i_has_representation
+    entity:
+      types:
+      - crm:E36_Visual_Item
+      uri:
+        generator: URIorUUID
+        args:
+          text: text()
+      label: text()
+      additional:
+      - predicate: pico:preview
+        entity:
+          types:
+          - rs:EX_File
+          uri:
+            generator: rs-file
+            args:
+              file: text()
+          additional:
+          - predicate: rs:PX_has_file_name
+            entity:
+              types:
+              - rdfs:Literal
+              uri:
+                generator: Literal
+                args:
+                  text: text()
   # artwork_195_image: ->P138i->E36 (empty cells no longer produce an E36)
   - range: Fotografia_opera
     when:
