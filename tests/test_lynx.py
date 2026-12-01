@@ -183,7 +183,6 @@ entities:
 persons:
   lists:
     - ${output_dir}/artwork/latest/1_xml/*/person.xml
-    - ${output_dir}/nothing/latest/*/person.xml
 """
         with tempfile.TemporaryDirectory() as directory:
             workspace = Workspace(Path(directory), dataset)
@@ -198,7 +197,19 @@ persons:
             merged = (persons_dir / "persons_merged.xml").read_text(encoding="utf-8")
             self.assertIn("Friedrich Matz", merged)
             self.assertIn("Giovanni Fattori", merged)
-            self.assertIn("run  lynx run nothing  first", out)
+
+    def test_missing_person_list_stops_the_run(self):
+        dataset = """xml_sources: ["${data}/Person.xml"]
+persons:
+  lists:
+    - ${output_dir}/artwork/latest/1_xml/*/person.xml
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Workspace(Path(directory), dataset)
+            with self.assertRaises(StepError) as raised:
+                self.run_people(workspace)
+            self.assertIn("run  lynx run artwork  first", str(raised.exception))
+            self.assertFalse(list((workspace.root / "out" / "people").glob("*/3_rdf")))
 
     def test_missing_source_stops_with_message(self):
         with tempfile.TemporaryDirectory() as directory:

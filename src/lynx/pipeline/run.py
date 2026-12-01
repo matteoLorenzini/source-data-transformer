@@ -348,11 +348,13 @@ class DatasetRun:
             if found or (self.options.dry_run and not glob.has_magic(str(path))):
                 lists += found or matches
             else:
-                hint = ""
+                # A missing list would silently drop its persons from the RDF: stop instead.
+                hint = f"remove it from persons.lists in {self.dataset.file.name} if it is not needed"
                 if path.is_relative_to(self.project.output_dir):
                     dataset = path.relative_to(self.project.output_dir).parts[0]
-                    hint = f" (run  lynx run {dataset}  first)"
-                warn(self.report, f"person list not found, not merged: {path}{hint}")
+                    hint = (f"run  lynx run {dataset}  first, with the same output folder "
+                            f"({self.project.output_dir}), or {hint}")
+                raise StepError(f"person list not found: {path}\n   {hint}")
         merged = out / "persons_merged.xml"
         say(f"   merge persons: sheet + {', '.join(p.name for p in lists) or 'no other list'}")
         if not self.options.dry_run:

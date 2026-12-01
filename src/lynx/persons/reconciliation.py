@@ -262,9 +262,21 @@ class Summary:
     def add(self, method: str) -> None:
         self.counts[method] = self.counts.get(method, 0) + 1
 
+    assigned: int = 0                                      # unlinked persons given a registry Unique_ID
+
     def __str__(self) -> str:
-        order = ("config", "exact", "self", "candidate", "none")
-        return ", ".join(f"{method}: {self.counts.get(method, 0)}" for method in order)
+        count = self.counts.get
+        total = sum(self.counts.values())
+        linked = count("config", 0) + count("exact", 0) + count("self", 0)
+        parts = [f"{total} persons mentioned",
+                 f"{linked} linked to the sheet (config: {count('config', 0)}, exact: {count('exact', 0)}, self: {count('self', 0)})"]
+        if self.assigned:
+            parts.append(f"{self.assigned} not in the sheet, with their id from the id registry")
+        unlinked = total - linked - self.assigned
+        if unlinked:
+            parts.append(f"{unlinked} without id")
+        parts.append(f"{count('candidate', 0)} with candidates to review")
+        return "; ".join(parts)
 
 
 def reconcile_tree(root: Element, matcher: PersonMatcher, file_label: str = "", ids=None) -> Summary:
@@ -286,6 +298,7 @@ def reconcile_tree(root: Element, matcher: PersonMatcher, file_label: str = "", 
         elif ids is not None and name_key(target.name):
             target.element.set("unique_id", ids.assign(name_key(target.name), matcher.index.persons.keys()))
             target.element.set("assigned", "true")
+            summary.assigned += 1
         target.element.set("match", method)
         summary.add(method)
         for person, candidate_method, score in result.candidates:

@@ -257,13 +257,13 @@ Person_sample.xml  Person_relations_sample.xml
 
 Vengono scritti a ogni esecuzione, quindi corrispondono sempre all'ultima estrazione. Una persona o un luogo nuovo nei testi arriva fino all'RDF senza che dobbiate aggiornare niente a mano.
 
-**b) Riconciliazione della timeline.** Ogni `<participant>` della timeline viene collegato a una persona del foglio. Nell'ordine:
+**b) Riconciliazione della timeline.** La timeline è la fonte di `e21_timeline.rdf`, e le persone vi compaiono dentro gli eventi con l'id del testo (`<participant id="friedrich-matz">`). Questo passo dà a ciascuna lo stesso Unique_ID che avrà in `persons_merged.xml`; senza, la timeline creerebbe per la stessa persona un secondo nodo con un altro URI. Non aggiunge né toglie persone. Ogni `<participant>` viene collegato a una persona del foglio. Nell'ordine:
 
 1. la regola scritta in `registries/person_reconciliation.yaml` (`reconcile:`), se c'è;
 2. il nome identico dopo la normalizzazione (maiuscole, accenti, punteggiatura, ordine «Cognome, Nome»);
 3. altrimenti nessun collegamento. I casi dubbi (iniziali, nomi simili, omonimi) finiscono in `timeline_person_candidates.csv` e **non** vengono collegati automaticamente.
 
-I nomi elencati in `distinct:` non vengono mai collegati.
+I nomi elencati in `distinct:` non vengono mai collegati. Chi non è nel foglio prende il suo Unique_ID dal registro `person_ids.yaml` (punto d), lo stesso usato nell'unione. Nel report la riga `Timeline` riassume: quanti partecipanti sono collegati al foglio, quanti hanno l'ID dal registro, quanti hanno candidati da controllare.
 
 **c) Unione.** Le persone di tutte le fonti diventano una sola lista, `persons_merged.xml`. Le fonti, in ordine di priorità:
 
@@ -281,7 +281,7 @@ persons:
     - ${output_dir}/artwork/latest/1_xml/*/person.xml
 ```
 
-Se un elenco non c'è (per esempio `artwork` non è mai stato lanciato), il report lo segnala con il comando da lanciare prima, e l'unione prosegue senza quell'elenco.
+Se un elenco non c'è (per esempio `artwork` non è mai stato lanciato in quella cartella di output), `person` si ferma con un errore che indica il comando da lanciare prima: così nessuna persona sparisce dall'RDF senza che ve ne accorgiate.
 
 Nell'unione:
 
@@ -700,7 +700,7 @@ Attenzione: anche a mano, `--ids` e `--authorities` scrivono nei registri veri. 
 | errore YAML su `[${...}/...]` | `${` dentro una lista tra `[ ]` | mettete il valore tra virgolette o usate una lista a righe `- ...` |
 | `--extract needs the whole workbook: remove gid=` | URL di Google Sheets con `gid=` | togliete `gid=...` e indicate il foglio con `::NomeFoglio` |
 | `entity extraction cache not found, entities skipped` | manca la cache delle entità | lanciate una volta con `--extract` |
-| `person list not found, not merged: .../artwork/latest/... (run lynx run artwork first)` | `artwork` non è mai stato lanciato in questa cartella di output | `uv run lynx run artwork`, poi `person` |
+| `ERROR in person: person list not found: .../artwork/latest/...` | `artwork` non è mai stato lanciato in questa cartella di output | `uv run lynx run artwork person` (con la stessa `--output-dir`, se la usate) |
 | `places step skipped: 0 places.xml in the latest 'person' run` | `person` non è stato lanciato, o non ha una timeline | `uv run lynx run person places` |
 | `person timeline not normalized` | come sopra | come sopra |
 | `places step skipped: GeoNames dump not found` | manca `allCountries.txt` | sezione 2.3 |
