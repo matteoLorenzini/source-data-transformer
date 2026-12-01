@@ -5,10 +5,14 @@ either through a mapping file or by matching its English or Italian label. Place
 that are not found are added as new E53_Place entities, with English and Italian
 appellations and coordinates from a local GeoNames dump.
 
+--uris-out writes the URI of every place (place_uris.yaml); lynx run person sets them on the
+places of the timeline, so e21_timeline.rdf uses the E53 URIs directly. --timeline still
+rewrites the place URIs of an existing timeline RDF.
+
 Usage:
     lynx places --rdf e53.rdf --places places.xml --geonames allCountries.txt
         --reconcile registries/place_reconciliation.yaml --ids registries/place_ids.yaml
-        --out e53_with_places.rdf
+        --out e53_with_places.rdf --uris-out place_uris.yaml
 """
 
 from __future__ import annotations
@@ -28,7 +32,7 @@ from lxml import etree
 from rdflib import Graph, Literal, Namespace, URIRef
 from rdflib.namespace import RDF, RDFS, SKOS
 
-from lynx.places.ids import PlaceIds
+from lynx.places.ids import PlaceIds, write_place_uris
 from lynx.rdf.mapper import NESTING_DEPTH, RDF_ROOT
 
 CRM = Namespace("http://www.cidoc-crm.org/cidoc-crm/")
@@ -225,7 +229,7 @@ def add_places(
     graph: Graph,
     places: list[SourcePlace],
     reconciliation: Reconciliation,
-    geonames_path: Path,
+    geonames_path: Path | None,
     translate: Callable[[str], str],
     ids: PlaceIds | None = None,
 ) -> list[tuple[SourcePlace, str, GeoMatch | None, URIRef]]:
@@ -249,12 +253,12 @@ def add_places(
         geonames_path,
         {res.place.name for res in needs_geo},
         set(reconciliation.geonames_ids.values()),
-    ) if needs_geo else ({}, {})
+    ) if needs_geo and geonames_path is not None else ({}, {})
     results = []
     for res in resolutions:
         geo_id = reconciliation.geonames_ids.get(res.place.place_id)
         geo = by_id.get(geo_id) if geo_id else by_name.get(res.place.name)
-        if (res.entity, CRM.P168_place_is_defined_by, None) not in graph and geo is None:
+        if (res.entity, CRM.P168_place_is_defined_by, None) not in graph and geo is None and geonames_path is not None:
             LOGGER.warning("No GeoNames match for %r", res.place.name)
         status = apply(graph, res, geo)
         results.append((res.place, status, geo, res.entity))
@@ -323,10 +327,13 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--rdf", type=Path, required=True, help="Existing RDF/XML file to extend.")
     parser.add_argument("--places", type=Path, required=True, help="Source places XML.")
-    parser.add_argument("--geonames", type=Path, required=True, help="GeoNames allCountries.txt.")
+    parser.add_argument("--geonames", type=Path, help="GeoNames allCountries.txt (coordinates of the added places; "
+                        "without it they get none).")
     parser.add_argument("--out", type=Path, required=True, help="Output RDF/XML file.")
     parser.add_argument("--timeline", type=Path, help="Timeline RDF/XML file to normalize.")
     parser.add_argument("--timeline-out", type=Path, help="Output path for normalized timeline RDF/XML.")
+    parser.add_argument("--uris-out", type=Path, help="Write the URI of every source place (place_uris.yaml): "
+                        "the person timeline uses it for its places.")
     parser.add_argument("--reconcile", type=Path, help="YAML mapping of source place id to existing entity URI.")
     parser.add_argument("--ids", type=Path, help="Place id registry YAML (place_ids.yaml in the registries folder): "
                         "URIs of the added places, reused on later runs.")
@@ -349,6 +356,8 @@ def main(argv: list[str] | None = None) -> int:
     graph.parse(str(args.rdf), format="xml")
     places = read_places(args.places)
     reconciliation = read_reconciliation(args.reconcile)
+    if args.geonames is None:
+        LOGGER.warning("No GeoNames dump: the added places get no coordinates")
     ids = PlaceIds(args.ids, str(LYNX)) if args.ids else None
     results = add_places(graph, places, reconciliation, args.geonames, Translator(args.translation_model), ids)
 
@@ -369,6 +378,10 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Wrote {args.out}")
     if ids is not None:
         ids.save()
+    if args.uris_out:
+        uris = {place.place_id: str(entity) for place, _, _, entity in results if place.place_id}
+        write_place_uris(args.uris_out, uris)
+        print(f"Wrote {args.uris_out}")
     return 0
 
 

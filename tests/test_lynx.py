@@ -29,6 +29,7 @@ TEXT_PERSONS = """<persons>
 </persons>"""
 TIMELINE = """<persons><person><unique_id>1000</unique_id><timeline><entry id="e1" category="event">
   <label>Graduation</label><participant id="friedrich-matz" role="teacher">Friedrich Matz</participant>
+  <place id="marburg">Marburg</place><place id="baiae">Baiae</place>
 </entry></timeline></person></persons>"""
 
 
@@ -102,7 +103,7 @@ class ConfigTests(unittest.TestCase):
         project = load_project()
         for name in project.datasets:
             load_dataset(project, name)
-        self.assertEqual(["artwork", "person", "places", "scheda_catalogo", "us_sabaudia"], project.datasets)
+        self.assertEqual(["artwork", "places", "person", "scheda_catalogo", "us_sabaudia"], project.datasets)
 
 
 class RegistryTests(unittest.TestCase):
@@ -193,10 +194,32 @@ persons:
             run, ran, out = self.run_people(workspace)
             persons_dir = run.run_dir / "2_persons" / "Person"
             self.assertIn("friedrich-matz", (persons_dir / "persons.xml").read_text(encoding="utf-8"))
-            self.assertTrue((persons_dir / "places.xml").is_file())
             merged = (persons_dir / "persons_merged.xml").read_text(encoding="utf-8")
             self.assertIn("Friedrich Matz", merged)
             self.assertIn("Giovanni Fattori", merged)
+
+    def test_timeline_places_take_the_uris_of_the_places_run(self):
+        dataset = """xml_sources: ["${data}/Person.xml"]
+entities:
+  fields: [Biography]
+  json: ${data}/none.json
+  timeline: ${data}/timeline.xml
+  place_uris: ${output_dir}/places/latest/4_places/*/place_uris.yaml
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Workspace(Path(directory), dataset)
+            with self.assertRaises(StepError) as raised:
+                self.run_people(workspace)
+            self.assertIn("run  lynx run places  first", str(raised.exception))
+
+            uris = workspace.root / "out" / "places" / "latest" / "4_places" / "places_and_sites"
+            uris.mkdir(parents=True)
+            (uris / "place_uris.yaml").write_text("marburg: http://www.lynx.com/resource/place/5\n", encoding="utf-8")
+            run, ran, out = self.run_people(workspace)
+            timeline = (run.run_dir / "2_persons" / "Person" / "timeline_reconciled.xml").read_text(encoding="utf-8")
+            self.assertIn('<place id="marburg" uri="http://www.lynx.com/resource/place/5">', timeline)
+            self.assertIn('<place id="baiae">', timeline)
+            self.assertIn("not in the latest places run (baiae)", out)
 
     def test_missing_person_list_stops_the_run(self):
         dataset = """xml_sources: ["${data}/Person.xml"]

@@ -1,4 +1,7 @@
-"""Stable URIs for the places added by ``lynx places`` (registry ``place_ids.yaml``).
+"""Place URIs: the registry of added places (``place_ids.yaml``) and the table of every resolved
+place of a run (``place_uris.yaml``), which the person timeline uses for its places.
+
+Stable URIs for the places added by ``lynx places`` (registry ``place_ids.yaml``).
 
 A place of the texts that is not already in the RDF becomes a new ``place/N``. The number is
 stored here under the source place id and reused on every later run, so a place keeps its URI
@@ -65,3 +68,43 @@ def natural_key(uri: str) -> tuple[int, str]:
 
 def quote_key(key: str) -> str:
     return key if re.fullmatch(r"[A-Za-z][A-Za-z0-9_.-]*", key) and key.lower() not in {"yes", "no", "true", "false", "null", "on", "off", "none"} else repr(key)
+
+
+URIS_HEADER = """# URI of every place of the texts, keyed by the source place id (written by lynx places).
+# The person timeline uses these URIs for its places (entities.place_uris in person.yaml).
+"""
+
+
+def write_place_uris(path: Path, uris: dict[str, str]) -> None:
+    lines = [URIS_HEADER] + [f"{quote_key(place_id)}: {uri}" for place_id, uri in uris.items()]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def read_place_uris(path: Path) -> dict[str, str]:
+    import yaml
+
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    if not isinstance(data, dict):
+        raise ValueError(f"{path}: expected 'place id: URI' entries")
+    return {str(key): str(value) for key, value in data.items()}
+
+
+def set_place_uris(timeline_path: Path, uris: dict[str, str]) -> tuple[int, list[str]]:
+    """Set uri="..." on every <place id="..."> of a timeline XML found in ``uris``, in place.
+
+    Return how many places got a URI and the ids not found (sorted, once each)."""
+
+    from xml.etree.ElementTree import parse
+
+    tree = parse(timeline_path)
+    linked, missing = 0, set()
+    for place in tree.getroot().iter("place"):
+        place.attrib.pop("uri", None)
+        place_id = place.get("id", "")
+        if place_id in uris:
+            place.set("uri", uris[place_id])
+            linked += 1
+        elif place_id:
+            missing.add(place_id)
+    tree.write(timeline_path, encoding="utf-8", xml_declaration=True)
+    return linked, sorted(missing)

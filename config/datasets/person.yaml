@@ -14,6 +14,9 @@ entities:
   fields: [Biography, Role, Contribution]
   json: ${lynx_dataset}/raw_data/Sperlonga_Project/xml/Person/Person_entities.json
   timeline: ${lynx_dataset}/raw_data/Sperlonga_Project/xml/Person/Person_entities_timeline.xml
+  # URIs of the places of the timeline, from the latest places run (places comes before person in
+  # lynx.yaml): e21_timeline.rdf then uses the same E53 places as e53_with_places.rdf.
+  place_uris: ${output_dir}/places/latest/4_places/*/place_uris.yaml
 
 # One persons XML: the sheet rows, the persons found in the texts (persons.xml, written in each run
 # from the timeline) and these lists, in priority order. Globs allowed; ${output_dir}/<dataset>/latest

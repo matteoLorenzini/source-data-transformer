@@ -190,5 +190,31 @@ class PlacesTests(unittest.TestCase):
             self.assertTrue(isomorphic(result, Graph().parse(second_timeline, format="xml")))
 
 
+    def test_uris_out_lists_every_place_without_geonames(self):
+        from lynx.places.ids import read_place_uris
+
+        site = LYNX["site/1"]
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            source, places = directory / "places.rdf", directory / "places.xml"
+            graph = Graph()
+            graph.add((LYNX["place/6"], RDF.type, CRM.E53_Place))
+            graph.add((LYNX["place/6"], CRM.P1_is_identified_by, LYNX["place/6/Rome"]))
+            graph.add((LYNX["place/6/Rome"], SKOS.prefLabel, Literal("Rome", lang="en")))
+            graph.add((site, RDF.type, CRM.E53_Place))
+            graph.serialize(destination=source, format="xml")
+            places.write_text('<places><place id="bochum"><name>Bochum</name></place>'
+                              '<place id="villa"><name>Villa</name></place>'
+                              '<place id="rome"><name>Rome</name></place></places>', encoding="utf-8")
+            config = directory / "reconcile.yaml"
+            config.write_text(f"reconcile:\n  villa: {site}\n", encoding="utf-8")
+            uris = directory / "place_uris.yaml"
+            args = ["--rdf", str(source), "--places", str(places), "--reconcile", str(config),
+                    "--out", str(directory / "out.rdf"), "--uris-out", str(uris)]
+            with patch("lynx.places.missing.Translator", return_value=lambda text: text):
+                self.assertEqual(main(args), 0)
+            self.assertEqual({"bochum": str(LYNX["place/7"]), "villa": str(site), "rome": str(LYNX["place/6"])},
+                             read_place_uris(uris))
+
 if __name__ == "__main__":
     unittest.main()

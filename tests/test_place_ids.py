@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from lynx.places.ids import PlaceIds
+from lynx.places.ids import PlaceIds, read_place_uris, set_place_uris, write_place_uris
 
 BASE = "http://www.lynx.com/resource/"
 
@@ -48,6 +48,23 @@ class PlaceIdTests(unittest.TestCase):
             PlaceIds(path, BASE).save()
             self.assertFalse(path.exists())
 
+
+    def test_place_uris_round_trip_and_set_on_the_timeline(self):
+        with tempfile.TemporaryDirectory() as directory:
+            table = Path(directory) / "place_uris.yaml"
+            write_place_uris(table, {"marburg": BASE + "place/5", "villa": BASE + "site/1"})
+            uris = read_place_uris(table)
+            self.assertEqual(BASE + "site/1", uris["villa"])
+            timeline = Path(directory) / "timeline.xml"
+            timeline.write_text('<persons><person><timeline><entry><place id="marburg">Marburg</place>'
+                                '<place id="villa" uri="old">Villa</place><place id="bonn">Bonn</place>'
+                                '<place id="bonn">Bonn</place></entry></timeline></person></persons>',
+                                encoding="utf-8")
+            linked, missing = set_place_uris(timeline, uris)
+            self.assertEqual((2, ["bonn"]), (linked, missing))
+            text = timeline.read_text(encoding="utf-8")
+            self.assertIn('uri="http://www.lynx.com/resource/site/1"', text)
+            self.assertNotIn('uri="old"', text)
 
 if __name__ == "__main__":
     unittest.main()
