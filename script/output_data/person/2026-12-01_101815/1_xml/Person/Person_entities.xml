@@ -1,0 +1,328 @@
+<?xml version='1.0' encoding='utf-8'?>
+<scheda>
+  <row index="2">
+    <Unique_ID>1000</Unique_ID>
+    <Persons>
+      <Person id="person-archeologist" match="none">
+        <Name>Archeologist</Name>
+        <Source row="2" field="ROLE">Archeologist, professor at Bochum (1965-1977) and Marburg (1978-1985), and then Director of the German Archaeological Institute in Rome (1984-1995).</Source>
+      </Person>
+      <Person id="person-director" match="none">
+        <Name>Director</Name>
+        <Source row="2" field="BIOGRAPHY">This work absorbed him during his tenure as professor at Bochum (1965-1977) and Marburg (from 1978), until his appointment as Director of the German Archaeological Institute in Rome in 1984 (until 1995).</Source>
+      </Person>
+      <Person id="person-ernst-langlotz" match="none">
+        <Name>Ernst Langlotz</Name>
+        <Relation>mentor</Relation>
+        <Event ref="event-2">
+          <Label>Habilitation</Label>
+          <From>1962</From>
+          <To>1962</To>
+        </Event>
+        <Source row="2" field="BIOGRAPHY">In 1962, he completed his habilitation in Bonn with a monograph on Roman funerary art ("Studien zur roemischen Grabkunst"), dedicated to his mentors Friedrich Matz, Reinhard Herbig, and Ernst Langlotz.</Source>
+      </Person>
+      <Person id="person-friedrich-matz" match="none">
+        <Name>Friedrich Matz</Name>
+        <Relation>teacher</Relation>
+        <Relation>mentor</Relation>
+        <Event ref="event-1">
+          <Label>Graduation</Label>
+          <From>1956</From>
+          <To>1956</To>
+        </Event>
+        <Event ref="event-2">
+          <Label>Habilitation</Label>
+          <From>1962</From>
+          <To>1962</To>
+        </Event>
+        <Source row="2" field="BIOGRAPHY">Bernard Andreae graduated from Marburg in 1956 under Friedrich Matz, specializing in Roman sarcophagi; his thesis analyzed historical motifs within sarcophagus iconography.</Source>
+        <Source row="2" field="BIOGRAPHY">In 1962, he completed his habilitation in Bonn with a monograph on Roman funerary art ("Studien zur roemischen Grabkunst"), dedicated to his mentors Friedrich Matz, Reinhard Herbig, and Ernst Langlotz.</Source>
+      </Person>
+      <Person id="person-giorgio-bejor" match="none">
+        <Name>Giorgio Bejor</Name>
+        <Source row="2" field="BIOGRAPHY">On these themes, he published "Odysseus: Archäologie des europäischen Mythos" (1982: https://archive.org/details/laokoonunddiegru0000andr/page/n5/mode/2up ; Italian trans. "L’immagine di Ulisse", Einaudi 1983, trans. Giorgio Bejor), illustrating the mythic-cultural meaning of the Sperlonga group, and "Laokoon und die Gründung Roms" (1988; Italian trans. "Laocoonte e la fondazione di Roma", Il Saggiatore 1989).</Source>
+      </Person>
+      <Person id="person-reinhard-herbig" match="none">
+        <Name>Reinhard Herbig</Name>
+        <Relation>mentor</Relation>
+        <Event ref="event-2">
+          <Label>Habilitation</Label>
+          <From>1962</From>
+          <To>1962</To>
+        </Event>
+        <Source row="2" field="BIOGRAPHY">In 1962, he completed his habilitation in Bonn with a monograph on Roman funerary art ("Studien zur roemischen Grabkunst"), dedicated to his mentors Friedrich Matz, Reinhard Herbig, and Ernst Langlotz.</Source>
+      </Person>
+    </Persons>
+    <Places>
+      <Place id="place-baiae">
+        <Name>Baiae</Name>
+        <Event ref="event-4">
+          <Label>Excavation</Label>
+        </Event>
+        <Source row="2" field="BIOGRAPHY">This interest also drove his research at Hadrian's Villa and the Baiae excavations, where he served as scientific director for underwater research.</Source>
+      </Place>
+      <Place id="place-bochum">
+        <Name>Bochum</Name>
+        <Role ref="role-2">
+          <Title>Professor</Title>
+          <From>1965</From>
+          <To>1977</To>
+        </Role>
+        <Source row="2" field="BIOGRAPHY">This work absorbed him during his tenure as professor at Bochum (1965-1977) and Marburg (from 1978), until his appointment as Director of the German Archaeological Institute in Rome in 1984 (until 1995).</Source>
+        <Source row="2" field="ROLE">Archeologist, professor at Bochum (1965-1977) and Marburg (1978-1985), and then Director of the German Archaeological Institute in Rome (1984-1995).</Source>
+      </Place>
+      <Place id="place-bonn">
+        <Name>Bonn</Name>
+        <Event ref="event-2">
+          <Label>Habilitation</Label>
+          <From>1962</From>
+          <To>1962</To>
+        </Event>
+        <Source row="2" field="BIOGRAPHY">In 1962, he completed his habilitation in Bonn with a monograph on Roman funerary art ("Studien zur roemischen Grabkunst"), dedicated to his mentors Friedrich Matz, Reinhard Herbig, and Ernst Langlotz.</Source>
+      </Place>
+      <Place id="place-italy">
+        <Name>Italy</Name>
+        <Role ref="role-1">
+          <Title>Assistant</Title>
+          <From>1956</From>
+          <To>1959</To>
+        </Role>
+        <Source row="2" field="BIOGRAPHY">From 1956 to 1959, he served as Assistant at the German Archaeological Institute in Italy.</Source>
+      </Place>
+      <Place id="place-marburg">
+        <Name>Marburg</Name>
+        <Role ref="role-3">
+          <Title>Professor</Title>
+          <From>1978</From>
+        </Role>
+        <Event ref="event-1">
+          <Label>Graduation</Label>
+          <From>1956</From>
+          <To>1956</To>
+        </Event>
+        <Role ref="role-6">
+          <Title>Professor</Title>
+          <From>1978</From>
+          <To>1985</To>
+        </Role>
+        <Source row="2" field="BIOGRAPHY">Bernard Andreae graduated from Marburg in 1956 under Friedrich Matz, specializing in Roman sarcophagi; his thesis analyzed historical motifs within sarcophagus iconography.</Source>
+        <Source row="2" field="BIOGRAPHY">This work absorbed him during his tenure as professor at Bochum (1965-1977) and Marburg (from 1978), until his appointment as Director of the German Archaeological Institute in Rome in 1984 (until 1995).</Source>
+        <Source row="2" field="ROLE">Archeologist, professor at Bochum (1965-1977) and Marburg (1978-1985), and then Director of the German Archaeological Institute in Rome (1984-1995).</Source>
+      </Place>
+      <Place id="place-pompeji">
+        <Name>Pompeji</Name>
+        <Source row="2" field="BIOGRAPHY">His contributions to Neue Forschungen in Pompeji (1974) and a new edition of the Alexander Mosaic (1977) reflect his focus on Roman painting and Late Republican/Early Imperial classicism.</Source>
+      </Place>
+      <Place id="place-rome">
+        <Name>Rome</Name>
+        <Role ref="role-4">
+          <Title>Professor</Title>
+          <From>1984</From>
+          <To>1995</To>
+        </Role>
+        <Role ref="role-7">
+          <Title>Director</Title>
+          <From>1984</From>
+          <To>1995</To>
+        </Role>
+        <Source row="2" field="BIOGRAPHY">This work absorbed him during his tenure as professor at Bochum (1965-1977) and Marburg (from 1978), until his appointment as Director of the German Archaeological Institute in Rome in 1984 (until 1995).</Source>
+        <Source row="2" field="ROLE">Archeologist, professor at Bochum (1965-1977) and Marburg (1978-1985), and then Director of the German Archaeological Institute in Rome (1984-1995).</Source>
+      </Place>
+      <Place id="place-tiberius-s-villa-in-sperlonga">
+        <Name>Tiberius's Villa in Sperlonga</Name>
+        <Event ref="event-3">
+          <Label>Excavation</Label>
+          <From>1970</From>
+          <To>1989</To>
+        </Event>
+        <Source row="2" field="BIOGRAPHY">In the 1970s and 1980s, he tracked the Rome Soprintendenza's excavations at Tiberius's Villa in Sperlonga, producing complex reconstructions of the Hellenistic-Roman sculpture groups.</Source>
+        <Source row="2" field="CONTRIBUTION">In the 1970s and 1980s, he tracked the Rome Soprintendenza's excavations at Tiberius's Villa in Sperlonga, producing complex reconstructions of the Hellenistic-Roman sculpture groups.</Source>
+      </Place>
+    </Places>
+    <Organizations>
+      <Organization id="org-einaudi">
+        <Name>Einaudi</Name>
+        <Source row="2" field="BIOGRAPHY">On these themes, he published "Odysseus: Archäologie des europäischen Mythos" (1982: https://archive.org/details/laokoonunddiegru0000andr/page/n5/mode/2up ; Italian trans. "L’immagine di Ulisse", Einaudi 1983, trans. Giorgio Bejor), illustrating the mythic-cultural meaning of the Sperlonga group, and "Laokoon und die Gründung Roms" (1988; Italian trans. "Laocoonte e la fondazione di Roma", Il Saggiatore 1989).</Source>
+      </Organization>
+      <Organization id="org-german-archaeological-institute">
+        <Name>German Archaeological Institute</Name>
+        <Role ref="role-1">
+          <Title>Assistant</Title>
+          <From>1956</From>
+          <To>1959</To>
+        </Role>
+        <Role ref="role-4">
+          <Title>Professor</Title>
+          <From>1984</From>
+          <To>1995</To>
+        </Role>
+        <Role ref="role-7">
+          <Title>Director</Title>
+          <From>1984</From>
+          <To>1995</To>
+        </Role>
+        <Source row="2" field="BIOGRAPHY">From 1956 to 1959, he served as Assistant at the German Archaeological Institute in Italy.</Source>
+        <Source row="2" field="BIOGRAPHY">This work absorbed him during his tenure as professor at Bochum (1965-1977) and Marburg (from 1978), until his appointment as Director of the German Archaeological Institute in Rome in 1984 (until 1995).</Source>
+        <Source row="2" field="ROLE">Archeologist, professor at Bochum (1965-1977) and Marburg (1978-1985), and then Director of the German Archaeological Institute in Rome (1984-1995).</Source>
+      </Organization>
+      <Organization id="org-il-saggiatore">
+        <Name>Il Saggiatore</Name>
+        <Source row="2" field="BIOGRAPHY">On these themes, he published "Odysseus: Archäologie des europäischen Mythos" (1982: https://archive.org/details/laokoonunddiegru0000andr/page/n5/mode/2up ; Italian trans. "L’immagine di Ulisse", Einaudi 1983, trans. Giorgio Bejor), illustrating the mythic-cultural meaning of the Sperlonga group, and "Laokoon und die Gründung Roms" (1988; Italian trans. "Laocoonte e la fondazione di Roma", Il Saggiatore 1989).</Source>
+      </Organization>
+      <Organization id="org-rome-soprintendenza">
+        <Name>Rome Soprintendenza</Name>
+        <Event ref="event-3">
+          <Label>Excavation</Label>
+          <From>1970</From>
+          <To>1989</To>
+        </Event>
+        <Source row="2" field="BIOGRAPHY">In the 1970s and 1980s, he tracked the Rome Soprintendenza's excavations at Tiberius's Villa in Sperlonga, producing complex reconstructions of the Hellenistic-Roman sculpture groups.</Source>
+        <Source row="2" field="CONTRIBUTION">In the 1970s and 1980s, he tracked the Rome Soprintendenza's excavations at Tiberius's Villa in Sperlonga, producing complex reconstructions of the Hellenistic-Roman sculpture groups.</Source>
+      </Organization>
+      <Organization id="org-sperlonga-group">
+        <Name>Sperlonga group</Name>
+        <Source row="2" field="BIOGRAPHY">On these themes, he published "Odysseus: Archäologie des europäischen Mythos" (1982: https://archive.org/details/laokoonunddiegru0000andr/page/n5/mode/2up ; Italian trans. "L’immagine di Ulisse", Einaudi 1983, trans. Giorgio Bejor), illustrating the mythic-cultural meaning of the Sperlonga group, and "Laokoon und die Gründung Roms" (1988; Italian trans. "Laocoonte e la fondazione di Roma", Il Saggiatore 1989).</Source>
+      </Organization>
+    </Organizations>
+    <Roles>
+      <Role id="role-1" row="2">
+        <Title>Assistant</Title>
+        <Organization ref="org-german-archaeological-institute" />
+        <Place ref="place-italy" />
+        <From>1956</From>
+        <To>1959</To>
+        <Source field="BIOGRAPHY">From 1956 to 1959, he served as Assistant at the German Archaeological Institute in Italy.</Source>
+      </Role>
+      <Role id="role-2" row="2">
+        <Title>Professor</Title>
+        <Place ref="place-bochum" />
+        <From>1965</From>
+        <To>1977</To>
+        <Source field="BIOGRAPHY">This work absorbed him during his tenure as professor at Bochum (1965-1977) and Marburg (from 1978), until his appointment as Director of the German Archaeological Institute in Rome in 1984 (until 1995).</Source>
+        <Source field="ROLE">Archeologist, professor at Bochum (1965-1977) and Marburg (1978-1985), and then Director of the German Archaeological Institute in Rome (1984-1995).</Source>
+      </Role>
+      <Role id="role-3" row="2">
+        <Title>Professor</Title>
+        <Place ref="place-marburg" />
+        <From>1978</From>
+        <Source field="BIOGRAPHY">This work absorbed him during his tenure as professor at Bochum (1965-1977) and Marburg (from 1978), until his appointment as Director of the German Archaeological Institute in Rome in 1984 (until 1995).</Source>
+      </Role>
+      <Role id="role-4" row="2">
+        <Title>Professor</Title>
+        <Organization ref="org-german-archaeological-institute" />
+        <Place ref="place-rome" />
+        <From>1984</From>
+        <To>1995</To>
+        <Source field="BIOGRAPHY">This work absorbed him during his tenure as professor at Bochum (1965-1977) and Marburg (from 1978), until his appointment as Director of the German Archaeological Institute in Rome in 1984 (until 1995).</Source>
+      </Role>
+      <Role id="role-5" row="2">
+        <Title>Scientific director</Title>
+        <Source field="BIOGRAPHY">This interest also drove his research at Hadrian's Villa and the Baiae excavations, where he served as scientific director for underwater research.</Source>
+      </Role>
+      <Role id="role-6" row="2">
+        <Title>Professor</Title>
+        <Place ref="place-marburg" />
+        <From>1978</From>
+        <To>1985</To>
+        <Source field="ROLE">Archeologist, professor at Bochum (1965-1977) and Marburg (1978-1985), and then Director of the German Archaeological Institute in Rome (1984-1995).</Source>
+      </Role>
+      <Role id="role-7" row="2">
+        <Title>Director</Title>
+        <Organization ref="org-german-archaeological-institute" />
+        <Place ref="place-rome" />
+        <From>1984</From>
+        <To>1995</To>
+        <Source field="ROLE">Archeologist, professor at Bochum (1965-1977) and Marburg (1978-1985), and then Director of the German Archaeological Institute in Rome (1984-1995).</Source>
+      </Role>
+    </Roles>
+    <Events>
+      <Event id="event-1" row="2">
+        <Label>Graduation</Label>
+        <Place ref="place-marburg" />
+        <Person ref="person-friedrich-matz" />
+        <From>1956</From>
+        <To>1956</To>
+        <Source field="BIOGRAPHY">Bernard Andreae graduated from Marburg in 1956 under Friedrich Matz, specializing in Roman sarcophagi; his thesis analyzed historical motifs within sarcophagus iconography.</Source>
+      </Event>
+      <Event id="event-2" row="2">
+        <Label>Habilitation</Label>
+        <Place ref="place-bonn" />
+        <Person ref="person-friedrich-matz" />
+        <Person ref="person-reinhard-herbig" />
+        <Person ref="person-ernst-langlotz" />
+        <From>1962</From>
+        <To>1962</To>
+        <Source field="BIOGRAPHY">In 1962, he completed his habilitation in Bonn with a monograph on Roman funerary art ("Studien zur roemischen Grabkunst"), dedicated to his mentors Friedrich Matz, Reinhard Herbig, and Ernst Langlotz.</Source>
+      </Event>
+      <Event id="event-3" row="2">
+        <Label>Excavation</Label>
+        <Organization ref="org-rome-soprintendenza" />
+        <Place ref="place-tiberius-s-villa-in-sperlonga" />
+        <From>1970</From>
+        <To>1989</To>
+        <Source field="BIOGRAPHY">In the 1970s and 1980s, he tracked the Rome Soprintendenza's excavations at Tiberius's Villa in Sperlonga, producing complex reconstructions of the Hellenistic-Roman sculpture groups.</Source>
+        <Source field="CONTRIBUTION">In the 1970s and 1980s, he tracked the Rome Soprintendenza's excavations at Tiberius's Villa in Sperlonga, producing complex reconstructions of the Hellenistic-Roman sculpture groups.</Source>
+      </Event>
+      <Event id="event-4" row="2">
+        <Label>Excavation</Label>
+        <Place ref="place-baiae" />
+        <Source field="BIOGRAPHY">This interest also drove his research at Hadrian's Villa and the Baiae excavations, where he served as scientific director for underwater research.</Source>
+      </Event>
+    </Events>
+    <Works>
+      <Work id="work-1">
+        <Title>Studien zur roemischen Grabkunst</Title>
+        <From>1962</From>
+        <Source row="2" field="BIOGRAPHY">In 1962, he completed his habilitation in Bonn with a monograph on Roman funerary art ("Studien zur roemischen Grabkunst"), dedicated to his mentors Friedrich Matz, Reinhard Herbig, and Ernst Langlotz.</Source>
+      </Work>
+      <Work id="work-2">
+        <Title>Esquiline fresco cycle</Title>
+        <From>1962</From>
+        <Source row="2" field="BIOGRAPHY">Between 1960 and 1970, he published studies on painting and sculpture, including the Esquiline fresco cycle (1962), the Aldobrandini Wedding (1962), and imitation vs. originality in 3rd-century AD sarcophagi (1970).</Source>
+      </Work>
+      <Work id="work-3">
+        <Title>Aldobrandini Wedding</Title>
+        <From>1962</From>
+        <Source row="2" field="BIOGRAPHY">Between 1960 and 1970, he published studies on painting and sculpture, including the Esquiline fresco cycle (1962), the Aldobrandini Wedding (1962), and imitation vs. originality in 3rd-century AD sarcophagi (1970).</Source>
+      </Work>
+      <Work id="work-4">
+        <Title>AD sarcophagi</Title>
+        <From>1970</From>
+        <Source row="2" field="BIOGRAPHY">Between 1960 and 1970, he published studies on painting and sculpture, including the Esquiline fresco cycle (1962), the Aldobrandini Wedding (1962), and imitation vs. originality in 3rd-century AD sarcophagi (1970).</Source>
+      </Work>
+      <Work id="work-5">
+        <Title>Alexander Mosaic</Title>
+        <From>1977</From>
+        <Source row="2" field="BIOGRAPHY">His contributions to Neue Forschungen in Pompeji (1974) and a new edition of the Alexander Mosaic (1977) reflect his focus on Roman painting and Late Republican/Early Imperial classicism.</Source>
+      </Work>
+      <Work id="work-6">
+        <Title>Odysseus: Archäologie des europäischen Mythos</Title>
+        <From>1982</From>
+        <Source row="2" field="BIOGRAPHY">On these themes, he published "Odysseus: Archäologie des europäischen Mythos" (1982: https://archive.org/details/laokoonunddiegru0000andr/page/n5/mode/2up ; Italian trans. "L’immagine di Ulisse", Einaudi 1983, trans. Giorgio Bejor), illustrating the mythic-cultural meaning of the Sperlonga group, and "Laokoon und die Gründung Roms" (1988; Italian trans. "Laocoonte e la fondazione di Roma", Il Saggiatore 1989).</Source>
+      </Work>
+      <Work id="work-7">
+        <Title>L’immagine di Ulisse</Title>
+        <From>1983</From>
+        <Source row="2" field="BIOGRAPHY">On these themes, he published "Odysseus: Archäologie des europäischen Mythos" (1982: https://archive.org/details/laokoonunddiegru0000andr/page/n5/mode/2up ; Italian trans. "L’immagine di Ulisse", Einaudi 1983, trans. Giorgio Bejor), illustrating the mythic-cultural meaning of the Sperlonga group, and "Laokoon und die Gründung Roms" (1988; Italian trans. "Laocoonte e la fondazione di Roma", Il Saggiatore 1989).</Source>
+      </Work>
+      <Work id="work-8">
+        <Title>Laokoon und die Gründung Roms</Title>
+        <From>1988</From>
+        <Source row="2" field="BIOGRAPHY">On these themes, he published "Odysseus: Archäologie des europäischen Mythos" (1982: https://archive.org/details/laokoonunddiegru0000andr/page/n5/mode/2up ; Italian trans. "L’immagine di Ulisse", Einaudi 1983, trans. Giorgio Bejor), illustrating the mythic-cultural meaning of the Sperlonga group, and "Laokoon und die Gründung Roms" (1988; Italian trans. "Laocoonte e la fondazione di Roma", Il Saggiatore 1989).</Source>
+      </Work>
+      <Work id="work-9">
+        <Title>Laocoonte e la fondazione di Roma</Title>
+        <From>1989</From>
+        <Source row="2" field="BIOGRAPHY">On these themes, he published "Odysseus: Archäologie des europäischen Mythos" (1982: https://archive.org/details/laokoonunddiegru0000andr/page/n5/mode/2up ; Italian trans. "L’immagine di Ulisse", Einaudi 1983, trans. Giorgio Bejor), illustrating the mythic-cultural meaning of the Sperlonga group, and "Laokoon und die Gründung Roms" (1988; Italian trans. "Laocoonte e la fondazione di Roma", Il Saggiatore 1989).</Source>
+      </Work>
+      <Work id="work-10">
+        <Title>Die antiken Sarkophagreliefs</Title>
+        <Source row="2" field="BIOGRAPHY">Since 1974, he has edited the Roman sarcophagi corpus "Die antiken Sarkophagreliefs", authoring the 1980 volume on hunting scenes ("Die römischen Jagdsarkophage": https://digi.ub.uni-heidelberg.de/diglit/asr1_2 ).</Source>
+      </Work>
+      <Work id="work-11">
+        <Title>Die römischen Jagdsarkophage</Title>
+        <Source row="2" field="BIOGRAPHY">Since 1974, he has edited the Roman sarcophagi corpus "Die antiken Sarkophagreliefs", authoring the 1980 volume on hunting scenes ("Die römischen Jagdsarkophage": https://digi.ub.uni-heidelberg.de/diglit/asr1_2 ).</Source>
+      </Work>
+    </Works>
+  </row>
+</scheda>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scheda>
+  <row index="2">
+    <Lista>a</Lista>
+    <N._inv>d29</N._inv>
+    <Fotografia_opera>#VALUE!</Fotografia_opera>
+    <Autore>Giovanni Fattori</Autore>
+    <Soggetto>Paesaggio con carretto e asino</Soggetto>
+    <Tecnica>Olio su tavola</Tecnica>
+    <Cronologia>Terzo quarto del XIX secolo</Cronologia>
+    <Misure_hxl>
+      <h>8</h>
+      <l>23</l>
+      <unit>cm</unit>
+    </Misure_hxl>
+    <Misure_con_cornice>
+      <h>21</h>
+      <l>35,5</l>
+      <unit>cm</unit>
+    </Misure_con_cornice>
+    <OA>324942</OA>
+    <N._rastrelliera_o_scaffale>2</N._rastrelliera_o_scaffale>
+    <Collocazione>Lato finestra</Collocazione>
+    <Iscrizioni>Firmato: Gio[vanni] Fattori; nota manoscritta "il quadretto di Giovanni Fattori appartenne alla mia collezione che vendetti alla vendita Battistelli Roma il 19 aprile 1929 Pasquale Addeo (?)" sul retro</Iscrizioni>
+    <Altro/>
+    <Inventari/>
+    <Esposizioni>Sala affrescata permanente</Esposizioni>
+    <UR_restauro/>
+    <Note_e_bibliografia/>
+  </row>
+</scheda>

@@ -1,0 +1,802 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rdf:RDF
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:owl="http://www.w3.org/2002/07/owl#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+    xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+    xmlns:lynx="http://www.lynx.com/resource/"
+    xmlns:crm="http://www.cidoc-crm.org/cidoc-crm/"
+    xmlns:archeo="http://www.ics.forth.gr/isl/CRMarchaeo/"
+    xmlns:dig="http://www.ics.forth.gr/isl/CRMdig/"
+    xmlns:sci="http://www.ics.forth.gr/isl/CRMsci/"
+    xmlns:lrmoo="http://iflastandards.info/ns/lrm/lrmoo/">
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50237">
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/archaeological-object"/>
+    </crm:P2_has_type>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50237/type/Frammento%20di%20panneggio">
+        <rdfs:label>Frammento di panneggio</rdfs:label>
+        <crm:P2_has_type>
+          <crm:E55_Type rdf:about="http://www.lynx.com/resource/classification"/>
+        </crm:P2_has_type>
+      </crm:E55_Type>
+    </crm:P2_has_type>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50237/status/Non%20Integro">
+        <rdfs:label>Non Integro</rdfs:label>
+        <crm:P2_has_type>
+          <crm:E55_Type rdf:about="http://www.lynx.com/resource/status"/>
+        </crm:P2_has_type>
+      </crm:E55_Type>
+    </crm:P2_has_type>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50237/identifier/50237">
+        <rdfs:label>50237</rdfs:label>
+        <crm:P2_has_type>
+          <crm:E55_Type rdf:about="http://www.lynx.com/resource/cultural-heritage-object/identifier/general-id"/>
+        </crm:P2_has_type>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50237/identifier/SPE_238">
+        <rdfs:label>SPE_238</rdfs:label>
+        <crm:P2_has_type>
+          <crm:E55_Type rdf:about="http://www.lynx.com/resource/cultural-heritage-object/identifier/internal-id"/>
+        </crm:P2_has_type>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50237/identifier/N/A">
+        <rdfs:label>N/A</rdfs:label>
+        <crm:P2_has_type>
+          <crm:E55_Type rdf:about="http://www.lynx.com/resource/cultural-heritage-object/identifier/inventory-id"/>
+        </crm:P2_has_type>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P45_consists_of>
+      <crm:E57_Material rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50237/material/Marmo">
+        <rdfs:label>Marmo</rdfs:label>
+      </crm:E57_Material>
+    </crm:P45_consists_of>
+    <crm:P56_bears_feature>
+      <crm:E25_Man-Made_Feature rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50237/manifacturing-marks/N/A">
+        <rdfs:label>N/A</rdfs:label>
+        <crm:P2_has_type>
+          <crm:E55_Type rdf:about="http://www.lynx.com/resource/manifacturing-marks"/>
+        </crm:P2_has_type>
+      </crm:E25_Man-Made_Feature>
+    </crm:P56_bears_feature>
+    <crm:P43_has_dimension>
+      <crm:E54_Dimension rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50237/dimension/height/17%2C7">
+        <rdfs:label>17,7</rdfs:label>
+        <crm:P2_has_type>
+          <crm:E55_Type rdf:about="http://www.lynx.com/resource/cultural-heritage-object/dimension/height"/>
+        </crm:P2_has_type>
+        <crm:P91_has_unit>
+          <crm:E58_Measurement_Unit rdf:about="http://www.lynx.com/resource/cultural-heritage-object/dimension-unit/cm"/>
+        </crm:P91_has_unit>
+      </crm:E54_Dimension>
+    </crm:P43_has_dimension>
+    <crm:P43_has_dimension>
+      <crm:E54_Dimension rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50237/dimension/lenght/9%2C3">
+        <rdfs:label>9,3</rdfs:label>
+        <crm:P2_has_type>
+          <crm:E55_Type rdf:about="http://www.lynx.com/resource/cultural-heritage-object/dimension/lenght"/>
+        </crm:P2_has_type>
+        <crm:P91_has_unit rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension-unit/cm"/>
+      </crm:E54_Dimension>
+    </crm:P43_has_dimension>
+    <crm:P43_has_dimension>
+      <crm:E54_Dimension rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50237/dimension/depth/0%2C5">
+        <rdfs:label>0,5</rdfs:label>
+        <crm:P2_has_type>
+          <crm:E55_Type rdf:about="http://www.lynx.com/resource/cultural-heritage-object/dimension/depth"/>
+        </crm:P2_has_type>
+        <crm:P91_has_unit rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension-unit/cm"/>
+      </crm:E54_Dimension>
+    </crm:P43_has_dimension>
+    <crm:P44_has_condition>
+      <crm:E3_Condition_State rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50237/state-of-preservation/Molto%20rovinato">
+        <rdfs:label>Molto rovinato</rdfs:label>
+      </crm:E3_Condition_State>
+    </crm:P44_has_condition>
+    <crm:P53_has_former_or_current_location>
+      <crm:E53_Place rdf:about="http://www.lynx.com/resource/site/N/A">
+        <rdfs:label>N/A</rdfs:label>
+        <crm:P2_has_type>
+          <crm:E55_Type rdf:about="http://www.lynx.com/resource/provenance"/>
+        </crm:P2_has_type>
+      </crm:E53_Place>
+    </crm:P53_has_former_or_current_location>
+    <crm:P53_has_former_or_current_location>
+      <crm:E53_Place rdf:about="http://www.lynx.com/resource/place/1">
+        <crm:P2_has_type>
+          <crm:E55_Type rdf:about="http://www.lynx.com/resource/place-of-discovery"/>
+        </crm:P2_has_type>
+      </crm:E53_Place>
+    </crm:P53_has_former_or_current_location>
+    <crm:P53_has_former_or_current_location>
+      <crm:E53_Place rdf:about="http://www.lynx.com/resource/site/1">
+        <crm:P2_has_type>
+          <crm:E55_Type rdf:about="http://www.lynx.com/resource/site-of-discovery"/>
+        </crm:P2_has_type>
+      </crm:E53_Place>
+    </crm:P53_has_former_or_current_location>
+    <crm:P12i_was_present_at>
+      <crm:E7_Activity rdf:about="urn:uuid:e83806c7-4249-50fe-ae11-ea4f5c8275f9">
+        <crm:P4_has_time-span>
+          <crm:E52_Time-Span rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50237/date-discovery/N/A">
+            <rdfs:label>N/A</rdfs:label>
+            <crm:P2_has_type>
+              <crm:E55_Type rdf:about="http://www.lynx.com/resource/date_of_discovery"/>
+            </crm:P2_has_type>
+          </crm:E52_Time-Span>
+        </crm:P4_has_time-span>
+      </crm:E7_Activity>
+    </crm:P12i_was_present_at>
+    <crm:P55_has_current_location>
+      <crm:E53_Place rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50237/shelf-location/Scaffalatura%20centrale">
+        <rdfs:label>Scaffalatura centrale</rdfs:label>
+        <crm:P2_has_type>
+          <crm:E55_Type rdf:about="http://www.lynx.com/resource/cultural-heritage-object/shelf/location"/>
+        </crm:P2_has_type>
+      </crm:E53_Place>
+    </crm:P55_has_current_location>
+    <crm:P55_has_current_location>
+      <crm:E53_Place rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50237/box-location/22.n561.-1.0.1%20%E2%80%9CFrammenti%20non%20ricomponibili%20%E2%80%93%20Polifemo%3F%E2%80%9D">
+        <rdfs:label>22.n561.-1.0.1 “Frammenti non ricomponibili – Polifemo?”</rdfs:label>
+        <crm:P2_has_type>
+          <crm:E55_Type rdf:about="http://www.lynx.com/resource/cultural-heritage-object/box/location"/>
+        </crm:P2_has_type>
+      </crm:E53_Place>
+    </crm:P55_has_current_location>
+    <crm:P129i_is_subject_of>
+      <crm:E73_Information_Object rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50237/bibliography"/>
+    </crm:P129i_is_subject_of>
+  </crm:E18_Physical_Thing>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232">
+    <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/archaeological-object"/>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/type/Frammento%20di%20capigliatura">
+        <rdfs:label>Frammento di capigliatura</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/classification"/>
+      </crm:E55_Type>
+    </crm:P2_has_type>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/status/Non%20Integro">
+        <rdfs:label>Non Integro</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/status"/>
+      </crm:E55_Type>
+    </crm:P2_has_type>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/identifier/50232">
+        <rdfs:label>50232</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/identifier/general-id"/>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/identifier/SPE_233">
+        <rdfs:label>SPE_233</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/identifier/internal-id"/>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/identifier/N/A">
+        <rdfs:label>N/A</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/identifier/inventory-id"/>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P45_consists_of>
+      <crm:E57_Material rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/material/Marmo">
+        <rdfs:label>Marmo</rdfs:label>
+      </crm:E57_Material>
+    </crm:P45_consists_of>
+    <crm:P56_bears_feature>
+      <crm:E25_Man-Made_Feature rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/manifacturing-marks/N/A">
+        <rdfs:label>N/A</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/manifacturing-marks"/>
+      </crm:E25_Man-Made_Feature>
+    </crm:P56_bears_feature>
+    <crm:P56_bears_feature>
+      <crm:E25_Man-Made_Feature rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/technical-feature/Lavorazione">
+        <rdfs:label>Lavorazione</rdfs:label>
+        <crm:P2_has_type>
+          <crm:E55_Type rdf:about="http://www.lynx.com/resource/technical-diagnostic-feature"/>
+        </crm:P2_has_type>
+      </crm:E25_Man-Made_Feature>
+    </crm:P56_bears_feature>
+    <crm:P56_bears_feature>
+      <crm:E25_Man-Made_Feature rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/technical-feature/Policromia">
+        <rdfs:label>Policromia</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/technical-diagnostic-feature"/>
+      </crm:E25_Man-Made_Feature>
+    </crm:P56_bears_feature>
+    <crm:P56_bears_feature>
+      <crm:E25_Man-Made_Feature rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/technical-feature/Perni">
+        <rdfs:label>Perni</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/technical-diagnostic-feature"/>
+      </crm:E25_Man-Made_Feature>
+    </crm:P56_bears_feature>
+    <crm:P56_bears_feature>
+      <crm:E25_Man-Made_Feature rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/technical-feature/Riporti">
+        <rdfs:label>Riporti</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/technical-diagnostic-feature"/>
+      </crm:E25_Man-Made_Feature>
+    </crm:P56_bears_feature>
+    <crm:P43_has_dimension>
+      <crm:E54_Dimension rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/dimension/height/16">
+        <rdfs:label>16</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension/height"/>
+        <crm:P91_has_unit rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension-unit/cm"/>
+      </crm:E54_Dimension>
+    </crm:P43_has_dimension>
+    <crm:P43_has_dimension>
+      <crm:E54_Dimension rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/dimension/lenght/14">
+        <rdfs:label>14</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension/lenght"/>
+        <crm:P91_has_unit rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension-unit/cm"/>
+      </crm:E54_Dimension>
+    </crm:P43_has_dimension>
+    <crm:P43_has_dimension>
+      <crm:E54_Dimension rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/dimension/depth/3">
+        <rdfs:label>3</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension/depth"/>
+        <crm:P91_has_unit rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension-unit/cm"/>
+      </crm:E54_Dimension>
+    </crm:P43_has_dimension>
+    <crm:P44_has_condition>
+      <crm:E3_Condition_State rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/state-of-preservation/Buone">
+        <rdfs:label>Buone</rdfs:label>
+      </crm:E3_Condition_State>
+    </crm:P44_has_condition>
+    <crm:P53_has_former_or_current_location rdf:resource="http://www.lynx.com/resource/site/N/A"/>
+    <crm:P53_has_former_or_current_location rdf:resource="http://www.lynx.com/resource/place/1"/>
+    <crm:P53_has_former_or_current_location rdf:resource="http://www.lynx.com/resource/site/1"/>
+    <crm:P12i_was_present_at>
+      <crm:E7_Activity rdf:about="urn:uuid:80e83d63-a0af-5322-b13a-9789580267c0">
+        <crm:P4_has_time-span>
+          <crm:E52_Time-Span rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/date-discovery/N/A">
+            <rdfs:label>N/A</rdfs:label>
+            <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/date_of_discovery"/>
+          </crm:E52_Time-Span>
+        </crm:P4_has_time-span>
+      </crm:E7_Activity>
+    </crm:P12i_was_present_at>
+    <crm:P55_has_current_location>
+      <crm:E53_Place rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/shelf-location/Scaffalatura%20centrale">
+        <rdfs:label>Scaffalatura centrale</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/shelf/location"/>
+      </crm:E53_Place>
+    </crm:P55_has_current_location>
+    <crm:P55_has_current_location>
+      <crm:E53_Place rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/box-location/22.n561.-1.0.1%20%E2%80%9CFrammenti%20non%20ricomponibili%20%E2%80%93%20Polifemo%3F%E2%80%9D">
+        <rdfs:label>22.n561.-1.0.1 “Frammenti non ricomponibili – Polifemo?”</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/box/location"/>
+      </crm:E53_Place>
+    </crm:P55_has_current_location>
+    <crm:P129i_is_subject_of>
+      <crm:E73_Information_Object rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/bibliography"/>
+    </crm:P129i_is_subject_of>
+    <crm:P67i_is_referred_to_by>
+      <crm:E33_Linguistic_Object rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/stylistic-notes/SPE_233">
+        <rdfs:label>Test</rdfs:label>
+        <crm:P2_has_type>
+          <crm:E55_Type rdf:about="http://www.lynx.com/resource/stylistic-notes"/>
+        </crm:P2_has_type>
+      </crm:E33_Linguistic_Object>
+    </crm:P67i_is_referred_to_by>
+    <crm:P67i_is_referred_to_by>
+      <crm:E33_Linguistic_Object rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/description/SPE_233">
+        <rdfs:label>Si conservano buone tracce policromia (blu scuro) a separare le ciocche. Grandi ciocche, probabilmente pertinenti Polifemo</rdfs:label>
+        <crm:P2_has_type>
+          <crm:E55_Type rdf:about="http://www.lynx.com/resource/description-notes"/>
+        </crm:P2_has_type>
+      </crm:E33_Linguistic_Object>
+    </crm:P67i_is_referred_to_by>
+    <crm:P108i_was_produced_by>
+      <crm:E12_Production rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/production">
+        <crm:P4_has_time-span>
+          <crm:E52_Time-Span rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/chronology/N/A">
+            <rdfs:label>N/A</rdfs:label>
+          </crm:E52_Time-Span>
+        </crm:P4_has_time-span>
+      </crm:E12_Production>
+    </crm:P108i_was_produced_by>
+  </crm:E18_Physical_Thing>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234">
+    <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/archaeological-object"/>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234/type/Frammento%20di%20panneggio">
+        <rdfs:label>Frammento di panneggio</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/classification"/>
+      </crm:E55_Type>
+    </crm:P2_has_type>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234/status/Non%20Integro">
+        <rdfs:label>Non Integro</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/status"/>
+      </crm:E55_Type>
+    </crm:P2_has_type>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234/identifier/50234">
+        <rdfs:label>50234</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/identifier/general-id"/>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234/identifier/SPE_235">
+        <rdfs:label>SPE_235</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/identifier/internal-id"/>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234/identifier/N/A">
+        <rdfs:label>N/A</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/identifier/inventory-id"/>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P45_consists_of>
+      <crm:E57_Material rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234/material/Marmo">
+        <rdfs:label>Marmo</rdfs:label>
+      </crm:E57_Material>
+    </crm:P45_consists_of>
+    <crm:P56_bears_feature>
+      <crm:E25_Man-Made_Feature rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234/manifacturing-marks/N/A">
+        <rdfs:label>N/A</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/manifacturing-marks"/>
+      </crm:E25_Man-Made_Feature>
+    </crm:P56_bears_feature>
+    <crm:P43_has_dimension>
+      <crm:E54_Dimension rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234/dimension/height/11%2C7">
+        <rdfs:label>11,7</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension/height"/>
+        <crm:P91_has_unit rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension-unit/cm"/>
+      </crm:E54_Dimension>
+    </crm:P43_has_dimension>
+    <crm:P43_has_dimension>
+      <crm:E54_Dimension rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234/dimension/lenght/4%2C6">
+        <rdfs:label>4,6</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension/lenght"/>
+        <crm:P91_has_unit rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension-unit/cm"/>
+      </crm:E54_Dimension>
+    </crm:P43_has_dimension>
+    <crm:P43_has_dimension>
+      <crm:E54_Dimension rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234/dimension/depth/3%2C5">
+        <rdfs:label>3,5</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension/depth"/>
+        <crm:P91_has_unit rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension-unit/cm"/>
+      </crm:E54_Dimension>
+    </crm:P43_has_dimension>
+    <crm:P44_has_condition>
+      <crm:E3_Condition_State rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234/state-of-preservation/Buone">
+        <rdfs:label>Buone</rdfs:label>
+      </crm:E3_Condition_State>
+    </crm:P44_has_condition>
+    <crm:P53_has_former_or_current_location rdf:resource="http://www.lynx.com/resource/site/N/A"/>
+    <crm:P53_has_former_or_current_location rdf:resource="http://www.lynx.com/resource/place/1"/>
+    <crm:P53_has_former_or_current_location rdf:resource="http://www.lynx.com/resource/site/1"/>
+    <crm:P12i_was_present_at>
+      <crm:E7_Activity rdf:about="urn:uuid:b3d809b4-b1d5-577e-9226-fb5238722ba6">
+        <crm:P4_has_time-span>
+          <crm:E52_Time-Span rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234/date-discovery/N/A">
+            <rdfs:label>N/A</rdfs:label>
+            <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/date_of_discovery"/>
+          </crm:E52_Time-Span>
+        </crm:P4_has_time-span>
+      </crm:E7_Activity>
+    </crm:P12i_was_present_at>
+    <crm:P55_has_current_location>
+      <crm:E53_Place rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234/shelf-location/Scaffalatura%20centrale">
+        <rdfs:label>Scaffalatura centrale</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/shelf/location"/>
+      </crm:E53_Place>
+    </crm:P55_has_current_location>
+    <crm:P55_has_current_location>
+      <crm:E53_Place rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234/box-location/22.n561.-1.0.1%20%E2%80%9CFrammenti%20non%20ricomponibili%20%E2%80%93%20Polifemo%3F%E2%80%9D">
+        <rdfs:label>22.n561.-1.0.1 “Frammenti non ricomponibili – Polifemo?”</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/box/location"/>
+      </crm:E53_Place>
+    </crm:P55_has_current_location>
+    <crm:P129i_is_subject_of>
+      <crm:E73_Information_Object rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234/bibliography"/>
+    </crm:P129i_is_subject_of>
+    <crm:P67i_is_referred_to_by>
+      <crm:E33_Linguistic_Object rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234/stylistic-notes/SPE_235">
+        <rdfs:label>Test</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/stylistic-notes"/>
+      </crm:E33_Linguistic_Object>
+    </crm:P67i_is_referred_to_by>
+    <crm:P67i_is_referred_to_by>
+      <crm:E33_Linguistic_Object rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234/description/SPE_235">
+        <rdfs:label>Panneggio per pieghe sovrapposte (Odisseo?)</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/description-notes"/>
+      </crm:E33_Linguistic_Object>
+    </crm:P67i_is_referred_to_by>
+    <crm:P108i_was_produced_by>
+      <crm:E12_Production rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234/production">
+        <crm:P4_has_time-span>
+          <crm:E52_Time-Span rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234/chronology/N/A">
+            <rdfs:label>N/A</rdfs:label>
+          </crm:E52_Time-Span>
+        </crm:P4_has_time-span>
+      </crm:E12_Production>
+    </crm:P108i_was_produced_by>
+  </crm:E18_Physical_Thing>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233">
+    <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/archaeological-object"/>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/type/Frammento%20di%20panneggio">
+        <rdfs:label>Frammento di panneggio</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/classification"/>
+      </crm:E55_Type>
+    </crm:P2_has_type>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/status/Non%20Integro">
+        <rdfs:label>Non Integro</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/status"/>
+      </crm:E55_Type>
+    </crm:P2_has_type>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/identifier/50233">
+        <rdfs:label>50233</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/identifier/general-id"/>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/identifier/SPE_234">
+        <rdfs:label>SPE_234</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/identifier/internal-id"/>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/identifier/N/A">
+        <rdfs:label>N/A</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/identifier/inventory-id"/>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P45_consists_of>
+      <crm:E57_Material rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/material/Marmo">
+        <rdfs:label>Marmo</rdfs:label>
+      </crm:E57_Material>
+    </crm:P45_consists_of>
+    <crm:P56_bears_feature>
+      <crm:E25_Man-Made_Feature rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/manifacturing-marks/N/A">
+        <rdfs:label>N/A</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/manifacturing-marks"/>
+      </crm:E25_Man-Made_Feature>
+    </crm:P56_bears_feature>
+    <crm:P56_bears_feature>
+      <crm:E25_Man-Made_Feature rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/technical-feature/Policromia">
+        <rdfs:label>Policromia</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/technical-diagnostic-feature"/>
+      </crm:E25_Man-Made_Feature>
+    </crm:P56_bears_feature>
+    <crm:P56_bears_feature>
+      <crm:E25_Man-Made_Feature rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/technical-feature/Riporti">
+        <rdfs:label>Riporti</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/technical-diagnostic-feature"/>
+      </crm:E25_Man-Made_Feature>
+    </crm:P56_bears_feature>
+    <crm:P43_has_dimension>
+      <crm:E54_Dimension rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/dimension/height/11">
+        <rdfs:label>11</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension/height"/>
+        <crm:P91_has_unit rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension-unit/cm"/>
+      </crm:E54_Dimension>
+    </crm:P43_has_dimension>
+    <crm:P43_has_dimension>
+      <crm:E54_Dimension rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/dimension/lenght/4%2C5">
+        <rdfs:label>4,5</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension/lenght"/>
+        <crm:P91_has_unit rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension-unit/cm"/>
+      </crm:E54_Dimension>
+    </crm:P43_has_dimension>
+    <crm:P43_has_dimension>
+      <crm:E54_Dimension rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/dimension/depth/1%2C8">
+        <rdfs:label>1,8</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension/depth"/>
+        <crm:P91_has_unit rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension-unit/cm"/>
+      </crm:E54_Dimension>
+    </crm:P43_has_dimension>
+    <crm:P44_has_condition>
+      <crm:E3_Condition_State rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/state-of-preservation/Buone">
+        <rdfs:label>Buone</rdfs:label>
+      </crm:E3_Condition_State>
+    </crm:P44_has_condition>
+    <crm:P53_has_former_or_current_location rdf:resource="http://www.lynx.com/resource/site/N/A"/>
+    <crm:P53_has_former_or_current_location rdf:resource="http://www.lynx.com/resource/place/1"/>
+    <crm:P53_has_former_or_current_location rdf:resource="http://www.lynx.com/resource/site/1"/>
+    <crm:P12i_was_present_at>
+      <crm:E7_Activity rdf:about="urn:uuid:1ed5a271-b5da-5118-8ebe-6cd3c53a22bc">
+        <crm:P4_has_time-span>
+          <crm:E52_Time-Span rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/date-discovery/N/A">
+            <rdfs:label>N/A</rdfs:label>
+            <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/date_of_discovery"/>
+          </crm:E52_Time-Span>
+        </crm:P4_has_time-span>
+      </crm:E7_Activity>
+    </crm:P12i_was_present_at>
+    <crm:P55_has_current_location>
+      <crm:E53_Place rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/shelf-location/Scaffalatura%20centrale">
+        <rdfs:label>Scaffalatura centrale</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/shelf/location"/>
+      </crm:E53_Place>
+    </crm:P55_has_current_location>
+    <crm:P55_has_current_location>
+      <crm:E53_Place rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/box-location/22.n561.-1.0.1%20%E2%80%9CFrammenti%20non%20ricomponibili%20%E2%80%93%20Polifemo%3F%E2%80%9D">
+        <rdfs:label>22.n561.-1.0.1 “Frammenti non ricomponibili – Polifemo?”</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/box/location"/>
+      </crm:E53_Place>
+    </crm:P55_has_current_location>
+    <crm:P129i_is_subject_of>
+      <crm:E73_Information_Object rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/bibliography"/>
+    </crm:P129i_is_subject_of>
+    <crm:P67i_is_referred_to_by>
+      <crm:E33_Linguistic_Object rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/stylistic-notes/SPE_234">
+        <rdfs:label>Test</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/stylistic-notes"/>
+      </crm:E33_Linguistic_Object>
+    </crm:P67i_is_referred_to_by>
+    <crm:P67i_is_referred_to_by>
+      <crm:E33_Linguistic_Object rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/description/SPE_234">
+        <rdfs:label>Panneggio alquanto piatto, possibilmente ravvivato da policromia oggi perduta</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/description-notes"/>
+      </crm:E33_Linguistic_Object>
+    </crm:P67i_is_referred_to_by>
+    <crm:P108i_was_produced_by>
+      <crm:E12_Production rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/production">
+        <crm:P4_has_time-span>
+          <crm:E52_Time-Span rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/chronology/N/A">
+            <rdfs:label>N/A</rdfs:label>
+          </crm:E52_Time-Span>
+        </crm:P4_has_time-span>
+      </crm:E12_Production>
+    </crm:P108i_was_produced_by>
+  </crm:E18_Physical_Thing>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236">
+    <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/archaeological-object"/>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/type/Frammento%20di%20panneggio">
+        <rdfs:label>Frammento di panneggio</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/classification"/>
+      </crm:E55_Type>
+    </crm:P2_has_type>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/status/Non%20Integro">
+        <rdfs:label>Non Integro</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/status"/>
+      </crm:E55_Type>
+    </crm:P2_has_type>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/identifier/50236">
+        <rdfs:label>50236</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/identifier/general-id"/>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/identifier/SPE_237">
+        <rdfs:label>SPE_237</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/identifier/internal-id"/>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/identifier/N/A">
+        <rdfs:label>N/A</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/identifier/inventory-id"/>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P45_consists_of>
+      <crm:E57_Material rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/material/Marmo">
+        <rdfs:label>Marmo</rdfs:label>
+      </crm:E57_Material>
+    </crm:P45_consists_of>
+    <crm:P56_bears_feature>
+      <crm:E25_Man-Made_Feature rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/manifacturing-marks/N/A">
+        <rdfs:label>N/A</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/manifacturing-marks"/>
+      </crm:E25_Man-Made_Feature>
+    </crm:P56_bears_feature>
+    <crm:P56_bears_feature>
+      <crm:E25_Man-Made_Feature rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/technical-feature/Policromia">
+        <rdfs:label>Policromia</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/technical-diagnostic-feature"/>
+      </crm:E25_Man-Made_Feature>
+    </crm:P56_bears_feature>
+    <crm:P43_has_dimension>
+      <crm:E54_Dimension rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/dimension/height/11%2C7">
+        <rdfs:label>11,7</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension/height"/>
+        <crm:P91_has_unit rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension-unit/cm"/>
+      </crm:E54_Dimension>
+    </crm:P43_has_dimension>
+    <crm:P43_has_dimension>
+      <crm:E54_Dimension rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/dimension/lenght/4%2C2">
+        <rdfs:label>4,2</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension/lenght"/>
+        <crm:P91_has_unit rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension-unit/cm"/>
+      </crm:E54_Dimension>
+    </crm:P43_has_dimension>
+    <crm:P43_has_dimension>
+      <crm:E54_Dimension rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/dimension/depth/1%2C8">
+        <rdfs:label>1,8</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension/depth"/>
+        <crm:P91_has_unit rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension-unit/cm"/>
+      </crm:E54_Dimension>
+    </crm:P43_has_dimension>
+    <crm:P44_has_condition>
+      <crm:E3_Condition_State rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/state-of-preservation/Buone">
+        <rdfs:label>Buone</rdfs:label>
+      </crm:E3_Condition_State>
+    </crm:P44_has_condition>
+    <crm:P53_has_former_or_current_location rdf:resource="http://www.lynx.com/resource/site/N/A"/>
+    <crm:P53_has_former_or_current_location rdf:resource="http://www.lynx.com/resource/place/1"/>
+    <crm:P53_has_former_or_current_location rdf:resource="http://www.lynx.com/resource/site/1"/>
+    <crm:P12i_was_present_at>
+      <crm:E7_Activity rdf:about="urn:uuid:36f00a11-6ab4-532b-8172-ce952d618df0">
+        <crm:P4_has_time-span>
+          <crm:E52_Time-Span rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/date-discovery/N/A">
+            <rdfs:label>N/A</rdfs:label>
+            <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/date_of_discovery"/>
+          </crm:E52_Time-Span>
+        </crm:P4_has_time-span>
+      </crm:E7_Activity>
+    </crm:P12i_was_present_at>
+    <crm:P55_has_current_location>
+      <crm:E53_Place rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/shelf-location/Scaffalatura%20centrale">
+        <rdfs:label>Scaffalatura centrale</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/shelf/location"/>
+      </crm:E53_Place>
+    </crm:P55_has_current_location>
+    <crm:P55_has_current_location>
+      <crm:E53_Place rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/box-location/22.n561.-1.0.1%20%E2%80%9CFrammenti%20non%20ricomponibili%20%E2%80%93%20Polifemo%3F%E2%80%9D">
+        <rdfs:label>22.n561.-1.0.1 “Frammenti non ricomponibili – Polifemo?”</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/box/location"/>
+      </crm:E53_Place>
+    </crm:P55_has_current_location>
+    <crm:P129i_is_subject_of>
+      <crm:E73_Information_Object rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/bibliography"/>
+    </crm:P129i_is_subject_of>
+    <crm:P67i_is_referred_to_by>
+      <crm:E33_Linguistic_Object rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/stylistic-notes/SPE_237">
+        <rdfs:label>Test</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/stylistic-notes"/>
+      </crm:E33_Linguistic_Object>
+    </crm:P67i_is_referred_to_by>
+    <crm:P67i_is_referred_to_by>
+      <crm:E33_Linguistic_Object rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/description/SPE_237">
+        <rdfs:label>Policromia ben conservata su gran parte del panneggio (rosa e arancione). Panneggio alquanto piatto, ravvivato da policromia. Si legge un vecchio inv. n. 1686 lungo la parte anteriore del fr., quasi completamente sbiadito</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/description-notes"/>
+      </crm:E33_Linguistic_Object>
+    </crm:P67i_is_referred_to_by>
+    <crm:P108i_was_produced_by>
+      <crm:E12_Production rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/production">
+        <crm:P4_has_time-span>
+          <crm:E52_Time-Span rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/chronology/N/A">
+            <rdfs:label>N/A</rdfs:label>
+          </crm:E52_Time-Span>
+        </crm:P4_has_time-span>
+      </crm:E12_Production>
+    </crm:P108i_was_produced_by>
+  </crm:E18_Physical_Thing>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235">
+    <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/archaeological-object"/>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235/type/Frammento%20di%20panneggio">
+        <rdfs:label>Frammento di panneggio</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/classification"/>
+      </crm:E55_Type>
+    </crm:P2_has_type>
+    <crm:P2_has_type>
+      <crm:E55_Type rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235/status/Non%20Integro">
+        <rdfs:label>Non Integro</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/status"/>
+      </crm:E55_Type>
+    </crm:P2_has_type>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235/identifier/50235">
+        <rdfs:label>50235</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/identifier/general-id"/>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235/identifier/SPE_236">
+        <rdfs:label>SPE_236</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/identifier/internal-id"/>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P1_is_identified_by>
+      <crm:E42_Identifier rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235/identifier/N/A">
+        <rdfs:label>N/A</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/identifier/inventory-id"/>
+      </crm:E42_Identifier>
+    </crm:P1_is_identified_by>
+    <crm:P45_consists_of>
+      <crm:E57_Material rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235/material/Marmo">
+        <rdfs:label>Marmo</rdfs:label>
+      </crm:E57_Material>
+    </crm:P45_consists_of>
+    <crm:P56_bears_feature>
+      <crm:E25_Man-Made_Feature rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235/manifacturing-marks/N/A">
+        <rdfs:label>N/A</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/manifacturing-marks"/>
+      </crm:E25_Man-Made_Feature>
+    </crm:P56_bears_feature>
+    <crm:P43_has_dimension>
+      <crm:E54_Dimension rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235/dimension/height/10">
+        <rdfs:label>10</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension/height"/>
+        <crm:P91_has_unit rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension-unit/cm"/>
+      </crm:E54_Dimension>
+    </crm:P43_has_dimension>
+    <crm:P43_has_dimension>
+      <crm:E54_Dimension rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235/dimension/lenght/6">
+        <rdfs:label>6</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension/lenght"/>
+        <crm:P91_has_unit rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension-unit/cm"/>
+      </crm:E54_Dimension>
+    </crm:P43_has_dimension>
+    <crm:P43_has_dimension>
+      <crm:E54_Dimension rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235/dimension/depth/1%2C7">
+        <rdfs:label>1,7</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension/depth"/>
+        <crm:P91_has_unit rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/dimension-unit/cm"/>
+      </crm:E54_Dimension>
+    </crm:P43_has_dimension>
+    <crm:P44_has_condition>
+      <crm:E3_Condition_State rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235/state-of-preservation/Buone">
+        <rdfs:label>Buone</rdfs:label>
+      </crm:E3_Condition_State>
+    </crm:P44_has_condition>
+    <crm:P53_has_former_or_current_location rdf:resource="http://www.lynx.com/resource/site/N/A"/>
+    <crm:P53_has_former_or_current_location rdf:resource="http://www.lynx.com/resource/place/1"/>
+    <crm:P53_has_former_or_current_location rdf:resource="http://www.lynx.com/resource/site/1"/>
+    <crm:P12i_was_present_at>
+      <crm:E7_Activity rdf:about="urn:uuid:d48a7850-6f9a-5ebc-9be3-bdd2e7f5ed26">
+        <crm:P4_has_time-span>
+          <crm:E52_Time-Span rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235/date-discovery/N/A">
+            <rdfs:label>N/A</rdfs:label>
+            <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/date_of_discovery"/>
+          </crm:E52_Time-Span>
+        </crm:P4_has_time-span>
+      </crm:E7_Activity>
+    </crm:P12i_was_present_at>
+    <crm:P55_has_current_location>
+      <crm:E53_Place rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235/shelf-location/Scaffalatura%20centrale">
+        <rdfs:label>Scaffalatura centrale</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/shelf/location"/>
+      </crm:E53_Place>
+    </crm:P55_has_current_location>
+    <crm:P55_has_current_location>
+      <crm:E53_Place rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235/box-location/22.n561.-1.0.1%20%E2%80%9CFrammenti%20non%20ricomponibili%20%E2%80%93%20Polifemo%3F%E2%80%9D">
+        <rdfs:label>22.n561.-1.0.1 “Frammenti non ricomponibili – Polifemo?”</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/box/location"/>
+      </crm:E53_Place>
+    </crm:P55_has_current_location>
+    <crm:P129i_is_subject_of>
+      <crm:E73_Information_Object rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235/bibliography"/>
+    </crm:P129i_is_subject_of>
+    <crm:P67i_is_referred_to_by>
+      <crm:E33_Linguistic_Object rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235/stylistic-notes/SPE_236">
+        <rdfs:label>Test</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/stylistic-notes"/>
+      </crm:E33_Linguistic_Object>
+    </crm:P67i_is_referred_to_by>
+    <crm:P67i_is_referred_to_by>
+      <crm:E33_Linguistic_Object rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235/description/SPE_236">
+        <rdfs:label>Panneggio per pieghe sovrapposte (Odisseo?)</rdfs:label>
+        <crm:P2_has_type rdf:resource="http://www.lynx.com/resource/description-notes"/>
+      </crm:E33_Linguistic_Object>
+    </crm:P67i_is_referred_to_by>
+    <crm:P108i_was_produced_by>
+      <crm:E12_Production rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235/production">
+        <crm:P4_has_time-span>
+          <crm:E52_Time-Span rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235/chronology/N/A">
+            <rdfs:label>N/A</rdfs:label>
+          </crm:E52_Time-Span>
+        </crm:P4_has_time-span>
+      </crm:E12_Production>
+    </crm:P108i_was_produced_by>
+  </crm:E18_Physical_Thing>
+</rdf:RDF>

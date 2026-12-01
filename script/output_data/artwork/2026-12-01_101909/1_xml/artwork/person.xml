@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persons>
+  <row>
+    <Author>Giovanni Fattori</Author>
+    <Birth_place>Livorno</Birth_place>
+    <Birth_date>1825</Birth_date>
+    <Death_place>Firenze</Death_place>
+    <Death_date>1908</Death_date>
+  </row>
+  <row>
+    <Author>Giulio Aristide Sartorio</Author>
+    <Birth_place>Roma</Birth_place>
+    <Birth_date>1860</Birth_date>
+    <Death_place/>
+    <Death_date>1932</Death_date>
+  </row>
+</persons>

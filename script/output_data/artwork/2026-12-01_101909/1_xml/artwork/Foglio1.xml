@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scheda>
+  <row index="2">
+    <Lista>a</Lista>
+    <N._inv>d29</N._inv>
+    <Fotografia_opera>#VALUE!</Fotografia_opera>
+    <Autore>Giovanni Fattori</Autore>
+    <Soggetto>Paesaggio con carretto e asino</Soggetto>
+    <Tecnica>Olio su tavola</Tecnica>
+    <Cronologia>Terzo quarto del XIX secolo</Cronologia>
+    <Misure_hxl>
+      <h>8</h>
+      <l>23</l>
+      <unit>cm</unit>
+    </Misure_hxl>
+    <Misure_con_cornice>
+      <h>21</h>
+      <l>35,5</l>
+      <unit>cm</unit>
+    </Misure_con_cornice>
+    <OA>324942</OA>
+    <N._rastrelliera_o_scaffale>2</N._rastrelliera_o_scaffale>
+    <Collocazione>Lato finestra</Collocazione>
+    <Iscrizioni>Firmato: Gio[vanni] Fattori; nota manoscritta "il quadretto di Giovanni Fattori appartenne alla mia collezione che vendetti alla vendita Battistelli Roma il 19 aprile 1929 Pasquale Addeo (?)" sul retro</Iscrizioni>
+    <Altro/>
+    <Inventari/>
+    <Esposizioni>Sala affrescata permanente</Esposizioni>
+    <UR_restauro/>
+    <Note_e_bibliografia/>
+  </row>
+  <row index="3">
+    <Lista>a</Lista>
+    <N._inv>b48</N._inv>
+    <Fotografia_opera>#VALUE!</Fotografia_opera>
+    <Autore>Giulio Aristide Sartorio</Autore>
+    <Soggetto>Marina a Terracina/Paesaggio lacustre</Soggetto>
+    <Tecnica>Olio su tavola</Tecnica>
+    <Cronologia>1912</Cronologia>
+    <Misure_hxl>
+      <h>32</h>
+      <l>41,5</l>
+      <unit>cm</unit>
+    </Misure_hxl>
+    <Misure_con_cornice>
+      <h>40,5</h>
+      <l>49,5</l>
+      <unit>cm</unit>
+    </Misure_con_cornice>
+    <OA>325554</OA>
+    <N._rastrelliera_o_scaffale>23</N._rastrelliera_o_scaffale>
+    <Collocazione>Lato interno</Collocazione>
+    <Iscrizioni>Firmato: G[iulio] A[ristide] Sartorio Terracina 1912</Iscrizioni>
+    <Altro>#VALUE!</Altro>
+    <Inventari/>
+    <Esposizioni>Selezionato per mostra 2026</Esposizioni>
+    <UR_restauro/>
+    <Note_e_bibliografia/>
+  </row>
+</scheda>
