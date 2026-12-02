@@ -57,10 +57,10 @@ Ogni dataset (`places`, `person`, `artwork`, `scheda_catalogo`, `us_sabaudia`) �
 Tre dataset dipendono l'uno dall'altro, e `lynx run --all` li lancia in quest'ordine:
 
 ```text
-places ──(URI dei luoghi dei testi, place_uris.yaml)──► person ──(Unique_ID degli autori, person_uris.yaml)──► artwork
+places ──(URI di tutti i luoghi, place_uris.yaml)──► person ──(Unique_ID degli autori, person_uris.yaml)──► artwork
 ```
 
-- `places` legge i luoghi direttamente dalla timeline dell'estrazione, quindi non dipende da nessun altro dataset.
+- `places` raccoglie tutti i luoghi in un unico file, `e53_with_places.rdf`: luoghi e siti, luoghi citati nei testi, luoghi di nascita e di morte delle persone e degli autori delle opere. Li legge direttamente dalle fonti (timeline dell'estrazione, foglio persone, foglio opere), quindi non dipende da un'esecuzione precedente degli altri dataset.
 - `person` decide gli Unique_ID di tutte le persone: righe del foglio, persone dei testi e autori delle opere. Gli autori li prende esportando da sé il foglio delle opere, con lo stesso XSLT di `artwork`. Produce **una sola** timeline (`e21_timeline.rdf`), con i luoghi che puntano agli stessi `E53_Place` di `e53_with_places.rdf`.
 - `artwork` dà a ogni autore lo Unique_ID deciso da `person`: in `e22` l'autore è `person/{Unique_ID}`, lo stesso IRI che ha in `e21_persons.rdf`.
 
@@ -273,6 +273,8 @@ entities:
 
 Se `places` non è mai stato lanciato in quella cartella di output, `person` si ferma e indica il comando da lanciare prima. Se nella timeline c'è un luogo che `places` non conosce (per esempio dopo un `--extract` lanciato dopo `places`), quel luogo resta `place/<id>` e il report lo segnala: rilanciate `uv run lynx run places person`. Il report riassume con la riga `Places [Person]: N places of the timeline with their E53 URI`.
 
+Lo stesso vale per i **luoghi di nascita e di morte** delle persone (`birth_place`, `death_place` in `persons_enriched.xml`): dopo l'arricchimento ricevono l'URI di `place_uris.yaml`, cercati per testo esatto del campo ("Graz (Austria)" → `place/3`), ed `e21_persons.rdf` li usa. Il report: `Places [Person]: N birth / death places with their E53 URI`. Sui luoghi collegati il mapping non aggiunge etichette: nomi ed etichette sono quelli di `e53_with_places.rdf`.
+
 **c) Unione.** Le persone di tutte le fonti diventano una sola lista, `persons_merged.xml`. Le fonti, in ordine di priorità:
 
 | Fonte | Da dove | Tipo nel risultato |
@@ -474,14 +476,15 @@ Per i conflitti non c'è un registro: se il valore tenuto è sbagliato, corregge
 
 ### 5.4 Luoghi
 
-Un luogo dei testi viene cercato, nell'ordine:
+Ogni luogo (dei testi o di un campo come `Birth_place`) viene cercato, nell'ordine:
 
 1. in `reconcile:` di `registries/place_reconciliation.yaml`;
-2. tra i nomi inglesi e italiani dei luoghi già presenti nell'RDF;
-3. in `registries/place_ids.yaml`, se è già stato aggiunto in un'esecuzione precedente;
-4. se non c'è da nessuna parte, viene aggiunto come nuovo `place/N`, con il numero successivo al più alto usato, e registrato in `place_ids.yaml`.
+2. tra i nomi inglesi e italiani dei luoghi già presenti nell'RDF (`Graz` → `place/3`);
+3. tra i luoghi aggiunti nella stessa esecuzione, per nome o per identificativo GeoNames: "Rome" dei testi e "Roma" di un autore sono lo stesso luogo;
+4. in `registries/place_ids.yaml`, se è già stato aggiunto in un'esecuzione precedente;
+5. se non c'è da nessuna parte, viene aggiunto come nuovo `place/N`, con il numero successivo al più alto usato, e registrato in `place_ids.yaml`.
 
-Così un luogo mantiene il suo URI anche quando nei testi compaiono luoghi nuovi prima di lui. L'URI finale di ogni luogo, comunque sia stato trovato, è scritto in `4_places/places_and_sites/place_uris.yaml`, che `person` usa per la timeline (4.4).
+Così un luogo mantiene il suo URI anche quando nei testi compaiono luoghi nuovi prima di lui. Il nome usato è il testo del campo senza la parte tra parentesi ("Graz (Austria)" → "Graz"). Per i nomi italiani (`lang: it`) la ricerca in GeoNames preferisce i luoghi in Italia ("Roma" è Roma, non Roma nel Queensland) e il luogo riceve come etichetta inglese il nome GeoNames ("Firenze" → "Florence"). L'URI finale di ogni luogo, comunque sia stato trovato, è scritto in `4_places/places_and_sites/place_uris.yaml`, che `person` usa per la timeline (4.4).
 
 ```yaml
 # place_reconciliation.yaml
@@ -559,10 +562,34 @@ Per questo `person` va lanciato **prima** di `artwork`. Se `person` non è mai s
 
 **Places.** Dopo l'RDF dei luoghi e dei siti, la fase 4:
 
-1. legge i luoghi citati nella timeline dell'estrazione del dataset indicato in `places.yaml` (`texts: person`, cioè `Person_entities_timeline.xml`) e li scrive in `4_places/places_and_sites/places.xml`;
+1. raccoglie i luoghi in `4_places/places_and_sites/places.xml`, ognuno una volta sola:
+   - quelli citati nella timeline dell'estrazione del dataset `texts` (`person`, cioè `Person_entities_timeline.xml`);
+   - i nomi dei campi elencati in `names`: `Birth_place` / `Death_place` del foglio persone e degli autori delle opere (`places` esporta da sé i due fogli), e i luoghi di `persons_enriched.xml` dell'ultima esecuzione di `person`, cioè anche quelli aggiunti da GND/Wikidata (`optional`: al primo giro non c'è);
 2. li risolve come descritto in 5.4;
-3. aggiunge quelli nuovi come `E53_Place`, con nome inglese e italiano (tradotto) e coordinate da GeoNames;
-4. scrive `place_uris.yaml`, l'URI di ogni luogo, che `person` usa per la timeline.
+3. aggiunge quelli nuovi come `E53_Place`, con nome inglese e italiano e coordinate da GeoNames;
+4. scrive `place_uris.yaml`, l'URI di ogni luogo, che `person` usa per la timeline e per i luoghi di nascita e di morte.
+
+```yaml
+places:
+  mapping: e53.yaml
+  texts: person
+  names:
+    - dataset: person                 # foglio persone
+      elements: [Birth_place, Death_place]
+      lang: en
+    - dataset: artwork                # autori delle opere (person.xml di artwork.xsl)
+      file: person.xml
+      elements: [Birth_place, Death_place]
+      lang: it
+    - path: ${output_dir}/person/latest/2_persons/*/persons_enriched.xml
+      elements: [birth_place, death_place]
+      lang: it
+      optional: true
+```
+
+Il report riassume da dove vengono i luoghi: `Places to resolve: 11 (7 from the texts of 'person', 1 from person, 3 from artwork, 0 from ...)`. Un luogo che GND/Wikidata aggiungono a una persona arriva nel file dei luoghi al giro successivo: il report di `person` lo segnala, e basta `uv run lynx run places person`.
+
+Le collocazioni delle opere (`Collocazione`, `N. rastrelliera o scaffale`: "Lato finestra", "23") restano in `e22.rdf` come `location/...`: sono posizioni nel deposito, non luoghi geografici, e GeoNames darebbe risultati sbagliati.
 
 Per questo `places` va lanciato **prima** di `person`. Risultato in `4_places/places_and_sites/`: `e53_with_places.rdf`, `places.xml` e `place_uris.yaml`. La fase places lavora solo in RDF/XML (`format: xml`). Per usare un altro elenco di luoghi, indicatelo con `places_xml:` nella sezione `places` di `places.yaml`.
 

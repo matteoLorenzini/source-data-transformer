@@ -9,13 +9,28 @@ xml_sources:
 mappings:
   e53.yaml: main
 
-# Places of the texts: the places named in the entity timeline of the dataset `texts` are reconciled
-# with the E53 above or added (coordinates from GeoNames, geonames in lynx.yaml; URIs kept in
-# registries/place_ids.yaml). place_uris.yaml lists the URI of every place, for the person timeline.
-# places_xml: FILE uses another list of places instead.
+# Places of the texts and of the persons, in one E53 file (4_places/<unit>/e53_with_places.rdf):
+# the places named in the entity timeline of the dataset `texts`, then the place names of `names`,
+# are reconciled with the E53 above (by name, English or Italian, or by place_reconciliation.yaml)
+# or added (coordinates from GeoNames, geonames in lynx.yaml; URIs kept in registries/place_ids.yaml).
+# The same place named twice ("Rome" in the texts, "Roma" for an author) gets one URI.
+# place_uris.yaml lists the URI of every place: person uses it for the timeline and for the birth /
+# death places of e21_persons. places_xml: FILE uses another list of places instead.
 places:
   mapping: e53.yaml
   texts: person
+  names:
+    - dataset: person                 # the person sheet (exported into this run)
+      elements: [Birth_place, Death_place]
+      lang: en
+    - dataset: artwork                # the artwork authors, person.xml written by artwork.xsl
+      file: person.xml
+      elements: [Birth_place, Death_place]
+      lang: it
+    - path: ${output_dir}/person/latest/2_persons/*/persons_enriched.xml
+      elements: [birth_place, death_place]   # also the places filled from GND / Wikidata (labels in it)
+      lang: it
+      optional: true                  # there after a first person run
 
 format: xml          # the places step reads and writes RDF/XML
 publish:     # e.g. ${lynx_dataset}/processed_data/Places_and_Sites/E53/v1.3

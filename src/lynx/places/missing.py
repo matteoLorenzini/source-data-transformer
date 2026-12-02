@@ -46,6 +46,7 @@ LOGGER = logging.getLogger(__name__)
 class SourcePlace:
     place_id: str
     name: str
+    lang: str = "en"  # language of the name: "en" (translated to Italian) or "it"
 
 
 @dataclass(frozen=True)
@@ -78,7 +79,7 @@ def read_places(path: Path) -> list[SourcePlace]:
         if not name:
             LOGGER.warning("Skipping place %r without a name", element.get("id"))
             continue
-        places.append(SourcePlace(element.get("id"), name))
+        places.append(SourcePlace(element.get("id"), name, element.get("lang") or "en"))
     return places
 
 
@@ -127,12 +128,15 @@ def italian_name(translate: Callable[[str], str], name: str) -> str:
     return candidate
 
 
-def find_geonames(path: Path, names: set[str], geonames_ids: set[str]) -> tuple[dict[str, GeoMatch], dict[str, GeoMatch]]:
+def find_geonames(path: Path, names: set[str], geonames_ids: set[str],
+                  italian: set[str] = frozenset()) -> tuple[dict[str, GeoMatch], dict[str, GeoMatch]]:
     """Stream GeoNames; return the best match per name and the match per requested id.
 
     Primary names beat alternate names, then populated places and countries beat other
-    features, then larger population wins.
+    features, then larger population wins. For Italian names (``italian``) an alternate name of
+    a place in Italy counts as primary: "Roma" is Rome (alternate name), not Roma, Queensland.
     """
+    italian_keys = {normalize(name) for name in italian}
     wanted = {normalize(name): name for name in names}
     prefilter = [name.lower() for name in names]
     best: dict[str, tuple[tuple, GeoMatch]] = {}
@@ -153,7 +157,7 @@ def find_geonames(path: Path, names: set[str], geonames_ids: set[str]) -> tuple[
             feature_rank = 0 if cols[6] in {"P", "A"} else 1
             population = int(cols[14] or 0)
             for key in wanted.keys() & (primary | alternates):
-                tier = 0 if key in primary else 1
+                tier = 0 if key in primary or (key in italian_keys and cols[8] == "IT") else 1
                 rank = (tier, feature_rank, -population)
                 if key not in best or rank < best[key][0]:
                     best[key] = (rank, match)
@@ -191,7 +195,7 @@ def resolve(
     translate: Callable[[str], str],
     new_entity: URIRef,
 ) -> Resolution:
-    italian = italian_name(translate, place.name)
+    italian = place.name if place.lang == "it" else italian_name(translate, place.name)
     if place.place_id in reconciliation:
         return Resolution(place, italian, reconciliation[place.place_id], is_new=False)
     index = label_index(graph)
@@ -212,10 +216,16 @@ def apply(graph: Graph, resolution: Resolution, geo: GeoMatch | None) -> str:
     elif (entity, RDF.type, CRM.E53_Place) not in graph:
         raise ValueError(f"Reconciliation target {entity} is not an E53_Place in the RDF")
 
-    if not has_label(graph, entity, place.name):
-        add_appellation(graph, entity, place.name, "en")
-    if not has_label(graph, entity, resolution.italian):
-        add_appellation(graph, entity, resolution.italian, "it")
+    if place.lang == "it":
+        if not has_label(graph, entity, place.name):
+            add_appellation(graph, entity, place.name, "it")
+        if geo and not has_label(graph, entity, geo.name):
+            add_appellation(graph, entity, geo.name, "en")   # GeoNames name, e.g. Florence for Firenze
+    else:
+        if not has_label(graph, entity, place.name):
+            add_appellation(graph, entity, place.name, "en")
+        if not has_label(graph, entity, resolution.italian):
+            add_appellation(graph, entity, resolution.italian, "it")
 
     if geo and (entity, CRM.P168_place_is_defined_by, None) not in graph:
         graph.add((entity, CRM.P168_place_is_defined_by, Literal(geo.point)))
@@ -235,29 +245,47 @@ def add_places(
 ) -> list[tuple[SourcePlace, str, GeoMatch | None, URIRef]]:
     """Reconcile or add each place. New places take their URI from the id registry when given
     (``place_ids.yaml``), otherwise the next free place/N in order."""
+    by_name, by_id = find_geonames(
+        geonames_path,
+        {place.name for place in places},
+        set(reconciliation.geonames_ids.values()),
+        {place.name for place in places if place.lang == "it"},
+    ) if places and geonames_path is not None else ({}, {})
+
+    def geo_of(place: SourcePlace) -> GeoMatch | None:
+        geo_id = reconciliation.geonames_ids.get(place.place_id)
+        return by_id.get(geo_id) if geo_id else by_name.get(place.name)
+
     resolutions = []
     number = next_place_number(graph)
+    added: dict[str, URIRef] = {}       # labels of the places added in this run -> entity
+    added_geo: dict[str, URIRef] = {}   # their GeoNames ids -> entity
     for place in places:
         res = resolve(graph, place, reconciliation.targets, translate, LYNX[f"place/{number}"])
         if res.is_new:
-            if ids is not None and place.place_id:
+            geo = geo_of(place)
+            same = next((added[normalize(label)] for label in (place.name, res.italian)
+                         if normalize(label) in added), None)
+            if same is None and geo is not None:
+                same = added_geo.get(geo.geonames_id)   # "Roma" and "Rome": the same GeoNames place
+            if same is not None:
+                # e.g. "Roma" of a person sheet and "Rome" of the texts, added in this run
+                res = Resolution(res.place, res.italian, same, is_new=True)
+                if ids is not None:
+                    ids.record(place.place_id, str(same))
+            elif ids is not None and place.place_id:
                 uri, number = ids.uri(place.place_id, number)
                 res = Resolution(res.place, res.italian, URIRef(uri), is_new=True)
             else:
                 number += 1
+            for label in (place.name, res.italian):
+                added.setdefault(normalize(label), res.entity)
+            if geo is not None:
+                added_geo.setdefault(geo.geonames_id, res.entity)
         resolutions.append(res)
-    needs_geo = [
-        res for res in resolutions if (res.entity, CRM.P168_place_is_defined_by, None) not in graph
-    ]
-    by_name, by_id = find_geonames(
-        geonames_path,
-        {res.place.name for res in needs_geo},
-        set(reconciliation.geonames_ids.values()),
-    ) if needs_geo and geonames_path is not None else ({}, {})
     results = []
     for res in resolutions:
-        geo_id = reconciliation.geonames_ids.get(res.place.place_id)
-        geo = by_id.get(geo_id) if geo_id else by_name.get(res.place.name)
+        geo = geo_of(res.place)
         if (res.entity, CRM.P168_place_is_defined_by, None) not in graph and geo is None and geonames_path is not None:
             LOGGER.warning("No GeoNames match for %r", res.place.name)
         status = apply(graph, res, geo)

@@ -12,6 +12,7 @@ in the RDF and in the registry.
 from __future__ import annotations
 
 import re
+import unicodedata
 from pathlib import Path
 
 PLACE_NUMBER = re.compile(r"/place/(\d+)$")
@@ -20,6 +21,23 @@ HEADER = """# URI of each place added by `lynx places`, keyed by the source plac
 # Do not change or remove an entry: the URI is used in the published RDF. To link a source place to
 # an existing entity instead, add it to the reconcile: section of place_reconciliation.yaml.
 """
+
+
+def place_name(text: str) -> str:
+    """The place name of a field value: "Graz (Austria)" -> "Graz"."""
+
+    return re.sub(r"\s*\([^)]*\)\s*", " ", text or "").strip(" ,;")
+
+
+def place_key(text: str) -> str:
+    """Key of a place name in place_uris.yaml / place_ids.yaml: "Graz (Austria)" -> "graz-austria".
+
+    Field values of every dataset are looked up with the same key, so the places run and the
+    datasets that use its URIs agree on the exact text of the field."""
+
+    folded = unicodedata.normalize("NFKD", (text or "").replace("\u2019", "'"))
+    folded = "".join(ch for ch in folded if not unicodedata.combining(ch)).lower()
+    return re.sub(r"[^a-z0-9]+", "-", folded).strip("-")
 
 
 class PlaceIds:
@@ -49,6 +67,14 @@ class PlaceIds:
         self.ids[place_id] = uri
         self.changed = True
         return uri, next_number + 1
+
+    def record(self, place_id: str, uri: str) -> None:
+        """Keep the URI of a source place resolved to a place added in this run (e.g. "roma" ->
+        the place added for "rome"), so it stays the same in later runs."""
+
+        if place_id and self.ids.get(place_id) != uri:
+            self.ids[place_id] = uri
+            self.changed = True
 
     def save(self) -> None:
         if self.path is None or not self.changed:
@@ -107,4 +133,30 @@ def set_place_uris(timeline_path: Path, uris: dict[str, str]) -> tuple[int, list
         elif place_id:
             missing.add(place_id)
     tree.write(timeline_path, encoding="utf-8", xml_declaration=True)
+    return linked, sorted(missing)
+
+
+def set_field_place_uris(path: Path, elements: list[str], uris: dict[str, str]) -> tuple[int, list[str]]:
+    """Set uri="..." on each element named in ``elements`` (e.g. birth_place) whose text has a
+    URI in ``uris`` (by place_key), in place. Return how many got one and the texts not found."""
+
+    from xml.etree.ElementTree import parse
+
+    tree = parse(path)
+    linked, missing = 0, set()
+    wanted = set(elements)
+    for element in tree.getroot().iter():
+        if element.tag not in wanted:
+            continue
+        element.attrib.pop("uri", None)
+        text = (element.text or "").strip()
+        if not text:
+            continue
+        uri = uris.get(place_key(text))
+        if uri:
+            element.set("uri", uri)
+            linked += 1
+        else:
+            missing.add(text)
+    tree.write(path, encoding="utf-8", xml_declaration=True)
     return linked, sorted(missing)

@@ -196,10 +196,24 @@ class Images:
 
 
 @dataclass
+class PlaceNames:
+    """Place names in a field of other records: of the export of a dataset (its main XML, or
+    ``file`` written by its stylesheet) or of a file (globs allowed, e.g. the latest person run)."""
+
+    elements: list[str]
+    dataset: str | None = None
+    file: str | None = None
+    path: Path | None = None
+    lang: str = "en"
+    optional: bool = False
+
+
+@dataclass
 class Places:
     mapping: str
     places_xml: Path | None        # default: the places of the timeline of the dataset `texts`
     texts: str                     # dataset whose entity timeline names the places
+    names: list[PlaceNames] = field(default_factory=list)
 
 
 @dataclass
@@ -278,9 +292,21 @@ def load_dataset(project: Project, name: str) -> Dataset:
     places = None
     if document.get("places"):
         section = document["places"]
-        check_keys(f"{where} places", section, {"mapping", "places_xml", "texts"})
+        check_keys(f"{where} places", section, {"mapping", "places_xml", "texts", "names"})
+        names = []
+        for entry in section.get("names") or []:
+            check_keys(f"{where} places.names", entry, {"dataset", "file", "path", "elements", "lang", "optional"})
+            elements = [str(e) for e in entry.get("elements") or []]
+            if not elements or not (entry.get("dataset") or entry.get("path")):
+                raise ConfigError(f"{where}: a places.names entry needs elements and dataset or path")
+            lang = str(entry.get("lang") or "en")
+            if lang not in {"en", "it"}:
+                raise ConfigError(f"{where}: places.names lang must be en or it, not {lang!r}")
+            names.append(PlaceNames(elements, str(entry["dataset"]) if entry.get("dataset") else None,
+                                    str(entry["file"]) if entry.get("file") else None,
+                                    project.path(entry.get("path")), lang, bool(entry.get("optional"))))
         places = Places(str(section.get("mapping") or "e53.yaml"), project.path(section.get("places_xml")),
-                        str(section.get("texts") or "person"))
+                        str(section.get("texts") or "person"), names)
     person_links = None
     if document.get("person_links"):
         section = document["person_links"]

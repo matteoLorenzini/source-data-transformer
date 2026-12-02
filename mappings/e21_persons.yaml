@@ -51,6 +51,8 @@ generators:
   lynx-place:
     pattern: place/{id}
     prefix: lynx
+  placeUri:
+    kind: uri_or_uuid
   person-text:
     pattern: person/{uri}/{kind}
     prefix: lynx
@@ -140,7 +142,32 @@ rules:
           uri: ../@uri
           date: text()
       label: text()
+  # birth place: the E53 URI of the places run (@uri set by lynx run, place_uris.yaml; names and
+  # labels come from e53_with_places.rdf), else place/{name} with the text as label
   - range: birth_place
+    when:
+      exists: '@uri'
+    through:
+    - predicate: crm:P98i_was_born
+      entity:
+        types:
+        - crm:E67_Birth
+        uri:
+          generator: birth-event
+          args:
+            uri: ../@uri
+    predicate: crm:P7_took_place_at
+    entity:
+      types:
+      - crm:E53_Place
+      uri:
+        generator: placeUri
+        args:
+          uri: '@uri'
+  - range: birth_place
+    when:
+      not:
+        exists: '@uri'
     through:
     - predicate: crm:P98i_was_born
       entity:
@@ -180,7 +207,32 @@ rules:
           uri: ../@uri
           date: text()
       label: text()
+  # death place: the E53 URI of the places run (@uri set by lynx run, place_uris.yaml; names and
+  # labels come from e53_with_places.rdf), else place/{name} with the text as label
   - range: death_place
+    when:
+      exists: '@uri'
+    through:
+    - predicate: crm:P100i_died_in
+      entity:
+        types:
+        - crm:E69_Death
+        uri:
+          generator: death-event
+          args:
+            uri: ../@uri
+    predicate: crm:P7_took_place_at
+    entity:
+      types:
+      - crm:E53_Place
+      uri:
+        generator: placeUri
+        args:
+          uri: '@uri'
+  - range: death_place
+    when:
+      not:
+        exists: '@uri'
     through:
     - predicate: crm:P100i_died_in
       entity:
@@ -307,7 +359,32 @@ rules:
         args:
           id: '@id'
 # Birth and death places found in the GND / Wikidata: owl:sameAs their authority URI
-- domain: /persons/person/*[self::birth_place or self::death_place][@gnd or @wikidata]
+- domain: /persons/person/*[self::birth_place or self::death_place][@gnd or @wikidata][@uri]
+  entity:
+    types:
+    - crm:E53_Place
+    uri:
+      generator: placeUri
+      args:
+        uri: '@uri'
+  links:
+  - range: 'self::*[@gnd]'
+    predicate: owl:sameAs
+    entity:
+      types: []
+      uri:
+        generator: gndEntity
+        args:
+          id: '@gnd'
+  - range: 'self::*[@wikidata]'
+    predicate: owl:sameAs
+    entity:
+      types: []
+      uri:
+        generator: wikidataEntity
+        args:
+          id: '@wikidata'
+- domain: /persons/person/*[self::birth_place or self::death_place][@gnd or @wikidata][not(@uri)]
   entity:
     types:
     - crm:E53_Place
