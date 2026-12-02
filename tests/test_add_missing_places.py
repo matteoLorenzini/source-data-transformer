@@ -216,5 +216,35 @@ class PlacesTests(unittest.TestCase):
             self.assertEqual({"bochum": str(LYNX["place/7"]), "villa": str(site), "rome": str(LYNX["place/6"])},
                              read_place_uris(uris))
 
+    def test_same_place_named_twice_gets_one_uri(self):
+        from lynx.places.ids import PlaceIds
+
+        rows = [
+            "10\tRome\tRome\tRoma,Rom\t41.89193\t12.51133\tP\tPPLC\tIT\t\t\t\t\t\t2870000",
+            "11\tRoma\tRoma\t\t-26.57\t148.78\tP\tPPL\tAU\t\t\t\t\t\t6848",
+            "12\tFlorence\tFlorence\tFirenze\t43.77\t11.25\tP\tPPLA\tIT\t\t\t\t\t\t371517",
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            geonames = Path(tmp) / "geonames.txt"
+            geonames.write_text("\n".join(rows) + "\n", encoding="utf-8")
+            registry = Path(tmp) / "place_ids.yaml"
+            graph = Graph()
+            graph.add((LYNX["place/3"], RDF.type, CRM.E53_Place))
+            ids = PlaceIds(registry, str(LYNX))
+            places = [SourcePlace("rome", "Rome"), SourcePlace("firenze", "Firenze", "it"),
+                      SourcePlace("roma", "Roma", "it")]
+            # the translation does not help here: only GeoNames tells that Roma is Rome
+            results = add_places(graph, places, Reconciliation({}, {}), geonames, lambda text: text, ids)
+            uris = {place.place_id: entity for place, _, _, entity in results}
+            self.assertEqual(uris["rome"], uris["roma"])
+            self.assertEqual(LYNX["place/4"], uris["rome"])
+            self.assertEqual(LYNX["place/5"], uris["firenze"])
+            geo = {place.place_id: match for place, _, match, _ in results}
+            self.assertEqual("10", geo["roma"].geonames_id)          # Rome, Italy, not Roma, Queensland
+            labels = {str(o) for o in graph.objects(None, SKOS.prefLabel)}
+            self.assertTrue({"Firenze", "Florence"} <= labels)        # Italian name + GeoNames name
+            self.assertEqual(str(LYNX["place/4"]), ids.ids["roma"])   # kept for later runs
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -17,8 +17,8 @@
 # Participants are labelled with their text.
 #
 # Places: lynx run person sets @uri on each <place> from place_uris.yaml of the latest places run,
-# so a place is the same E53 node as in e53_with_places.rdf (place/N, or a reconciled site); a
-# place without @uri stays place/{id}.
+# so a place is the same E53 node as in e53_with_places.rdf (place/N, or a reconciled site), named
+# there; a place without @uri stays place/{id}, labelled with its text.
 name: Person_timeline
 source: main
 namespaces:
@@ -225,7 +225,6 @@ rules:
         generator: placeUri
         args:
           uri: '@uri'
-      label: text()
   - range: place
     when:
       not:
@@ -436,7 +435,6 @@ rules:
         generator: placeUri
         args:
           uri: '@uri'
-      label: text()
   - range: place
     when:
       not:
@@ -557,7 +555,6 @@ rules:
         generator: placeUri
         args:
           uri: '@uri'
-      label: text()
   - range: place
     when:
       not:
@@ -745,7 +742,6 @@ rules:
         generator: placeUri
         args:
           uri: '@uri'
-      label: text()
   - range: place
     when:
       not:
@@ -833,7 +829,6 @@ rules:
         generator: placeUri
         args:
           uri: '@uri'
-      label: text()
   - range: place
     when:
       not:

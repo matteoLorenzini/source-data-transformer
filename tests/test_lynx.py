@@ -221,6 +221,27 @@ entities:
             self.assertIn('<place id="baiae">', timeline)
             self.assertIn("not in the latest places run (baiae)", out)
 
+    def test_birth_places_take_the_uris_of_the_places_run(self):
+        dataset = """xml_sources: ["${data}/Person.xml"]
+entities:
+  fields: [Biography]
+  json: ${data}/none.json
+  timeline: ${data}/timeline.xml
+  place_uris: ${output_dir}/places/latest/4_places/*/place_uris.yaml
+persons:
+  lists: []
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Workspace(Path(directory), dataset)
+            uris = workspace.root / "out" / "places" / "latest" / "4_places" / "places_and_sites"
+            uris.mkdir(parents=True)
+            (uris / "place_uris.yaml").write_text("graz: http://www.lynx.com/resource/place/3\n", encoding="utf-8")
+            run, ran, out = self.run_people(workspace)
+            persons = (run.run_dir / "2_persons" / "Person" / "persons_merged.xml").read_text(encoding="utf-8")
+            self.assertIn('uri="http://www.lynx.com/resource/place/3">Graz</birth_place>', persons)
+            report = (run.run_dir / "report.md").read_text(encoding="utf-8")
+            self.assertIn("1 birth / death places with their E53 URI", report)
+
     def test_authors_of_another_dataset_share_the_person_ids(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

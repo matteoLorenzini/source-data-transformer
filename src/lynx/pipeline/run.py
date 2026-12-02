@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
-from xml.etree.ElementTree import Element, ElementTree, indent, parse
+from xml.etree.ElementTree import Element, ElementTree, SubElement, indent, parse
 
 from lynx.paths import LEGACY_REGISTRIES_DIR, MAPPINGS_DIR
 from lynx.pipeline.project import FORMATS, REGISTRY_FILES, Dataset, DatasetFile, Project, is_url, load_dataset
@@ -315,29 +315,57 @@ class DatasetRun:
 
     # --- 2 persons --------------------------------------------------------------------------
 
-    def set_place_uris(self, unit: Unit, timeline: Path) -> None:
-        """Give the places of the timeline the URIs of the latest places run (E53)."""
+    PERSON_PLACES = ["birth_place", "death_place"]
 
-        from lynx.places.ids import read_place_uris, set_place_uris
+    def place_uris(self) -> dict[str, str] | None:
+        """place_uris.yaml of the latest places run (entities.place_uris), or None in a dry run."""
+
+        from lynx.places.ids import read_place_uris
 
         pattern = str(self.dataset.entities.place_uris)
-        say(f"   place URIs <- {pattern}")
         found = sorted(glob.glob(pattern)) if glob.has_magic(pattern) else [p for p in [pattern] if Path(p).is_file()]
         if self.options.dry_run:
-            return
+            return None
         if len(found) != 1:
-            hint = f"remove entities.place_uris from {self.dataset.file.name} to keep place/<id>"
+            hint = f"remove entities.place_uris from {self.dataset.file.name} to keep place/<name>"
             if Path(pattern).is_relative_to(self.project.output_dir):
                 dataset = Path(pattern).relative_to(self.project.output_dir).parts[0]
                 hint = (f"run  lynx run {dataset}  first, with the same output folder "
                         f"({self.project.output_dir}), or {hint}")
             raise StepError(f"place URIs: {len(found)} files match {pattern}, 1 expected\n   {hint}")
-        linked, missing = set_place_uris(timeline, read_place_uris(Path(found[0])))
-        self.report.lines.append(f"Places [{unit.name}]: {linked} places of the timeline with their E53 URI")
+        return read_place_uris(Path(found[0]))
+
+    def missing_places(self, what: str, missing: list[str]) -> None:
         if missing:
             shown = ", ".join(missing[:8]) + (" ..." if len(missing) > 8 else "")
-            warn(self.report, f"{len(missing)} places of the timeline are not in the latest places run ({shown}): "
-                              f"they stay place/<id>; run  lynx run places person  again")
+            warn(self.report, f"{len(missing)} {what} not in the latest places run ({shown}): they keep their "
+                              f"own IRI; run  lynx run places person  again")
+
+    def set_place_uris(self, unit: Unit, timeline: Path) -> None:
+        """Give the places of the timeline the URIs of the latest places run (E53)."""
+
+        from lynx.places.ids import set_place_uris
+
+        say(f"   place URIs <- {self.dataset.entities.place_uris}")
+        uris = self.place_uris()
+        if uris is None:
+            return
+        linked, missing = set_place_uris(timeline, uris)
+        self.report.lines.append(f"Places [{unit.name}]: {linked} places of the timeline with their E53 URI")
+        self.missing_places("places of the timeline", missing)
+
+    def set_person_place_uris(self, unit: Unit, persons_xml: Path) -> None:
+        """Give the birth / death places of the persons the URIs of the latest places run (E53)."""
+
+        from lynx.places.ids import set_field_place_uris
+
+        say("   birth / death places <- place URIs")
+        uris = self.place_uris()
+        if uris is None:
+            return
+        linked, missing = set_field_place_uris(persons_xml, self.PERSON_PLACES, uris)
+        self.report.lines.append(f"Places [{unit.name}]: {linked} birth / death places with their E53 URI")
+        self.missing_places("birth / death places", missing)
 
     def stage_persons(self, unit: Unit) -> None:
         from lynx.entities.lists import write_person_list
@@ -404,26 +432,16 @@ class DatasetRun:
         unit.persons["persons"] = merged
         if persons.enrich:
             self.enrich(unit, out, merged)
+        if self.dataset.entities and self.dataset.entities.place_uris:
+            self.set_person_place_uris(unit, unit.persons["persons"])
 
     def dataset_files(self, entry: DatasetFile, out: Path) -> list[Path]:
-        """Export another dataset's sources (stage 1 only) into this run and return its ``file``s,
-        e.g. the artwork authors (person.xml) written by artwork.xsl."""
+        """The ``file``s written by the export of another dataset (e.g. the artwork authors,
+        person.xml written by artwork.xsl), exported into this run."""
 
-        sub = DatasetRun(self.project, load_dataset(self.project, entry.dataset),
-                         Options(dry_run=self.options.dry_run, offline=self.options.offline))
-        sub.run_dir = out / f"{entry.dataset}_export"
-        sub.xml_dir = sub.run_dir / "1_xml"
         say(f"   {entry.file} of dataset '{entry.dataset}': export its sources")
-        units = []
-        for source in sub.sources():
-            units += sub.stage_sources(source)
-        if self.options.dry_run:
-            return [sub.xml_dir / entry.file]
-        found = sorted({path for unit in units for path in unit.main_xml.parent.glob(entry.file)})
-        if not found:
-            raise StepError(f"{entry.file} not written by the export of dataset '{entry.dataset}' "
-                            f"(looked next to {', '.join(str(u.main_xml) for u in units)})")
-        return found
+        files = self.export_files(entry.dataset, entry.file, out)
+        return files if not self.options.dry_run else [out / f"{entry.dataset}_export" / "1_xml" / entry.file]
 
     def stage_prepare(self, unit: Unit) -> None:
         """A copy of the main XML for the mapping (2_prepared/<unit>/), with the person ids of the
@@ -576,39 +594,101 @@ class DatasetRun:
                                  f"(used by the timeline of '{places.texts}')")
 
     def texts_places(self, texts: str, out: Path) -> Path | None:
-        """places.xml with the places of the entity timeline(s) of the dataset ``texts``."""
+        """places.xml: the places of the entity timeline(s) of the dataset ``texts``, then the place
+        names of places.names (birth / death places of the persons, of the artwork authors, ...),
+        each once. A field value is keyed as in place_uris.yaml (place_key: "Graz (Austria)" ->
+        graz-austria), its name without the parenthesis ("Graz")."""
 
         from lynx.entities.lists import place_list
+        from lynx.places.ids import place_key, place_name
 
-        dataset = load_dataset(self.project, texts)
-        if not dataset.entities or not dataset.entities.timeline:
-            warn(self.report, f"places step skipped: dataset '{texts}' has no entities.timeline")
-            return None
-        timelines = []
-        for source in dataset.sources:
-            path = self.pattern(dataset.entities.timeline, source.partition("::")[0])
-            if path not in timelines:
-                timelines.append(path)
-        found = [path for path in timelines if path.is_file()]
-        if not found:
-            warn(self.report, f"places step skipped: no entity timeline of '{texts}' "
-                              f"({', '.join(map(str, timelines))}); run  lynx run {texts} --extract")
-            return None
-        target = out / "places.xml"
-        say(f"   places of the texts of '{texts}' -> {target.name}")
-        if self.options.dry_run:
-            return target
         root = Element("places")
         seen: set[str] = set()
-        for path in found:
-            for place in place_list(parse(path).getroot()):
-                if place.get("id") not in seen:
-                    seen.add(place.get("id"))
-                    root.append(place)
+
+        def add(key: str, name: str, lang: str) -> None:
+            if key and name and key not in seen:
+                seen.add(key)
+                place = SubElement(root, "place", {"id": key, "lang": lang})
+                SubElement(place, "name").text = name
+
+        dataset = load_dataset(self.project, texts)
+        n_texts = 0
+        if dataset.entities and dataset.entities.timeline:
+            timelines = []
+            for source in dataset.sources:
+                path = self.pattern(dataset.entities.timeline, source.partition("::")[0])
+                if path not in timelines:
+                    timelines.append(path)
+            found = [path for path in timelines if path.is_file()]
+            if not found:
+                warn(self.report, f"no entity timeline of '{texts}' ({', '.join(map(str, timelines))}): "
+                                  f"its places are missing; run  lynx run {texts} --extract")
+            for path in found if not self.options.dry_run else []:
+                for place in place_list(parse(path).getroot()):
+                    before = len(seen)
+                    add(place.get("id", ""), place.findtext("name") or "", "en")
+                    n_texts += len(seen) - before
+
+        counts = []
+        for names in self.dataset.places.names:
+            label = names.dataset or str(names.path)
+            say(f"   place names: {', '.join(names.elements)} of {label}" + (f" ({names.file})" if names.file else ""))
+            if names.dataset:
+                files = self.export_files(names.dataset, names.file, out)
+            else:
+                pattern = str(names.path)
+                files = [Path(p) for p in sorted(glob.glob(pattern))] if glob.has_magic(pattern) else \
+                        [p for p in [names.path] if p.is_file()]
+                if not files and not self.options.dry_run:
+                    message = f"place names: no file matches {pattern}"
+                    if names.optional:
+                        say(f"   {message} (optional, skipped)")
+                    else:
+                        raise StepError(message)
+            if self.options.dry_run:
+                continue
+            before = len(seen)
+            wanted = set(names.elements)
+            for path in files:
+                for element in parse(path).getroot().iter():
+                    if element.tag in wanted and (element.text or "").strip():
+                        text = element.text.strip()
+                        add(place_key(text), place_name(text), names.lang)
+            counts.append(f"{len(seen) - before} from {label}")
+
+        target = out / "places.xml"
+        say(f"   places -> {target.name}")
+        if self.options.dry_run:
+            return target
+        if not len(root):
+            warn(self.report, "places step skipped: no places in the texts or in places.names")
+            return None
         indent(root)
         ElementTree(root).write(target, encoding="utf-8", xml_declaration=True)
-        self.report.lines.append(f"Texts of '{texts}': {len(root)} places")
+        self.report.lines.append(f"Places to resolve: {len(root)} ({n_texts} from the texts of '{texts}'"
+                                 + "".join(f", {c}" for c in counts) + ")")
         return target
+
+    def export_files(self, dataset_name: str, file: str | None, out: Path) -> list[Path]:
+        """Export another dataset's sources (stage 1 only) into ``out`` and return its main XMLs, or
+        the files named ``file`` written next to them by its stylesheet."""
+
+        sub = DatasetRun(self.project, load_dataset(self.project, dataset_name),
+                         Options(dry_run=self.options.dry_run, offline=self.options.offline))
+        sub.run_dir = out / f"{dataset_name}_export"
+        sub.xml_dir = sub.run_dir / "1_xml"
+        units = []
+        for source in sub.sources():
+            units += sub.stage_sources(source)
+        if self.options.dry_run:
+            return []
+        if file is None:
+            return [unit.main_xml for unit in units]
+        found = sorted({path for unit in units for path in unit.main_xml.parent.glob(file)})
+        if not found:
+            raise StepError(f"{file} not written by the export of dataset '{dataset_name}' "
+                            f"(looked next to {', '.join(str(u.main_xml) for u in units)})")
+        return found
 
     # --- 5 publish and report ---------------------------------------------------------------
 
