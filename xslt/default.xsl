@@ -101,6 +101,7 @@
                 </xsl:variable>
                 <xsl:if test="string($attaches_text) or string($similar_text)">
                     <row index="{@index}">
+                        <Unique_ID><xsl:value-of select="$source_id" /></Unique_ID>
                         <Project_ID>
                             <xsl:call-template name="prefixed-id">
                                 <xsl:with-param name="value" select="$source_project_id" />
@@ -120,6 +121,12 @@
                                 <xsl:with-param name="mode" select="'ids'" />
                             </xsl:call-template>
                         </xsl:element>
+                        <xsl:call-template name="relation-values">
+                            <xsl:with-param name="text" select="string($attaches_cell)" />
+                            <xsl:with-param name="source_id" select="$source_id" />
+                            <xsl:with-param name="mode" select="'elements'" />
+                            <xsl:with-param name="element" select="'Attaches_to_ID'" />
+                        </xsl:call-template>
                         <xsl:variable name="similar_tag">
                             <xsl:choose>
                                 <xsl:when test="$similar_cell"><xsl:value-of select="$similar_cell/@tag" /></xsl:when>
@@ -134,6 +141,12 @@
                                 <xsl:with-param name="mode" select="'ids'" />
                             </xsl:call-template>
                         </xsl:element>
+                        <xsl:call-template name="relation-values">
+                            <xsl:with-param name="text" select="string($similar_cell)" />
+                            <xsl:with-param name="source_id" select="$source_id" />
+                            <xsl:with-param name="mode" select="'elements'" />
+                            <xsl:with-param name="element" select="'Similar_to_ID'" />
+                        </xsl:call-template>
                     </row>
                 </xsl:if>
             </xsl:for-each>
@@ -231,6 +244,8 @@
         <xsl:param name="text" />
         <xsl:param name="source_id" />
         <xsl:param name="mode" />
+        <!-- mode 'elements': one <element> per target with its E18 URI (cultural-heritage-object/Unique_ID) -->
+        <xsl:param name="element" />
         <xsl:param name="has_value" select="'no'" />
         <xsl:variable name="list" select="translate($text, ',', ';')" />
         <xsl:variable name="token">
@@ -263,7 +278,10 @@
             </xsl:choose>
         </xsl:variable>
         <xsl:variable name="emits_value" select="string($keep)='yes' and ($mode='labels' or string($target_project_id))" />
-        <xsl:if test="$emits_value">
+        <xsl:if test="$mode='elements' and string($keep)='yes' and string($target_unique_id)">
+            <xsl:element name="{$element}"><xsl:value-of select="concat($resource_uri, $target_unique_id)" /></xsl:element>
+        </xsl:if>
+        <xsl:if test="$emits_value and $mode!='elements'">
             <xsl:if test="$has_value='yes'">; </xsl:if>
             <xsl:choose>
                 <xsl:when test="$mode='labels'"><xsl:value-of select="$token" /></xsl:when>
@@ -281,6 +299,7 @@
                 <xsl:with-param name="text" select="substring-after($list, ';')" />
                 <xsl:with-param name="source_id" select="$source_id" />
                 <xsl:with-param name="mode" select="$mode" />
+                <xsl:with-param name="element" select="$element" />
                 <xsl:with-param name="has_value" select="string($next_has_value)" />
             </xsl:call-template>
         </xsl:if>
