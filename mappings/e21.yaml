@@ -65,6 +65,7 @@ rules:
             args:
               type:
                 const: unique-id
+  # Preferred name only (skos:prefLabel); name variants come from e21_persons.yaml as skos:altLabel
   - range: Name_Surname
     predicate: crm:P1_is_identified_by
     entity:
@@ -134,7 +135,8 @@ rules:
               generator: person-death-date
               args:
                 id: ../Unique_ID/text()
-                deathdate: text()
+                # was text() (the place name): the time-span URI must use the death date
+                deathdate: ../Death_date/text()
             label: ../Death_date/text()
     predicate: crm:P7_took_place_at
     entity:
@@ -169,3 +171,4 @@ rules:
       - crm:E55_Type
       uri:
         generator: UUID
+ 

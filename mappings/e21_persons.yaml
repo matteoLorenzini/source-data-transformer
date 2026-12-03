@@ -7,7 +7,8 @@
 #
 #   person       E21_Person, rdfs:label name
 #   unique_id    P1_is_identified_by E42_Identifier (P2_has_type unique-id)
-#   name         P1_is_identified_by E41_Appellation (skos:prefLabel); name_variant: rdfs:label
+#   name         P1_is_identified_by E41_Appellation (skos:prefLabel); name_variant: skos:altLabel
+#                (no rdfs:label on variants, so the label service never shows a variant)
 #   birth_*      P98i_was_born E67_Birth -> P4_has_time-span E52_Time-Span, P7_took_place_at E53_Place
 #   death_*      P100i_died_in E69_Death -> P4_has_time-span E52_Time-Span, P7_took_place_at E53_Place
 #   biography    P67i_is_referred_to_by E73_Information_Object (P2_has_type biography)
@@ -23,6 +24,8 @@ name: Persons_merged
 source: main
 namespaces:
   crm: http://www.cidoc-crm.org/cidoc-crm/
+  skos: http://www.w3.org/2004/02/skos/core#
+  xsd: http://www.w3.org/2001/XMLSchema#
   lynx: http://www.lynx.com/resource/
   gnd: https://d-nb.info/gnd/
   wd: http://www.wikidata.org/entity/
@@ -68,6 +71,9 @@ generators:
   wikidataEntity:
     pattern: '{id}'
     prefix: wd
+  literal:
+    pattern: '{value}'
+    prefix: lynx
 rules:
 - domain: /persons/person
   entity:
@@ -110,6 +116,7 @@ rules:
           uri: ../@uri
           name: text()
       pref_label: text()
+  # Name variants: skos:altLabel, not rdfs:label
   - range: name_variant
     predicate: crm:P1_is_identified_by
     entity:
@@ -120,7 +127,17 @@ rules:
         args:
           uri: ../@uri
           name: text()
-      label: text()
+      additional:
+      - predicate: skos:altLabel
+        entity:
+          types:
+          - rdfs:Literal
+          datatype: xsd:string
+          uri:
+            generator: literal
+            args:
+              value: text()
+          label: text()
   # Birth: the event, its date and its place
   - range: birth_date
     through:

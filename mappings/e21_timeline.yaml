@@ -14,7 +14,9 @@
 # Participants: run lynx persons reconcile on the timeline XML first. A participant with @unique_id
 # (linked to a spreadsheet row, or given a random id with --ids) becomes person/{unique_id}, the same
 # node as in e21.yaml / e21_persons.yaml; a participant without it stays person/by-name/{id}.
-# Participants are labelled with their text.
+# Only participants without @unique_id (person/by-name/{id}) are labelled with their text: a reconciled
+# participant is the spreadsheet person, already named by its mapping, and the text of the sentence
+# (a variant or a misspelling) must not become one more rdfs:label of that person.
 #
 # Places: lynx run person sets @uri on each <place> from place_uris.yaml of the latest places run,
 # so a place is the same E53 node as in e53_with_places.rdf (place/N, or a reconciled site), named
@@ -261,7 +263,6 @@ rules:
           type:
             const: person
           id: '@unique_id'
-      label: text()
   - range: participant
     when:
       not:
@@ -311,7 +312,6 @@ rules:
           type:
             const: person
           id: '@unique_id'
-      label: text()
   - range: participant
     when:
       not:
@@ -581,7 +581,6 @@ rules:
           type:
             const: person
           id: '@unique_id'
-      label: text()
   - range: participant
     when:
       not:
@@ -631,7 +630,6 @@ rules:
           type:
             const: person
           id: '@unique_id'
-      label: text()
   - range: participant
     when:
       not:
