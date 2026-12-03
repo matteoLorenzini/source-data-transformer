@@ -1,44 +1,55 @@
+# Relations between the objects of the Scheda Catalogo (source: <sheet>_relations.xml).
+# Attaches_to and Similar_to hold Project_IDs (SPE_235; SPE_236); the stylesheet (default.xsl)
+# looks each one up in the sheet and writes one <Attaches_to_ID> / <Similar_to_ID> per target with
+# its E18 URI, cultural-heritage-object/<Unique_ID>: the same URI e18.yaml gives that object.
+# Each pair is written once (from the object with the lower Unique_ID); targets that are not in
+# the sheet are left out.
 name: SPE_E18_relation
 source: relations
 namespaces:
-  base: http://www.cidoc-crm.org/cidoc-crm/
-  archeo: http://www.ics.forth.gr/isl/CRMarchaeo/
+  lynx: http://www.lynx.com/resource/
+  crm: http://www.cidoc-crm.org/cidoc-crm/
   dig: http://www.ics.forth.gr/isl/CRMdig/
 generators:
+  URIwithTypeAndId:
+    pattern: '{type}/{id}'
+    prefix: lynx
   URIorUUID:
     kind: uri_or_uuid
 rules:
 - domain: /scheda/row
   when:
     or:
-    - exists: Attaches_to_unique_id/text()
-    - exists: Similar_to_unique_id/text()
+    - exists: Attaches_to_ID/text()
+    - exists: Similar_to_ID/text()
   entity:
     types:
-    - archeo:E18_Physical_Thing
+    - crm:E18_Physical_Thing
     uri:
-      generator: URIorUUID
+      generator: URIwithTypeAndId
       args:
-        text: Unique_ID/text()
+        type:
+          const: cultural-heritage-object
+        id: Unique_ID/text()
   links:
-  - range: Attaches_to_unique_id
-    predicate: archeo:P46_is_composed_of
+  - range: Attaches_to_ID
+    predicate: crm:P46_is_composed_of
     when:
       exists: text()
     entity:
       types:
-      - archeo:E18_Physical_Thing
+      - crm:E18_Physical_Thing
       uri:
         generator: URIorUUID
         args:
           text: text()
-  - range: Similar_to_unique_id
-    predicate: archeo:L54_is_same-as
+  - range: Similar_to_ID
+    predicate: dig:L54_is_same-as
     when:
       exists: text()
     entity:
       types:
-      - archeo:E18_Physical_Thing
+      - crm:E18_Physical_Thing
       uri:
         generator: URIorUUID
         args:
