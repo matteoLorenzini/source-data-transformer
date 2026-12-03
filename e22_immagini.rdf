@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:crm="http://www.cidoc-crm.org/cidoc-crm/"
+    xmlns:pico="http://data.cochrane.org/ontologies/pico/"
+    xmlns:rs="http://www.researchspace.org/ontology/">
+  <crm:E22_Human-Made_Object rdf:about="http://www.lynx.com/resource/artwork/d29">
+    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/artwork/d29/image/d29-dett.jpg"/>
+    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/artwork/d29/image/d29-firma.jpg"/>
+    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/artwork/d29/image/d29-fronte.jpg"/>
+    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/artwork/d29/image/d29-nota_manoscritta.jpg"/>
+    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/artwork/d29/image/d29-retro.jpg"/>
+    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/artwork/d29/image/d29_.jpg"/>
+  </crm:E22_Human-Made_Object>
+  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/artwork/d29/image/d29-dett.jpg">
+    <rdfs:label>d29-dett.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/d29-dett.jpg">
+        <rs:PX_has_file_name>d29-dett.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E36_Visual_Item>
+  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/artwork/d29/image/d29-firma.jpg">
+    <rdfs:label>d29-firma.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/d29-firma.jpg">
+        <rs:PX_has_file_name>d29-firma.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E36_Visual_Item>
+  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/artwork/d29/image/d29-fronte.jpg">
+    <rdfs:label>d29-fronte.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/d29-fronte.jpg">
+        <rs:PX_has_file_name>d29-fronte.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E36_Visual_Item>
+  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/artwork/d29/image/d29-nota_manoscritta.jpg">
+    <rdfs:label>d29-nota_manoscritta.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/d29-nota_manoscritta.jpg">
+        <rs:PX_has_file_name>d29-nota_manoscritta.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E36_Visual_Item>
+  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/artwork/d29/image/d29-retro.jpg">
+    <rdfs:label>d29-retro.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/d29-retro.jpg">
+        <rs:PX_has_file_name>d29-retro.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E36_Visual_Item>
+  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/artwork/d29/image/d29_.jpg">
+    <rdfs:label>d29_.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/d29_.jpg">
+        <rs:PX_has_file_name>d29_.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E36_Visual_Item>
+</rdf:RDF>

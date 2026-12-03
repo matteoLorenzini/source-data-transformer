@@ -1,0 +1,1710 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:crm="http://www.cidoc-crm.org/cidoc-crm/"
+    xmlns:pico="http://data.cochrane.org/ontologies/pico/"
+    xmlns:rs="http://www.researchspace.org/ontology/">
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232">
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50232/document/SPE_233_22.n561.-1.0.1.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50232/document/SPE_233_22.n561.-1.0.1_2.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50232/document/SPE_233_DSC_3749.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50232/document/SPE_233_DSC_3750.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50232/document/SPE_233_DSC_3751.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50232/document/SPE_233_DSC_3752.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50232/document/SPE_233_DSC_3753.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50232/document/SPE_233_DSC_3754.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50232/document/SPE_233_DSC_3772.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50232/document/SPE_233_DSC_3773.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50232/document/SPE_233_DSC_3774.jpg"/>
+  </crm:E18_Physical_Thing>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/document/SPE_233_22.n561.-1.0.1.jpg">
+    <rdfs:label>SPE_233_22.n561.-1.0.1.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_233_22.n561.-1.0.1.jpg">
+        <rs:PX_has_file_name>SPE_233_22.n561.-1.0.1.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/document/SPE_233_22.n561.-1.0.1_2.jpg">
+    <rdfs:label>SPE_233_22.n561.-1.0.1_2.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_233_22.n561.-1.0.1_2.jpg">
+        <rs:PX_has_file_name>SPE_233_22.n561.-1.0.1_2.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/document/SPE_233_DSC_3749.jpg">
+    <rdfs:label>SPE_233_DSC_3749.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_233_DSC_3749.jpg">
+        <rs:PX_has_file_name>SPE_233_DSC_3749.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/document/SPE_233_DSC_3750.jpg">
+    <rdfs:label>SPE_233_DSC_3750.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_233_DSC_3750.jpg">
+        <rs:PX_has_file_name>SPE_233_DSC_3750.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/document/SPE_233_DSC_3751.jpg">
+    <rdfs:label>SPE_233_DSC_3751.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_233_DSC_3751.jpg">
+        <rs:PX_has_file_name>SPE_233_DSC_3751.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/document/SPE_233_DSC_3752.jpg">
+    <rdfs:label>SPE_233_DSC_3752.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_233_DSC_3752.jpg">
+        <rs:PX_has_file_name>SPE_233_DSC_3752.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/document/SPE_233_DSC_3753.jpg">
+    <rdfs:label>SPE_233_DSC_3753.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_233_DSC_3753.jpg">
+        <rs:PX_has_file_name>SPE_233_DSC_3753.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/document/SPE_233_DSC_3754.jpg">
+    <rdfs:label>SPE_233_DSC_3754.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_233_DSC_3754.jpg">
+        <rs:PX_has_file_name>SPE_233_DSC_3754.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/document/SPE_233_DSC_3772.jpg">
+    <rdfs:label>SPE_233_DSC_3772.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_233_DSC_3772.jpg">
+        <rs:PX_has_file_name>SPE_233_DSC_3772.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/document/SPE_233_DSC_3773.jpg">
+    <rdfs:label>SPE_233_DSC_3773.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_233_DSC_3773.jpg">
+        <rs:PX_has_file_name>SPE_233_DSC_3773.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50232/document/SPE_233_DSC_3774.jpg">
+    <rdfs:label>SPE_233_DSC_3774.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_233_DSC_3774.jpg">
+        <rs:PX_has_file_name>SPE_233_DSC_3774.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233">
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50233/document/SPE_234_22.n561.-1.0.1.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50233/document/SPE_234_22.n561.-1.0.1_2.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50233/document/SPE_234_DSC_3749.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50233/document/SPE_234_DSC_3750.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50233/document/SPE_234_DSC_3751.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50233/document/SPE_234_DSC_3752.jpg"/>
+  </crm:E18_Physical_Thing>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/document/SPE_234_22.n561.-1.0.1.jpg">
+    <rdfs:label>SPE_234_22.n561.-1.0.1.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_234_22.n561.-1.0.1.jpg">
+        <rs:PX_has_file_name>SPE_234_22.n561.-1.0.1.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/document/SPE_234_22.n561.-1.0.1_2.jpg">
+    <rdfs:label>SPE_234_22.n561.-1.0.1_2.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_234_22.n561.-1.0.1_2.jpg">
+        <rs:PX_has_file_name>SPE_234_22.n561.-1.0.1_2.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/document/SPE_234_DSC_3749.jpg">
+    <rdfs:label>SPE_234_DSC_3749.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_234_DSC_3749.jpg">
+        <rs:PX_has_file_name>SPE_234_DSC_3749.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/document/SPE_234_DSC_3750.jpg">
+    <rdfs:label>SPE_234_DSC_3750.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_234_DSC_3750.jpg">
+        <rs:PX_has_file_name>SPE_234_DSC_3750.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/document/SPE_234_DSC_3751.jpg">
+    <rdfs:label>SPE_234_DSC_3751.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_234_DSC_3751.jpg">
+        <rs:PX_has_file_name>SPE_234_DSC_3751.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50233/document/SPE_234_DSC_3752.jpg">
+    <rdfs:label>SPE_234_DSC_3752.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_234_DSC_3752.jpg">
+        <rs:PX_has_file_name>SPE_234_DSC_3752.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234">
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50234/document/SPE_235_22.n561.-1.0.1.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50234/document/SPE_235_22.n561.-1.0.1_2.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50234/document/SPE_235_DSC_3749.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50234/document/SPE_235_DSC_3750.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50234/document/SPE_235_DSC_3751.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50234/document/SPE_235_DSC_3752.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50234/document/SPE_235_SPE_235%2BSPE_236.jpg"/>
+  </crm:E18_Physical_Thing>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234/document/SPE_235_22.n561.-1.0.1.jpg">
+    <rdfs:label>SPE_235_22.n561.-1.0.1.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_235_22.n561.-1.0.1.jpg">
+        <rs:PX_has_file_name>SPE_235_22.n561.-1.0.1.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234/document/SPE_235_22.n561.-1.0.1_2.jpg">
+    <rdfs:label>SPE_235_22.n561.-1.0.1_2.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_235_22.n561.-1.0.1_2.jpg">
+        <rs:PX_has_file_name>SPE_235_22.n561.-1.0.1_2.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234/document/SPE_235_DSC_3749.jpg">
+    <rdfs:label>SPE_235_DSC_3749.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_235_DSC_3749.jpg">
+        <rs:PX_has_file_name>SPE_235_DSC_3749.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234/document/SPE_235_DSC_3750.jpg">
+    <rdfs:label>SPE_235_DSC_3750.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_235_DSC_3750.jpg">
+        <rs:PX_has_file_name>SPE_235_DSC_3750.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234/document/SPE_235_DSC_3751.jpg">
+    <rdfs:label>SPE_235_DSC_3751.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_235_DSC_3751.jpg">
+        <rs:PX_has_file_name>SPE_235_DSC_3751.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234/document/SPE_235_DSC_3752.jpg">
+    <rdfs:label>SPE_235_DSC_3752.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_235_DSC_3752.jpg">
+        <rs:PX_has_file_name>SPE_235_DSC_3752.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50234/document/SPE_235_SPE_235%2BSPE_236.jpg">
+    <rdfs:label>SPE_235_SPE_235+SPE_236.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_235_SPE_235%2BSPE_236.jpg">
+        <rs:PX_has_file_name>SPE_235_SPE_235+SPE_236.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235">
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50235/document/SPE_236_22.n561.-1.0.1.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50235/document/SPE_236_22.n561.-1.0.1_2.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50235/document/SPE_236_DSC_3749.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50235/document/SPE_236_DSC_3750.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50235/document/SPE_236_DSC_3751.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50235/document/SPE_236_DSC_3752.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50235/document/SPE_236_SPE_235%2BSPE_236.jpg"/>
+  </crm:E18_Physical_Thing>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235/document/SPE_236_22.n561.-1.0.1.jpg">
+    <rdfs:label>SPE_236_22.n561.-1.0.1.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_236_22.n561.-1.0.1.jpg">
+        <rs:PX_has_file_name>SPE_236_22.n561.-1.0.1.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235/document/SPE_236_22.n561.-1.0.1_2.jpg">
+    <rdfs:label>SPE_236_22.n561.-1.0.1_2.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_236_22.n561.-1.0.1_2.jpg">
+        <rs:PX_has_file_name>SPE_236_22.n561.-1.0.1_2.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235/document/SPE_236_DSC_3749.jpg">
+    <rdfs:label>SPE_236_DSC_3749.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_236_DSC_3749.jpg">
+        <rs:PX_has_file_name>SPE_236_DSC_3749.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235/document/SPE_236_DSC_3750.jpg">
+    <rdfs:label>SPE_236_DSC_3750.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_236_DSC_3750.jpg">
+        <rs:PX_has_file_name>SPE_236_DSC_3750.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235/document/SPE_236_DSC_3751.jpg">
+    <rdfs:label>SPE_236_DSC_3751.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_236_DSC_3751.jpg">
+        <rs:PX_has_file_name>SPE_236_DSC_3751.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235/document/SPE_236_DSC_3752.jpg">
+    <rdfs:label>SPE_236_DSC_3752.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_236_DSC_3752.jpg">
+        <rs:PX_has_file_name>SPE_236_DSC_3752.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50235/document/SPE_236_SPE_235%2BSPE_236.jpg">
+    <rdfs:label>SPE_236_SPE_235+SPE_236.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_236_SPE_235%2BSPE_236.jpg">
+        <rs:PX_has_file_name>SPE_236_SPE_235+SPE_236.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236">
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_22.n561.-1.0.1.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_22.n561.-1.0.1_2.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3749.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3750.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3751.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3752.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3755.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3756.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3757.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3758.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3759.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3760.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3761.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3767.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3768.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3769.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3770.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3771.jpg"/>
+  </crm:E18_Physical_Thing>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_22.n561.-1.0.1.jpg">
+    <rdfs:label>SPE_237_22.n561.-1.0.1.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_237_22.n561.-1.0.1.jpg">
+        <rs:PX_has_file_name>SPE_237_22.n561.-1.0.1.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_22.n561.-1.0.1_2.jpg">
+    <rdfs:label>SPE_237_22.n561.-1.0.1_2.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_237_22.n561.-1.0.1_2.jpg">
+        <rs:PX_has_file_name>SPE_237_22.n561.-1.0.1_2.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3749.jpg">
+    <rdfs:label>SPE_237_DSC_3749.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_237_DSC_3749.jpg">
+        <rs:PX_has_file_name>SPE_237_DSC_3749.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3750.jpg">
+    <rdfs:label>SPE_237_DSC_3750.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_237_DSC_3750.jpg">
+        <rs:PX_has_file_name>SPE_237_DSC_3750.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3751.jpg">
+    <rdfs:label>SPE_237_DSC_3751.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_237_DSC_3751.jpg">
+        <rs:PX_has_file_name>SPE_237_DSC_3751.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3752.jpg">
+    <rdfs:label>SPE_237_DSC_3752.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_237_DSC_3752.jpg">
+        <rs:PX_has_file_name>SPE_237_DSC_3752.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3755.jpg">
+    <rdfs:label>SPE_237_DSC_3755.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_237_DSC_3755.jpg">
+        <rs:PX_has_file_name>SPE_237_DSC_3755.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3756.jpg">
+    <rdfs:label>SPE_237_DSC_3756.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_237_DSC_3756.jpg">
+        <rs:PX_has_file_name>SPE_237_DSC_3756.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3757.jpg">
+    <rdfs:label>SPE_237_DSC_3757.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_237_DSC_3757.jpg">
+        <rs:PX_has_file_name>SPE_237_DSC_3757.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3758.jpg">
+    <rdfs:label>SPE_237_DSC_3758.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_237_DSC_3758.jpg">
+        <rs:PX_has_file_name>SPE_237_DSC_3758.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3759.jpg">
+    <rdfs:label>SPE_237_DSC_3759.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_237_DSC_3759.jpg">
+        <rs:PX_has_file_name>SPE_237_DSC_3759.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3760.jpg">
+    <rdfs:label>SPE_237_DSC_3760.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_237_DSC_3760.jpg">
+        <rs:PX_has_file_name>SPE_237_DSC_3760.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3761.jpg">
+    <rdfs:label>SPE_237_DSC_3761.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_237_DSC_3761.jpg">
+        <rs:PX_has_file_name>SPE_237_DSC_3761.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3767.jpg">
+    <rdfs:label>SPE_237_DSC_3767.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_237_DSC_3767.jpg">
+        <rs:PX_has_file_name>SPE_237_DSC_3767.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3768.jpg">
+    <rdfs:label>SPE_237_DSC_3768.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_237_DSC_3768.jpg">
+        <rs:PX_has_file_name>SPE_237_DSC_3768.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3769.jpg">
+    <rdfs:label>SPE_237_DSC_3769.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_237_DSC_3769.jpg">
+        <rs:PX_has_file_name>SPE_237_DSC_3769.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3770.jpg">
+    <rdfs:label>SPE_237_DSC_3770.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_237_DSC_3770.jpg">
+        <rs:PX_has_file_name>SPE_237_DSC_3770.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50236/document/SPE_237_DSC_3771.jpg">
+    <rdfs:label>SPE_237_DSC_3771.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_237_DSC_3771.jpg">
+        <rs:PX_has_file_name>SPE_237_DSC_3771.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50237">
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50237/document/SPE_238_22.n561.-1.0.1.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50237/document/SPE_238_22.n561.-1.0.1_2.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50237/document/SPE_238_DSC_3749.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50237/document/SPE_238_DSC_3750.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50237/document/SPE_238_DSC_3751.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50237/document/SPE_238_DSC_3752.jpg"/>
+  </crm:E18_Physical_Thing>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50237/document/SPE_238_22.n561.-1.0.1.jpg">
+    <rdfs:label>SPE_238_22.n561.-1.0.1.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_238_22.n561.-1.0.1.jpg">
+        <rs:PX_has_file_name>SPE_238_22.n561.-1.0.1.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50237/document/SPE_238_22.n561.-1.0.1_2.jpg">
+    <rdfs:label>SPE_238_22.n561.-1.0.1_2.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_238_22.n561.-1.0.1_2.jpg">
+        <rs:PX_has_file_name>SPE_238_22.n561.-1.0.1_2.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50237/document/SPE_238_DSC_3749.jpg">
+    <rdfs:label>SPE_238_DSC_3749.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_238_DSC_3749.jpg">
+        <rs:PX_has_file_name>SPE_238_DSC_3749.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50237/document/SPE_238_DSC_3750.jpg">
+    <rdfs:label>SPE_238_DSC_3750.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_238_DSC_3750.jpg">
+        <rs:PX_has_file_name>SPE_238_DSC_3750.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50237/document/SPE_238_DSC_3751.jpg">
+    <rdfs:label>SPE_238_DSC_3751.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_238_DSC_3751.jpg">
+        <rs:PX_has_file_name>SPE_238_DSC_3751.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50237/document/SPE_238_DSC_3752.jpg">
+    <rdfs:label>SPE_238_DSC_3752.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_238_DSC_3752.jpg">
+        <rs:PX_has_file_name>SPE_238_DSC_3752.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50274">
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50274/document/SPE_275_22.n561.-1.0.5.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50274/document/SPE_275_DSC_3841.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50274/document/SPE_275_DSC_3842.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50274/document/SPE_275_DSC_3843.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50274/document/SPE_275_DSC_3844.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50274/document/SPE_275_DSC_3858.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50274/document/SPE_275_DSC_3859.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50274/document/SPE_275_DSC_3860.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50274/document/SPE_275_DSC_3861.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50274/document/SPE_275_DSC_3863.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50274/document/SPE_275_DSC_3864.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50274/document/SPE_275_DSC_3865.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50274/document/SPE_275_DSC_3866.jpg"/>
+  </crm:E18_Physical_Thing>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50274/document/SPE_275_22.n561.-1.0.5.jpg">
+    <rdfs:label>SPE_275_22.n561.-1.0.5.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_275_22.n561.-1.0.5.jpg">
+        <rs:PX_has_file_name>SPE_275_22.n561.-1.0.5.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50274/document/SPE_275_DSC_3841.jpg">
+    <rdfs:label>SPE_275_DSC_3841.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_275_DSC_3841.jpg">
+        <rs:PX_has_file_name>SPE_275_DSC_3841.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50274/document/SPE_275_DSC_3842.jpg">
+    <rdfs:label>SPE_275_DSC_3842.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_275_DSC_3842.jpg">
+        <rs:PX_has_file_name>SPE_275_DSC_3842.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50274/document/SPE_275_DSC_3843.jpg">
+    <rdfs:label>SPE_275_DSC_3843.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_275_DSC_3843.jpg">
+        <rs:PX_has_file_name>SPE_275_DSC_3843.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50274/document/SPE_275_DSC_3844.jpg">
+    <rdfs:label>SPE_275_DSC_3844.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_275_DSC_3844.jpg">
+        <rs:PX_has_file_name>SPE_275_DSC_3844.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50274/document/SPE_275_DSC_3858.jpg">
+    <rdfs:label>SPE_275_DSC_3858.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_275_DSC_3858.jpg">
+        <rs:PX_has_file_name>SPE_275_DSC_3858.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50274/document/SPE_275_DSC_3859.jpg">
+    <rdfs:label>SPE_275_DSC_3859.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_275_DSC_3859.jpg">
+        <rs:PX_has_file_name>SPE_275_DSC_3859.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50274/document/SPE_275_DSC_3860.jpg">
+    <rdfs:label>SPE_275_DSC_3860.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_275_DSC_3860.jpg">
+        <rs:PX_has_file_name>SPE_275_DSC_3860.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50274/document/SPE_275_DSC_3861.jpg">
+    <rdfs:label>SPE_275_DSC_3861.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_275_DSC_3861.jpg">
+        <rs:PX_has_file_name>SPE_275_DSC_3861.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50274/document/SPE_275_DSC_3863.jpg">
+    <rdfs:label>SPE_275_DSC_3863.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_275_DSC_3863.jpg">
+        <rs:PX_has_file_name>SPE_275_DSC_3863.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50274/document/SPE_275_DSC_3864.jpg">
+    <rdfs:label>SPE_275_DSC_3864.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_275_DSC_3864.jpg">
+        <rs:PX_has_file_name>SPE_275_DSC_3864.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50274/document/SPE_275_DSC_3865.jpg">
+    <rdfs:label>SPE_275_DSC_3865.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_275_DSC_3865.jpg">
+        <rs:PX_has_file_name>SPE_275_DSC_3865.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50274/document/SPE_275_DSC_3866.jpg">
+    <rdfs:label>SPE_275_DSC_3866.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_275_DSC_3866.jpg">
+        <rs:PX_has_file_name>SPE_275_DSC_3866.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50275">
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50275/document/SPE_276_22.n561.-1.0.5.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50275/document/SPE_276_DSC_3841.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50275/document/SPE_276_DSC_3842.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50275/document/SPE_276_DSC_3843.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50275/document/SPE_276_DSC_3844.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50275/document/SPE_276_DSC_3845.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50275/document/SPE_276_DSC_3846.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50275/document/SPE_276_DSC_3850.jpg"/>
+  </crm:E18_Physical_Thing>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50275/document/SPE_276_22.n561.-1.0.5.jpg">
+    <rdfs:label>SPE_276_22.n561.-1.0.5.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_276_22.n561.-1.0.5.jpg">
+        <rs:PX_has_file_name>SPE_276_22.n561.-1.0.5.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50275/document/SPE_276_DSC_3841.jpg">
+    <rdfs:label>SPE_276_DSC_3841.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_276_DSC_3841.jpg">
+        <rs:PX_has_file_name>SPE_276_DSC_3841.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50275/document/SPE_276_DSC_3842.jpg">
+    <rdfs:label>SPE_276_DSC_3842.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_276_DSC_3842.jpg">
+        <rs:PX_has_file_name>SPE_276_DSC_3842.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50275/document/SPE_276_DSC_3843.jpg">
+    <rdfs:label>SPE_276_DSC_3843.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_276_DSC_3843.jpg">
+        <rs:PX_has_file_name>SPE_276_DSC_3843.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50275/document/SPE_276_DSC_3844.jpg">
+    <rdfs:label>SPE_276_DSC_3844.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_276_DSC_3844.jpg">
+        <rs:PX_has_file_name>SPE_276_DSC_3844.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50275/document/SPE_276_DSC_3845.jpg">
+    <rdfs:label>SPE_276_DSC_3845.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_276_DSC_3845.jpg">
+        <rs:PX_has_file_name>SPE_276_DSC_3845.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50275/document/SPE_276_DSC_3846.jpg">
+    <rdfs:label>SPE_276_DSC_3846.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_276_DSC_3846.jpg">
+        <rs:PX_has_file_name>SPE_276_DSC_3846.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50275/document/SPE_276_DSC_3850.jpg">
+    <rdfs:label>SPE_276_DSC_3850.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_276_DSC_3850.jpg">
+        <rs:PX_has_file_name>SPE_276_DSC_3850.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50276">
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50276/document/SPE_277_22.n561.-1.0.5.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50276/document/SPE_277_DSC_3841.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50276/document/SPE_277_DSC_3842.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50276/document/SPE_277_DSC_3843.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50276/document/SPE_277_DSC_3844.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50276/document/SPE_277_DSC_3845.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50276/document/SPE_277_DSC_3846.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50276/document/SPE_277_DSC_3850.jpg"/>
+  </crm:E18_Physical_Thing>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50276/document/SPE_277_22.n561.-1.0.5.jpg">
+    <rdfs:label>SPE_277_22.n561.-1.0.5.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_277_22.n561.-1.0.5.jpg">
+        <rs:PX_has_file_name>SPE_277_22.n561.-1.0.5.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50276/document/SPE_277_DSC_3841.jpg">
+    <rdfs:label>SPE_277_DSC_3841.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_277_DSC_3841.jpg">
+        <rs:PX_has_file_name>SPE_277_DSC_3841.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50276/document/SPE_277_DSC_3842.jpg">
+    <rdfs:label>SPE_277_DSC_3842.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_277_DSC_3842.jpg">
+        <rs:PX_has_file_name>SPE_277_DSC_3842.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50276/document/SPE_277_DSC_3843.jpg">
+    <rdfs:label>SPE_277_DSC_3843.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_277_DSC_3843.jpg">
+        <rs:PX_has_file_name>SPE_277_DSC_3843.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50276/document/SPE_277_DSC_3844.jpg">
+    <rdfs:label>SPE_277_DSC_3844.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_277_DSC_3844.jpg">
+        <rs:PX_has_file_name>SPE_277_DSC_3844.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50276/document/SPE_277_DSC_3845.jpg">
+    <rdfs:label>SPE_277_DSC_3845.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_277_DSC_3845.jpg">
+        <rs:PX_has_file_name>SPE_277_DSC_3845.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50276/document/SPE_277_DSC_3846.jpg">
+    <rdfs:label>SPE_277_DSC_3846.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_277_DSC_3846.jpg">
+        <rs:PX_has_file_name>SPE_277_DSC_3846.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50276/document/SPE_277_DSC_3850.jpg">
+    <rdfs:label>SPE_277_DSC_3850.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_277_DSC_3850.jpg">
+        <rs:PX_has_file_name>SPE_277_DSC_3850.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50277">
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50277/document/SPE_278_22.n561.-1.0.5.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50277/document/SPE_278_DSC_3841.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50277/document/SPE_278_DSC_3842.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50277/document/SPE_278_DSC_3843.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50277/document/SPE_278_DSC_3844.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50277/document/SPE_278_DSC_3851.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50277/document/SPE_278_DSC_3852.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50277/document/SPE_278_DSC_3853.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50277/document/SPE_278_DSC_3854.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50277/document/SPE_278_DSC_3855.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50277/document/SPE_278_DSC_3856.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50277/document/SPE_278_DSC_3857.jpg"/>
+  </crm:E18_Physical_Thing>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50277/document/SPE_278_22.n561.-1.0.5.jpg">
+    <rdfs:label>SPE_278_22.n561.-1.0.5.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_278_22.n561.-1.0.5.jpg">
+        <rs:PX_has_file_name>SPE_278_22.n561.-1.0.5.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50277/document/SPE_278_DSC_3841.jpg">
+    <rdfs:label>SPE_278_DSC_3841.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_278_DSC_3841.jpg">
+        <rs:PX_has_file_name>SPE_278_DSC_3841.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50277/document/SPE_278_DSC_3842.jpg">
+    <rdfs:label>SPE_278_DSC_3842.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_278_DSC_3842.jpg">
+        <rs:PX_has_file_name>SPE_278_DSC_3842.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50277/document/SPE_278_DSC_3843.jpg">
+    <rdfs:label>SPE_278_DSC_3843.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_278_DSC_3843.jpg">
+        <rs:PX_has_file_name>SPE_278_DSC_3843.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50277/document/SPE_278_DSC_3844.jpg">
+    <rdfs:label>SPE_278_DSC_3844.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_278_DSC_3844.jpg">
+        <rs:PX_has_file_name>SPE_278_DSC_3844.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50277/document/SPE_278_DSC_3851.jpg">
+    <rdfs:label>SPE_278_DSC_3851.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_278_DSC_3851.jpg">
+        <rs:PX_has_file_name>SPE_278_DSC_3851.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50277/document/SPE_278_DSC_3852.jpg">
+    <rdfs:label>SPE_278_DSC_3852.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_278_DSC_3852.jpg">
+        <rs:PX_has_file_name>SPE_278_DSC_3852.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50277/document/SPE_278_DSC_3853.jpg">
+    <rdfs:label>SPE_278_DSC_3853.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_278_DSC_3853.jpg">
+        <rs:PX_has_file_name>SPE_278_DSC_3853.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50277/document/SPE_278_DSC_3854.jpg">
+    <rdfs:label>SPE_278_DSC_3854.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_278_DSC_3854.jpg">
+        <rs:PX_has_file_name>SPE_278_DSC_3854.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50277/document/SPE_278_DSC_3855.jpg">
+    <rdfs:label>SPE_278_DSC_3855.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_278_DSC_3855.jpg">
+        <rs:PX_has_file_name>SPE_278_DSC_3855.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50277/document/SPE_278_DSC_3856.jpg">
+    <rdfs:label>SPE_278_DSC_3856.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_278_DSC_3856.jpg">
+        <rs:PX_has_file_name>SPE_278_DSC_3856.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50277/document/SPE_278_DSC_3857.jpg">
+    <rdfs:label>SPE_278_DSC_3857.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_278_DSC_3857.jpg">
+        <rs:PX_has_file_name>SPE_278_DSC_3857.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50279">
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50279/document/SPE_279_22.n561.-1.0.6.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50279/document/SPE_279_22.n561.-1.0.6_2.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50279/document/SPE_279_DSC_3841.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50279/document/SPE_279_DSC_3842.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50279/document/SPE_279_DSC_3843.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50279/document/SPE_279_DSC_3844.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50279/document/SPE_279_DSC_3867.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50279/document/SPE_279_DSC_3868.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50279/document/SPE_279_DSC_3869.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50279/document/SPE_279_DSC_3870.jpg"/>
+  </crm:E18_Physical_Thing>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50279/document/SPE_279_22.n561.-1.0.6.jpg">
+    <rdfs:label>SPE_279_22.n561.-1.0.6.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_279_22.n561.-1.0.6.jpg">
+        <rs:PX_has_file_name>SPE_279_22.n561.-1.0.6.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50279/document/SPE_279_22.n561.-1.0.6_2.jpg">
+    <rdfs:label>SPE_279_22.n561.-1.0.6_2.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_279_22.n561.-1.0.6_2.jpg">
+        <rs:PX_has_file_name>SPE_279_22.n561.-1.0.6_2.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50279/document/SPE_279_DSC_3841.jpg">
+    <rdfs:label>SPE_279_DSC_3841.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_279_DSC_3841.jpg">
+        <rs:PX_has_file_name>SPE_279_DSC_3841.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50279/document/SPE_279_DSC_3842.jpg">
+    <rdfs:label>SPE_279_DSC_3842.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_279_DSC_3842.jpg">
+        <rs:PX_has_file_name>SPE_279_DSC_3842.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50279/document/SPE_279_DSC_3843.jpg">
+    <rdfs:label>SPE_279_DSC_3843.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_279_DSC_3843.jpg">
+        <rs:PX_has_file_name>SPE_279_DSC_3843.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50279/document/SPE_279_DSC_3844.jpg">
+    <rdfs:label>SPE_279_DSC_3844.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_279_DSC_3844.jpg">
+        <rs:PX_has_file_name>SPE_279_DSC_3844.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50279/document/SPE_279_DSC_3867.jpg">
+    <rdfs:label>SPE_279_DSC_3867.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_279_DSC_3867.jpg">
+        <rs:PX_has_file_name>SPE_279_DSC_3867.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50279/document/SPE_279_DSC_3868.jpg">
+    <rdfs:label>SPE_279_DSC_3868.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_279_DSC_3868.jpg">
+        <rs:PX_has_file_name>SPE_279_DSC_3868.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50279/document/SPE_279_DSC_3869.jpg">
+    <rdfs:label>SPE_279_DSC_3869.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_279_DSC_3869.jpg">
+        <rs:PX_has_file_name>SPE_279_DSC_3869.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50279/document/SPE_279_DSC_3870.jpg">
+    <rdfs:label>SPE_279_DSC_3870.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_279_DSC_3870.jpg">
+        <rs:PX_has_file_name>SPE_279_DSC_3870.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50280">
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50280/document/SPE_280_22.n561.-1.0.7.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50280/document/SPE_280_22.n561.-1.0.7_2.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50280/document/SPE_280_DSC_3874.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50280/document/SPE_280_DSC_3875.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50280/document/SPE_280_DSC_3876.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50280/document/SPE_280_DSC_3877.jpg"/>
+  </crm:E18_Physical_Thing>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50280/document/SPE_280_22.n561.-1.0.7.jpg">
+    <rdfs:label>SPE_280_22.n561.-1.0.7.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_280_22.n561.-1.0.7.jpg">
+        <rs:PX_has_file_name>SPE_280_22.n561.-1.0.7.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50280/document/SPE_280_22.n561.-1.0.7_2.jpg">
+    <rdfs:label>SPE_280_22.n561.-1.0.7_2.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_280_22.n561.-1.0.7_2.jpg">
+        <rs:PX_has_file_name>SPE_280_22.n561.-1.0.7_2.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50280/document/SPE_280_DSC_3874.jpg">
+    <rdfs:label>SPE_280_DSC_3874.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_280_DSC_3874.jpg">
+        <rs:PX_has_file_name>SPE_280_DSC_3874.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50280/document/SPE_280_DSC_3875.jpg">
+    <rdfs:label>SPE_280_DSC_3875.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_280_DSC_3875.jpg">
+        <rs:PX_has_file_name>SPE_280_DSC_3875.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50280/document/SPE_280_DSC_3876.jpg">
+    <rdfs:label>SPE_280_DSC_3876.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_280_DSC_3876.jpg">
+        <rs:PX_has_file_name>SPE_280_DSC_3876.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50280/document/SPE_280_DSC_3877.jpg">
+    <rdfs:label>SPE_280_DSC_3877.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_280_DSC_3877.jpg">
+        <rs:PX_has_file_name>SPE_280_DSC_3877.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50281">
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50281/document/SPE_281_22.n561.-1.0.7.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50281/document/SPE_281_22.n561.-1.0.7_2.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50281/document/SPE_281_DSC_3874.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50281/document/SPE_281_DSC_3875.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50281/document/SPE_281_DSC_3876.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50281/document/SPE_281_DSC_3877.jpg"/>
+  </crm:E18_Physical_Thing>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50281/document/SPE_281_22.n561.-1.0.7.jpg">
+    <rdfs:label>SPE_281_22.n561.-1.0.7.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_281_22.n561.-1.0.7.jpg">
+        <rs:PX_has_file_name>SPE_281_22.n561.-1.0.7.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50281/document/SPE_281_22.n561.-1.0.7_2.jpg">
+    <rdfs:label>SPE_281_22.n561.-1.0.7_2.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_281_22.n561.-1.0.7_2.jpg">
+        <rs:PX_has_file_name>SPE_281_22.n561.-1.0.7_2.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50281/document/SPE_281_DSC_3874.jpg">
+    <rdfs:label>SPE_281_DSC_3874.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_281_DSC_3874.jpg">
+        <rs:PX_has_file_name>SPE_281_DSC_3874.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50281/document/SPE_281_DSC_3875.jpg">
+    <rdfs:label>SPE_281_DSC_3875.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_281_DSC_3875.jpg">
+        <rs:PX_has_file_name>SPE_281_DSC_3875.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50281/document/SPE_281_DSC_3876.jpg">
+    <rdfs:label>SPE_281_DSC_3876.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_281_DSC_3876.jpg">
+        <rs:PX_has_file_name>SPE_281_DSC_3876.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50281/document/SPE_281_DSC_3877.jpg">
+    <rdfs:label>SPE_281_DSC_3877.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_281_DSC_3877.jpg">
+        <rs:PX_has_file_name>SPE_281_DSC_3877.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50282">
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50282/document/SPE_282_22.n561.-1.0.7.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50282/document/SPE_282_22.n561.-1.0.7_2.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50282/document/SPE_282_DSC_3874.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50282/document/SPE_282_DSC_3875.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50282/document/SPE_282_DSC_3876.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50282/document/SPE_282_DSC_3877.jpg"/>
+  </crm:E18_Physical_Thing>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50282/document/SPE_282_22.n561.-1.0.7.jpg">
+    <rdfs:label>SPE_282_22.n561.-1.0.7.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_282_22.n561.-1.0.7.jpg">
+        <rs:PX_has_file_name>SPE_282_22.n561.-1.0.7.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50282/document/SPE_282_22.n561.-1.0.7_2.jpg">
+    <rdfs:label>SPE_282_22.n561.-1.0.7_2.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_282_22.n561.-1.0.7_2.jpg">
+        <rs:PX_has_file_name>SPE_282_22.n561.-1.0.7_2.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50282/document/SPE_282_DSC_3874.jpg">
+    <rdfs:label>SPE_282_DSC_3874.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_282_DSC_3874.jpg">
+        <rs:PX_has_file_name>SPE_282_DSC_3874.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50282/document/SPE_282_DSC_3875.jpg">
+    <rdfs:label>SPE_282_DSC_3875.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_282_DSC_3875.jpg">
+        <rs:PX_has_file_name>SPE_282_DSC_3875.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50282/document/SPE_282_DSC_3876.jpg">
+    <rdfs:label>SPE_282_DSC_3876.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_282_DSC_3876.jpg">
+        <rs:PX_has_file_name>SPE_282_DSC_3876.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50282/document/SPE_282_DSC_3877.jpg">
+    <rdfs:label>SPE_282_DSC_3877.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_282_DSC_3877.jpg">
+        <rs:PX_has_file_name>SPE_282_DSC_3877.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50283">
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50283/document/SPE_283_22.n561.-1.0.7.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50283/document/SPE_283_22.n561.-1.0.7_2.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50283/document/SPE_283_DSC_3874.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50283/document/SPE_283_DSC_3875.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50283/document/SPE_283_DSC_3876.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50283/document/SPE_283_DSC_3877.jpg"/>
+  </crm:E18_Physical_Thing>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50283/document/SPE_283_22.n561.-1.0.7.jpg">
+    <rdfs:label>SPE_283_22.n561.-1.0.7.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_283_22.n561.-1.0.7.jpg">
+        <rs:PX_has_file_name>SPE_283_22.n561.-1.0.7.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50283/document/SPE_283_22.n561.-1.0.7_2.jpg">
+    <rdfs:label>SPE_283_22.n561.-1.0.7_2.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_283_22.n561.-1.0.7_2.jpg">
+        <rs:PX_has_file_name>SPE_283_22.n561.-1.0.7_2.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50283/document/SPE_283_DSC_3874.jpg">
+    <rdfs:label>SPE_283_DSC_3874.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_283_DSC_3874.jpg">
+        <rs:PX_has_file_name>SPE_283_DSC_3874.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50283/document/SPE_283_DSC_3875.jpg">
+    <rdfs:label>SPE_283_DSC_3875.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_283_DSC_3875.jpg">
+        <rs:PX_has_file_name>SPE_283_DSC_3875.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50283/document/SPE_283_DSC_3876.jpg">
+    <rdfs:label>SPE_283_DSC_3876.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_283_DSC_3876.jpg">
+        <rs:PX_has_file_name>SPE_283_DSC_3876.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50283/document/SPE_283_DSC_3877.jpg">
+    <rdfs:label>SPE_283_DSC_3877.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_283_DSC_3877.jpg">
+        <rs:PX_has_file_name>SPE_283_DSC_3877.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50284">
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50284/document/SPE_284_22.n561.-1.0.7.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50284/document/SPE_284_22.n561.-1.0.7_2.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50284/document/SPE_284_DSC_3874.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50284/document/SPE_284_DSC_3875.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50284/document/SPE_284_DSC_3876.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50284/document/SPE_284_DSC_3877.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50284/document/SPE_284_DSC_4052.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50284/document/SPE_284_DSC_4053.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50284/document/SPE_284_DSC_4054.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50284/document/SPE_284_SPE_255_%2B_284_1.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50284/document/SPE_284_SPE_255_%2B_284_2.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50284/document/SPE_284_SPE_255%2BSPE_284.jpg"/>
+  </crm:E18_Physical_Thing>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50284/document/SPE_284_22.n561.-1.0.7.jpg">
+    <rdfs:label>SPE_284_22.n561.-1.0.7.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_284_22.n561.-1.0.7.jpg">
+        <rs:PX_has_file_name>SPE_284_22.n561.-1.0.7.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50284/document/SPE_284_22.n561.-1.0.7_2.jpg">
+    <rdfs:label>SPE_284_22.n561.-1.0.7_2.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_284_22.n561.-1.0.7_2.jpg">
+        <rs:PX_has_file_name>SPE_284_22.n561.-1.0.7_2.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50284/document/SPE_284_DSC_3874.jpg">
+    <rdfs:label>SPE_284_DSC_3874.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_284_DSC_3874.jpg">
+        <rs:PX_has_file_name>SPE_284_DSC_3874.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50284/document/SPE_284_DSC_3875.jpg">
+    <rdfs:label>SPE_284_DSC_3875.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_284_DSC_3875.jpg">
+        <rs:PX_has_file_name>SPE_284_DSC_3875.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50284/document/SPE_284_DSC_3876.jpg">
+    <rdfs:label>SPE_284_DSC_3876.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_284_DSC_3876.jpg">
+        <rs:PX_has_file_name>SPE_284_DSC_3876.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50284/document/SPE_284_DSC_3877.jpg">
+    <rdfs:label>SPE_284_DSC_3877.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_284_DSC_3877.jpg">
+        <rs:PX_has_file_name>SPE_284_DSC_3877.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50284/document/SPE_284_DSC_4052.jpg">
+    <rdfs:label>SPE_284_DSC_4052.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_284_DSC_4052.jpg">
+        <rs:PX_has_file_name>SPE_284_DSC_4052.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50284/document/SPE_284_DSC_4053.jpg">
+    <rdfs:label>SPE_284_DSC_4053.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_284_DSC_4053.jpg">
+        <rs:PX_has_file_name>SPE_284_DSC_4053.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50284/document/SPE_284_DSC_4054.jpg">
+    <rdfs:label>SPE_284_DSC_4054.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_284_DSC_4054.jpg">
+        <rs:PX_has_file_name>SPE_284_DSC_4054.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50284/document/SPE_284_SPE_255_%2B_284_1.jpg">
+    <rdfs:label>SPE_284_SPE_255_+_284_1.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_284_SPE_255_%2B_284_1.jpg">
+        <rs:PX_has_file_name>SPE_284_SPE_255_+_284_1.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50284/document/SPE_284_SPE_255_%2B_284_2.jpg">
+    <rdfs:label>SPE_284_SPE_255_+_284_2.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_284_SPE_255_%2B_284_2.jpg">
+        <rs:PX_has_file_name>SPE_284_SPE_255_+_284_2.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50284/document/SPE_284_SPE_255%2BSPE_284.jpg">
+    <rdfs:label>SPE_284_SPE_255+SPE_284.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_284_SPE_255%2BSPE_284.jpg">
+        <rs:PX_has_file_name>SPE_284_SPE_255+SPE_284.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50285">
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50285/document/SPE_285_22.n561.-1.0.7.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50285/document/SPE_285_22.n561.-1.0.7_2.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50285/document/SPE_285_DSC_3874.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50285/document/SPE_285_DSC_3875.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50285/document/SPE_285_DSC_3876.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50285/document/SPE_285_DSC_3877.jpg"/>
+  </crm:E18_Physical_Thing>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50285/document/SPE_285_22.n561.-1.0.7.jpg">
+    <rdfs:label>SPE_285_22.n561.-1.0.7.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_285_22.n561.-1.0.7.jpg">
+        <rs:PX_has_file_name>SPE_285_22.n561.-1.0.7.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50285/document/SPE_285_22.n561.-1.0.7_2.jpg">
+    <rdfs:label>SPE_285_22.n561.-1.0.7_2.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_285_22.n561.-1.0.7_2.jpg">
+        <rs:PX_has_file_name>SPE_285_22.n561.-1.0.7_2.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50285/document/SPE_285_DSC_3874.jpg">
+    <rdfs:label>SPE_285_DSC_3874.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_285_DSC_3874.jpg">
+        <rs:PX_has_file_name>SPE_285_DSC_3874.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50285/document/SPE_285_DSC_3875.jpg">
+    <rdfs:label>SPE_285_DSC_3875.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_285_DSC_3875.jpg">
+        <rs:PX_has_file_name>SPE_285_DSC_3875.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50285/document/SPE_285_DSC_3876.jpg">
+    <rdfs:label>SPE_285_DSC_3876.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_285_DSC_3876.jpg">
+        <rs:PX_has_file_name>SPE_285_DSC_3876.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50285/document/SPE_285_DSC_3877.jpg">
+    <rdfs:label>SPE_285_DSC_3877.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_285_DSC_3877.jpg">
+        <rs:PX_has_file_name>SPE_285_DSC_3877.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50286">
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50286/document/SPE_286_22.n561.-1.0.7.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50286/document/SPE_286_22.n561.-1.0.7_2.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50286/document/SPE_286_DSC_3874.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50286/document/SPE_286_DSC_3875.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50286/document/SPE_286_DSC_3876.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50286/document/SPE_286_DSC_3877.jpg"/>
+  </crm:E18_Physical_Thing>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50286/document/SPE_286_22.n561.-1.0.7.jpg">
+    <rdfs:label>SPE_286_22.n561.-1.0.7.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_286_22.n561.-1.0.7.jpg">
+        <rs:PX_has_file_name>SPE_286_22.n561.-1.0.7.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50286/document/SPE_286_22.n561.-1.0.7_2.jpg">
+    <rdfs:label>SPE_286_22.n561.-1.0.7_2.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_286_22.n561.-1.0.7_2.jpg">
+        <rs:PX_has_file_name>SPE_286_22.n561.-1.0.7_2.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50286/document/SPE_286_DSC_3874.jpg">
+    <rdfs:label>SPE_286_DSC_3874.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_286_DSC_3874.jpg">
+        <rs:PX_has_file_name>SPE_286_DSC_3874.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50286/document/SPE_286_DSC_3875.jpg">
+    <rdfs:label>SPE_286_DSC_3875.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_286_DSC_3875.jpg">
+        <rs:PX_has_file_name>SPE_286_DSC_3875.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50286/document/SPE_286_DSC_3876.jpg">
+    <rdfs:label>SPE_286_DSC_3876.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_286_DSC_3876.jpg">
+        <rs:PX_has_file_name>SPE_286_DSC_3876.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50286/document/SPE_286_DSC_3877.jpg">
+    <rdfs:label>SPE_286_DSC_3877.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_286_DSC_3877.jpg">
+        <rs:PX_has_file_name>SPE_286_DSC_3877.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50287">
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50287/document/SPE_287_22.n561.-1.0.7.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50287/document/SPE_287_22.n561.-1.0.7_2.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50287/document/SPE_287_DSC_3874.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50287/document/SPE_287_DSC_3875.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50287/document/SPE_287_DSC_3876.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50287/document/SPE_287_DSC_3877.jpg"/>
+  </crm:E18_Physical_Thing>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50287/document/SPE_287_22.n561.-1.0.7.jpg">
+    <rdfs:label>SPE_287_22.n561.-1.0.7.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_287_22.n561.-1.0.7.jpg">
+        <rs:PX_has_file_name>SPE_287_22.n561.-1.0.7.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50287/document/SPE_287_22.n561.-1.0.7_2.jpg">
+    <rdfs:label>SPE_287_22.n561.-1.0.7_2.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_287_22.n561.-1.0.7_2.jpg">
+        <rs:PX_has_file_name>SPE_287_22.n561.-1.0.7_2.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50287/document/SPE_287_DSC_3874.jpg">
+    <rdfs:label>SPE_287_DSC_3874.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_287_DSC_3874.jpg">
+        <rs:PX_has_file_name>SPE_287_DSC_3874.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50287/document/SPE_287_DSC_3875.jpg">
+    <rdfs:label>SPE_287_DSC_3875.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_287_DSC_3875.jpg">
+        <rs:PX_has_file_name>SPE_287_DSC_3875.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50287/document/SPE_287_DSC_3876.jpg">
+    <rdfs:label>SPE_287_DSC_3876.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_287_DSC_3876.jpg">
+        <rs:PX_has_file_name>SPE_287_DSC_3876.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50287/document/SPE_287_DSC_3877.jpg">
+    <rdfs:label>SPE_287_DSC_3877.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_287_DSC_3877.jpg">
+        <rs:PX_has_file_name>SPE_287_DSC_3877.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50288">
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50288/document/SPE_288_22.n561.-1.0.7.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50288/document/SPE_288_22.n561.-1.0.7_2.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50288/document/SPE_288_DSC_3874.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50288/document/SPE_288_DSC_3875.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50288/document/SPE_288_DSC_3876.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50288/document/SPE_288_DSC_3877.jpg"/>
+  </crm:E18_Physical_Thing>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50288/document/SPE_288_22.n561.-1.0.7.jpg">
+    <rdfs:label>SPE_288_22.n561.-1.0.7.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_288_22.n561.-1.0.7.jpg">
+        <rs:PX_has_file_name>SPE_288_22.n561.-1.0.7.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50288/document/SPE_288_22.n561.-1.0.7_2.jpg">
+    <rdfs:label>SPE_288_22.n561.-1.0.7_2.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_288_22.n561.-1.0.7_2.jpg">
+        <rs:PX_has_file_name>SPE_288_22.n561.-1.0.7_2.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50288/document/SPE_288_DSC_3874.jpg">
+    <rdfs:label>SPE_288_DSC_3874.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_288_DSC_3874.jpg">
+        <rs:PX_has_file_name>SPE_288_DSC_3874.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50288/document/SPE_288_DSC_3875.jpg">
+    <rdfs:label>SPE_288_DSC_3875.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_288_DSC_3875.jpg">
+        <rs:PX_has_file_name>SPE_288_DSC_3875.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50288/document/SPE_288_DSC_3876.jpg">
+    <rdfs:label>SPE_288_DSC_3876.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_288_DSC_3876.jpg">
+        <rs:PX_has_file_name>SPE_288_DSC_3876.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50288/document/SPE_288_DSC_3877.jpg">
+    <rdfs:label>SPE_288_DSC_3877.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_288_DSC_3877.jpg">
+        <rs:PX_has_file_name>SPE_288_DSC_3877.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50289">
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50289/document/SPE_289_22.n561.-1.0.7.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50289/document/SPE_289_22.n561.-1.0.7_2.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50289/document/SPE_289_DSC_3874.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50289/document/SPE_289_DSC_3875.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50289/document/SPE_289_DSC_3876.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50289/document/SPE_289_DSC_3877.jpg"/>
+  </crm:E18_Physical_Thing>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50289/document/SPE_289_22.n561.-1.0.7.jpg">
+    <rdfs:label>SPE_289_22.n561.-1.0.7.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_289_22.n561.-1.0.7.jpg">
+        <rs:PX_has_file_name>SPE_289_22.n561.-1.0.7.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50289/document/SPE_289_22.n561.-1.0.7_2.jpg">
+    <rdfs:label>SPE_289_22.n561.-1.0.7_2.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_289_22.n561.-1.0.7_2.jpg">
+        <rs:PX_has_file_name>SPE_289_22.n561.-1.0.7_2.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50289/document/SPE_289_DSC_3874.jpg">
+    <rdfs:label>SPE_289_DSC_3874.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_289_DSC_3874.jpg">
+        <rs:PX_has_file_name>SPE_289_DSC_3874.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50289/document/SPE_289_DSC_3875.jpg">
+    <rdfs:label>SPE_289_DSC_3875.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_289_DSC_3875.jpg">
+        <rs:PX_has_file_name>SPE_289_DSC_3875.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50289/document/SPE_289_DSC_3876.jpg">
+    <rdfs:label>SPE_289_DSC_3876.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_289_DSC_3876.jpg">
+        <rs:PX_has_file_name>SPE_289_DSC_3876.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50289/document/SPE_289_DSC_3877.jpg">
+    <rdfs:label>SPE_289_DSC_3877.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_289_DSC_3877.jpg">
+        <rs:PX_has_file_name>SPE_289_DSC_3877.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50290">
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50290/document/SPE_290_22.n561.-1.0.7.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50290/document/SPE_290_22.n561.-1.0.7_2.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50290/document/SPE_290_DSC_3874.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50290/document/SPE_290_DSC_3875.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50290/document/SPE_290_DSC_3876.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50290/document/SPE_290_DSC_3877.jpg"/>
+  </crm:E18_Physical_Thing>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50290/document/SPE_290_22.n561.-1.0.7.jpg">
+    <rdfs:label>SPE_290_22.n561.-1.0.7.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_290_22.n561.-1.0.7.jpg">
+        <rs:PX_has_file_name>SPE_290_22.n561.-1.0.7.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50290/document/SPE_290_22.n561.-1.0.7_2.jpg">
+    <rdfs:label>SPE_290_22.n561.-1.0.7_2.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_290_22.n561.-1.0.7_2.jpg">
+        <rs:PX_has_file_name>SPE_290_22.n561.-1.0.7_2.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50290/document/SPE_290_DSC_3874.jpg">
+    <rdfs:label>SPE_290_DSC_3874.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_290_DSC_3874.jpg">
+        <rs:PX_has_file_name>SPE_290_DSC_3874.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50290/document/SPE_290_DSC_3875.jpg">
+    <rdfs:label>SPE_290_DSC_3875.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_290_DSC_3875.jpg">
+        <rs:PX_has_file_name>SPE_290_DSC_3875.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50290/document/SPE_290_DSC_3876.jpg">
+    <rdfs:label>SPE_290_DSC_3876.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_290_DSC_3876.jpg">
+        <rs:PX_has_file_name>SPE_290_DSC_3876.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50290/document/SPE_290_DSC_3877.jpg">
+    <rdfs:label>SPE_290_DSC_3877.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_290_DSC_3877.jpg">
+        <rs:PX_has_file_name>SPE_290_DSC_3877.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E18_Physical_Thing rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50292">
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50292/document/SPE_291_22.n561.-1.0.7_3.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50292/document/SPE_291_22.n561.-1.0.7_4.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50292/document/SPE_291_DSC_3878.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50292/document/SPE_291_DSC_3879.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50292/document/SPE_291_DSC_3880.jpg"/>
+    <crm:P70i_is_documented_in rdf:resource="http://www.lynx.com/resource/cultural-heritage-object/50292/document/SPE_291_DSC_3881.jpg"/>
+  </crm:E18_Physical_Thing>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50292/document/SPE_291_22.n561.-1.0.7_3.jpg">
+    <rdfs:label>SPE_291_22.n561.-1.0.7_3.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_291_22.n561.-1.0.7_3.jpg">
+        <rs:PX_has_file_name>SPE_291_22.n561.-1.0.7_3.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50292/document/SPE_291_22.n561.-1.0.7_4.jpg">
+    <rdfs:label>SPE_291_22.n561.-1.0.7_4.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_291_22.n561.-1.0.7_4.jpg">
+        <rs:PX_has_file_name>SPE_291_22.n561.-1.0.7_4.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50292/document/SPE_291_DSC_3878.jpg">
+    <rdfs:label>SPE_291_DSC_3878.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_291_DSC_3878.jpg">
+        <rs:PX_has_file_name>SPE_291_DSC_3878.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50292/document/SPE_291_DSC_3879.jpg">
+    <rdfs:label>SPE_291_DSC_3879.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_291_DSC_3879.jpg">
+        <rs:PX_has_file_name>SPE_291_DSC_3879.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50292/document/SPE_291_DSC_3880.jpg">
+    <rdfs:label>SPE_291_DSC_3880.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_291_DSC_3880.jpg">
+        <rs:PX_has_file_name>SPE_291_DSC_3880.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+  <crm:E31_Document rdf:about="http://www.lynx.com/resource/cultural-heritage-object/50292/document/SPE_291_DSC_3881.jpg">
+    <rdfs:label>SPE_291_DSC_3881.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/SPE_291_DSC_3881.jpg">
+        <rs:PX_has_file_name>SPE_291_DSC_3881.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E31_Document>
+</rdf:RDF>
