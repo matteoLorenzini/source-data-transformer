@@ -524,12 +524,14 @@ Funzionano allo stesso modo ma usano meno fasi.
 | `places` | `raw_data/Places_and_Sites/xml/places_and_sites.xml` (XML già pronto) + luoghi della timeline dell'estrazione di `person` | sources → rdf → places | `e53.yaml` (luoghi E53) + luoghi aggiunti |
 | `scheda_catalogo` | `raw_data/Sperlonga_Project/csv/Scheda_Catalogo/*.csv` | sources → rdf | `e18.yaml` (oggetti E18), `e18_relations.yaml` |
 | `us_sabaudia` | `raw_data/Sabaudia_Project/csv/US/US_data_SAS*.csv` (una esecuzione per file) | sources → rdf | `a8_a2.yaml`, `a8_a2_relations.yaml` |
+| `archival_magnani` | `raw_data/archival_magnani/xlsx/*.xlsx` (un file per unità archivistica, uniti in un solo XML) | sources → prepare (date, immagini) → rdf | `e78_archival_unit.yaml` (unità e sottounità E78, modello SARI) |
 
 ```bash
 uv run lynx run artwork
 uv run lynx run places
 uv run lynx run scheda_catalogo
 uv run lynx run us_sabaudia
+uv run lynx run archival_magnani
 ```
 
 **Artwork e autori.** `xslt/artwork.xsl` scrive, accanto all'XML delle opere, anche l'elenco degli autori (`person.xml`), con luogo e data di nascita e di morte ricavati dal campo `Autore`. Gli autori diventano persone del dataset `person`, che esporta da sé il foglio delle opere (4.4 c). Poi, in `artwork`, ogni `<Autore>` riceve lo Unique_ID che `person` gli ha dato (da `person_uris.yaml` dell'ultima esecuzione di `person`), e `e22.yaml` lo mappa come `person/{Unique_ID}`: lo stesso IRI di `e21_persons.rdf`, così opere e persone sono collegate. In `artwork.yaml`:
@@ -559,6 +561,25 @@ Per questo `person` va lanciato **prima** di `artwork`. Se `person` non è mai s
   Una cronologia non riconosciuta resta solo con l'etichetta (`E4_Period`), senza time-span, e il report la elenca: per gestirla si aggiunge il formato in `dates.py`.
 - **Fotografie.** `images: {folder, key: N._inv, element: Immagine}` aggiunge a ogni opera un `<Immagine>` per ogni file della cartella il cui nome inizia con il numero d'inventario (`d29-fronte.JPG`, `d29_.JPG`; maiuscole e minuscole non contano). `e22.yaml` li mappa come `P138i_has_representation → E36_Visual_Item → pico:preview → rs:EX_File → rs:PX_has_file_name`, la stessa forma di `e18_immagini.rdf`, così ResearchSpace mostra l'immagine servita da digilib. Due cose da fare a mano: copiare gli stessi file, con lo stesso nome, nella cartella delle immagini di digilib; ed evitare gli spazi nei nomi dei file (`d29-nota manoscritta.JPG` → `d29-nota_manoscritta.JPG`), che nell'URL servono codificati. Le opere senza immagini sono elencate nel report. La colonna `Fotografia opera` viene usata solo se contiene un nome di file (oggi contiene `#VALUE!`).
 - **Misure.** `P90_has_value` è `xsd:decimal`: `35,5` diventa `35.5`, quindi una ricerca per intervallo funziona senza `REPLACE` nella query. Lo fa il motore dei mapping, con `datatype: xsd:decimal` sul letterale (sezione 9). L'etichetta della dimensione resta il testo originale.
+
+**Archival_magnani.** Ogni file Excel (`ES._Campione_D119_ASMagnani.xlsx`) è un'unità archivistica: in alto la scheda (riga 1 `Unità archivistica - Nuova segnatura: D/119`, riga 2 la descrizione, riga 3 `Vecchia segnatura` e `Cronologia`), poi la tabella delle sottounità (`N° ORDINE`, `SEGNATURA SOTTOUNITÀ`, `CARTIERA`, `DATI CAMPIONE`, `DESCRIZIONE - MOTIVO FILIGRANA`, `NOTE`, `FOTO 1–3`). `archival.xsl` legge questa disposizione (le colonne della tabella per intestazione, non per posizione) e scrive un `<unit>` con le sue `<subunit>`. `e78_archival_unit.yaml` segue i campi SARI dell'*archival unit* (il numero del campo è nei commenti):
+
+| Dato | Campo SARI | Percorso |
+| --- | --- | --- |
+| unità, sottounità | — | `E78_Curated_Holding` (`archival-unit/D-119`, `archival-unit/D-119/63`) |
+| nuova / vecchia segnatura, n° d'ordine, segnatura sottounità | 1, 2 | `P1 → E42 → P190`, tipo `P2 → E55` |
+| livello (unità / sottounità) | 273 | `P128 → E33 → P2 → E55` |
+| descrizione, dati campione, motivo filigrana, note | 188, 190 | `P129i → E33 → P190`, tipo `P2 → E55` |
+| cronologia | 58, 59 | `P108i → E12 → P4 → E52 → P82a / P82b` (`xsd:dateTime`) |
+| cartiera | 60 | `P108i → E12 → P7 → E53` (`paper-mill/s-lorenzo`) |
+| sottounità dell'unità | 287 (e l'inverso) | `P46i → E78`, `P46 → E78` |
+| conservatore | 138 | `P50 → E39` Archivio Storico Magnani |
+| fotografie | 195 | `P138i → E36 → pico:preview → rs:EX_File` |
+
+Due opzioni del file del dataset servono a questo caso:
+
+- `combine: true` unisce gli XML di tutti i file in uno solo, quindi l'esecuzione produce un solo `e78_archival_unit.rdf` da caricare in ResearchSpace invece di uno per file. Senza `combine`, file con fogli dallo stesso nome (`Foglio1`) vanno in cartelle chiamate anche col nome del file (`ES._Campione_B8_ASMagnani_Foglio1`).
+- `images: {folder, record: subunit, key: Codice}`: le fotografie stanno in una cartella a parte (quelle incollate nelle colonne FOTO dell'Excel non vengono usate). Un file va alla sottounità se il suo nome inizia con il codice della sottounità, la segnatura con `-` al posto di `/`, `_` e il N° d'ordine, seguito da `-`, `_`, `.` o uno spazio: `D-119_63_1.jpg`, `D-119_63-recto.jpg`. Gli stessi file vanno copiati nella cartella delle immagini di digilib.
 
 **Places.** Dopo l'RDF dei luoghi e dei siti, la fase 4:
 

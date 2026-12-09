@@ -197,6 +197,9 @@ class DatasetRun:
         heading("1 sources")
         for source in sources:
             self.units += self.stage_sources(source)
+        self.name_units()
+        if self.dataset.combine and len(self.units) > 1:
+            self.units = [self.combine_units(self.units)]
         for unit in self.units:
             if self.dataset.persons or (self.dataset.entities and unit.timeline):
                 heading(f"2 persons [{unit.name}]")
@@ -216,6 +219,45 @@ class DatasetRun:
         return True
 
     # --- 1 sources --------------------------------------------------------------------------
+
+    def name_units(self) -> None:
+        """Workbooks whose sheets have the same name (Foglio1) would write to the same folders:
+        such units are named after their workbook too (ES._Campione_B8_ASMagnani_Foglio1)."""
+
+        names = [unit.name for unit in self.units]
+        for unit in self.units:
+            if names.count(unit.name) > 1:
+                unit.name = f"{unit.main_xml.parent.name}_{unit.name}"
+
+    def combine_units(self, units: list[Unit]) -> Unit:
+        """One main XML with the records of all the sources (combine: true), in source order."""
+
+        stem = self.dataset.name
+        target = self.xml_dir / stem / f"{stem}.xml"
+        say(f"   combine {len(units)} sources -> {target.relative_to(self.run_dir) if not self.options.dry_run else target.name}")
+        if not self.options.dry_run:
+            from lxml import etree
+
+            merged = None
+            for unit in units:
+                root = etree.parse(str(unit.main_xml)).getroot()
+                if merged is None:
+                    merged = etree.Element(root.tag)
+                merged.extend(list(root))
+            target.parent.mkdir(parents=True, exist_ok=True)
+            etree.ElementTree(merged).write(str(target), encoding="utf-8", xml_declaration=True, pretty_print=True)
+            relations = [u.main_xml.with_name(f"{u.main_xml.stem}_relations.xml") for u in units]
+            if all(r.is_file() for r in relations):
+                rel_root = None
+                for r in relations:
+                    root = etree.parse(str(r)).getroot()
+                    if rel_root is None:
+                        rel_root = etree.Element(root.tag)
+                    rel_root.extend(list(root))
+                etree.ElementTree(rel_root).write(str(target.with_name(f"{stem}_relations.xml")),
+                                                  encoding="utf-8", xml_declaration=True, pretty_print=True)
+        self.report.lines.append(f"Combined {len(units)} sources into {stem}.xml")
+        return Unit(stem, target)
 
     def stage_sources(self, spec: str) -> list[Unit]:
         location, _, sheet = spec.partition("::")

@@ -234,11 +234,12 @@ class Dataset:
     format: str
     publish: Path | None
     description: str = ""
+    combine: bool = False                    # one XML (and one RDF file per mapping) for all sources
     notes: list[str] = field(default_factory=list)
 
 
 DATASET_KEYS = {"description", "sources", "xml_sources", "stylesheet", "sheet", "entities", "persons",
-                "mappings", "places", "person_links", "dates", "images", "format", "publish"}
+                "mappings", "places", "person_links", "dates", "images", "format", "publish", "combine"}
 
 
 def load_dataset(project: Project, name: str) -> Dataset:
@@ -341,4 +342,5 @@ def load_dataset(project: Project, name: str) -> Dataset:
         dates=dates, images=images,
         format=rdf_format, publish=project.path(document.get("publish")),
         description=str(document.get("description") or ""),
+        combine=bool(document.get("combine")),
     )

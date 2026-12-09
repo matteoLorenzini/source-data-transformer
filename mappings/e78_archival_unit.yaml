@@ -1,0 +1,572 @@
+# Archival units of the Archivio Storico Magnani (archival.xsl main XML) to CIDOC-CRM, following
+# the SARI reference data model for archival units (field "archival unit_<n>_..."; the number of
+# each field is in the comments). Each workbook is one archival unit (E78_Curated_Holding) with
+# its sub-units, also E78, linked by P46i_forms_part_of (archival unit_287).
+#
+# URIs
+#   lynx:archival-unit/D-119                 the unit (signature D/119)
+#   lynx:archival-unit/D-119/63              its sub-unit with N° ORDINE 63
+#   .../identifier/new-signature, .../identifier/old-signature, .../identifier/order-number
+#   .../description/{physical,sample-data,watermark,note}, .../level, .../production(/time-span)
+# Types: lynx:archival-unit/... (E55), paper mills lynx:paper-mill/s-lorenzo (E53), the holder
+# lynx:actor/archivio-storico-magnani (E39). Dates as xsd:dateTime, as in the SARI fields.
+name: ARCHIVAL_UNIT_E78
+source: main
+namespaces:
+  lynx: http://www.lynx.com/resource/
+  crm: http://www.cidoc-crm.org/cidoc-crm/
+  rdf: http://www.w3.org/1999/02/22-rdf-syntax-ns#
+  rdfs: http://www.w3.org/2000/01/rdf-schema#
+  pico: http://data.cochrane.org/ontologies/pico/
+  rs: http://www.researchspace.org/ontology/
+  rsres: http://www.researchspace.org/resource/
+generators:
+  URIwithType:
+    pattern: '{type}'
+    prefix: lynx
+  Literal:
+    pattern: '{text}'
+  DateTimeBegin:
+    pattern: '{text}T00:00:00'
+  DateTimeEnd:
+    pattern: '{text}T23:59:59'
+  unit:
+    pattern: archival-unit/{code}
+    prefix: lynx
+  unit-node:
+    pattern: archival-unit/{code}/{part}
+    prefix: lynx
+  subunit:
+    pattern: archival-unit/{code}/{number}
+    prefix: lynx
+  subunit-node:
+    pattern: archival-unit/{code}/{number}/{part}
+    prefix: lynx
+  paper-mill:
+    pattern: paper-mill/{text}
+    prefix: lynx
+  actor:
+    pattern: actor/{name}
+    prefix: lynx
+  subunit-image:
+    pattern: archival-unit/{code}/{number}/image/{file}
+    prefix: lynx
+  rs-file:
+    pattern: EX_File/{file}
+    prefix: rsres
+rules:
+# ---------------------------------------------------------------- archival unit (one per workbook)
+- domain: /archive/unit
+  when:
+    exists: Codice/text()
+  entity:
+    types:
+    - crm:E78_Curated_Holding
+    uri:
+      generator: unit
+      args:
+        code: Codice/text()
+    label: Segnatura/text()
+    additional:
+    # every archival unit and sub-unit, for searches (as lynx:artwork for the E22)
+    - predicate: crm:P2_has_type
+      entity:
+        types:
+        - crm:E55_Type
+        uri:
+          generator: URIwithType
+          args:
+            type:
+              const: archival-unit
+        label: "'archival unit'"
+    # archival unit_138_current_holder: ->P50->E39
+    - predicate: crm:P50_has_current_keeper
+      entity:
+        types:
+        - crm:E39_Actor
+        uri:
+          generator: actor
+          args:
+            name:
+              const: archivio-storico-magnani
+        label: "'Archivio Storico Magnani'"
+  links:
+  # archival unit_1_identifier ->P1->E42->P190 / _2_identifier_type ->P1->E42->P2->E55
+  - range: Segnatura
+    predicate: crm:P1_is_identified_by
+    when:
+      exists: text()
+    entity:
+      types:
+      - crm:E42_Identifier
+      uri:
+        generator: unit-node
+        args:
+          code: ../Codice/text()
+          part:
+            const: identifier/new-signature
+      label: text()
+      additional:
+      - predicate: crm:P190_has_symbolic_content
+        entity:
+          types:
+          - rdfs:Literal
+          uri:
+            generator: Literal
+            args:
+              text: text()
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: archival-unit/identifier/new-signature
+          label: "'nuova segnatura'"
+  - range: Vecchia_segnatura
+    predicate: crm:P1_is_identified_by
+    when:
+      exists: text()
+    entity:
+      types:
+      - crm:E42_Identifier
+      uri:
+        generator: unit-node
+        args:
+          code: ../Codice/text()
+          part:
+            const: identifier/old-signature
+      label: text()
+      additional:
+      - predicate: crm:P190_has_symbolic_content
+        entity:
+          types:
+          - rdfs:Literal
+          uri:
+            generator: Literal
+            args:
+              text: text()
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: archival-unit/identifier/old-signature
+          label: "'vecchia segnatura'"
+  # archival unit_273_archival_level: ->P128->E33->P2->E55
+  - range: Codice
+    predicate: crm:P128_carries
+    entity:
+      types:
+      - crm:E33_Linguistic_Object
+      uri:
+        generator: unit-node
+        args:
+          code: text()
+          part:
+            const: level
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: archival-unit/level/unit
+          label: "'unità archivistica'"
+  # archival unit_188_description ->P129i->E33->P190 / _190_description_type ->P2->E55
+  - range: Descrizione
+    predicate: crm:P129i_is_subject_of
+    when:
+      exists: text()
+    entity:
+      types:
+      - crm:E33_Linguistic_Object
+      uri:
+        generator: unit-node
+        args:
+          code: ../Codice/text()
+          part:
+            const: description/physical
+      additional:
+      - predicate: crm:P190_has_symbolic_content
+        entity:
+          types:
+          - rdfs:Literal
+          uri:
+            generator: Literal
+            args:
+              text: text()
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: archival-unit/description/physical
+          label: "'descrizione fisica'"
+  # archival unit_58/59_production_date: ->P108i->E12->P4->E52->P82a / P82b (xsd:dateTime)
+  - range: Cronologia
+    when:
+      exists: '@begin'
+    through:
+    - predicate: crm:P108i_was_produced_by
+      entity:
+        types:
+        - crm:E12_Production
+        uri:
+          generator: unit-node
+          args:
+            code: ../Codice/text()
+            part:
+              const: production
+    predicate: crm:P4_has_time-span
+    entity:
+      types:
+      - crm:E52_Time-Span
+      uri:
+        generator: unit-node
+        args:
+          code: ../Codice/text()
+          part:
+            const: production/time-span
+      label: text()
+      additional:
+      - predicate: crm:P82a_begin_of_the_begin
+        entity:
+          types:
+          - rdfs:Literal
+          datatype: xsd:dateTime
+          uri:
+            generator: DateTimeBegin
+            args:
+              text: '@begin'
+      - predicate: crm:P82b_end_of_the_end
+        entity:
+          types:
+          - rdfs:Literal
+          datatype: xsd:dateTime
+          uri:
+            generator: DateTimeEnd
+            args:
+              text: '@end'
+  # parts (inverse of archival unit_287): ->P46->E78
+  - range: subunit
+    predicate: crm:P46_is_composed_of
+    when:
+      exists: Numero_ordine/text()
+    entity:
+      types:
+      - crm:E78_Curated_Holding
+      uri:
+        generator: subunit
+        args:
+          code: Codice_unita/text()
+          number: Numero_ordine/text()
+
+# ---------------------------------------------------------------- sub-units (one per table row)
+- domain: /archive/unit/subunit
+  when:
+    exists: Numero_ordine/text()
+  entity:
+    types:
+    - crm:E78_Curated_Holding
+    uri:
+      generator: subunit
+      args:
+        code: Codice_unita/text()
+        number: Numero_ordine/text()
+    label: concat(../Segnatura, ' n. ', Numero_ordine)
+    additional:
+    - predicate: crm:P2_has_type
+      entity:
+        types:
+        - crm:E55_Type
+        uri:
+          generator: URIwithType
+          args:
+            type:
+              const: archival-unit
+        label: "'archival unit'"
+  links:
+  # archival unit_287_part_of_archival_unit: ->P46i->E78
+  - range: ..
+    predicate: crm:P46i_forms_part_of
+    entity:
+      types:
+      - crm:E78_Curated_Holding
+      uri:
+        generator: unit
+        args:
+          code: Codice/text()
+  # archival unit_1/2: N° ORDINE, the number of the sub-unit within the unit
+  - range: Numero_ordine
+    predicate: crm:P1_is_identified_by
+    entity:
+      types:
+      - crm:E42_Identifier
+      uri:
+        generator: subunit-node
+        args:
+          code: ../Codice_unita/text()
+          number: text()
+          part:
+            const: identifier/order-number
+      label: text()
+      additional:
+      - predicate: crm:P190_has_symbolic_content
+        entity:
+          types:
+          - rdfs:Literal
+          uri:
+            generator: Literal
+            args:
+              text: text()
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: archival-unit/identifier/order-number
+          label: '"numero d''ordine"'
+  # archival unit_1/2: SEGNATURA SOTTOUNITÀ (Scaffale 13, Scatola 1, Numero 7)
+  - range: Segnatura_sottounita
+    predicate: crm:P1_is_identified_by
+    when:
+      exists: text()
+    entity:
+      types:
+      - crm:E42_Identifier
+      uri:
+        generator: subunit-node
+        args:
+          code: ../Codice_unita/text()
+          number: ../Numero_ordine/text()
+          part:
+            const: identifier/subunit-signature
+      label: text()
+      additional:
+      - predicate: crm:P190_has_symbolic_content
+        entity:
+          types:
+          - rdfs:Literal
+          uri:
+            generator: Literal
+            args:
+              text: text()
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: archival-unit/identifier/subunit-signature
+          label: "'segnatura sottounità'"
+  # archival unit_273_archival_level: ->P128->E33->P2->E55
+  - range: Codice
+    predicate: crm:P128_carries
+    entity:
+      types:
+      - crm:E33_Linguistic_Object
+      uri:
+        generator: subunit-node
+        args:
+          code: ../Codice_unita/text()
+          number: ../Numero_ordine/text()
+          part:
+            const: level
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: archival-unit/level/subunit
+          label: "'sottounità'"
+  # archival unit_60_production_location: ->P108i->E12->P7->E53 (CARTIERA, the paper mill)
+  - range: Cartiera
+    when:
+      exists: text()
+    through:
+    - predicate: crm:P108i_was_produced_by
+      entity:
+        types:
+        - crm:E12_Production
+        uri:
+          generator: subunit-node
+          args:
+            code: ../Codice_unita/text()
+            number: ../Numero_ordine/text()
+            part:
+              const: production
+    predicate: crm:P7_took_place_at
+    entity:
+      types:
+      - crm:E53_Place
+      uri:
+        generator: paper-mill
+        args:
+          text: '@code'          # "S. Lorenzo" -> paper-mill/s-lorenzo (archival.xsl)
+      label: text()
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: paper-mill
+          label: "'cartiera'"
+  # archival unit_188/190 descriptions: DATI CAMPIONE, DESCRIZIONE - MOTIVO FILIGRANA, NOTE
+  - range: Dati_campione
+    predicate: crm:P129i_is_subject_of
+    when:
+      exists: text()
+    entity:
+      types:
+      - crm:E33_Linguistic_Object
+      uri:
+        generator: subunit-node
+        args:
+          code: ../Codice_unita/text()
+          number: ../Numero_ordine/text()
+          part:
+            const: description/sample-data
+      additional:
+      - predicate: crm:P190_has_symbolic_content
+        entity:
+          types:
+          - rdfs:Literal
+          uri:
+            generator: Literal
+            args:
+              text: text()
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: archival-unit/description/sample-data
+          label: "'dati campione'"
+  - range: Filigrana
+    predicate: crm:P129i_is_subject_of
+    when:
+      exists: text()
+    entity:
+      types:
+      - crm:E33_Linguistic_Object
+      uri:
+        generator: subunit-node
+        args:
+          code: ../Codice_unita/text()
+          number: ../Numero_ordine/text()
+          part:
+            const: description/watermark
+      additional:
+      - predicate: crm:P190_has_symbolic_content
+        entity:
+          types:
+          - rdfs:Literal
+          uri:
+            generator: Literal
+            args:
+              text: text()
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: archival-unit/description/watermark
+          label: "'descrizione - motivo filigrana'"
+  - range: Note
+    predicate: crm:P129i_is_subject_of
+    when:
+      exists: text()
+    entity:
+      types:
+      - crm:E33_Linguistic_Object
+      uri:
+        generator: subunit-node
+        args:
+          code: ../Codice_unita/text()
+          number: ../Numero_ordine/text()
+          part:
+            const: description/note
+      additional:
+      - predicate: crm:P190_has_symbolic_content
+        entity:
+          types:
+          - rdfs:Literal
+          uri:
+            generator: Literal
+            args:
+              text: text()
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: URIwithType
+            args:
+              type:
+                const: archival-unit/description/note
+          label: "'note'"
+  # archival unit_195_image: ->P138i->E36, with pico:preview -> rs:EX_File as for the artworks
+  # (<Immagine> elements added by lynx run, images section of config/datasets/archival_magnani.yaml)
+  - range: Immagine
+    predicate: crm:P138i_has_representation
+    when:
+      exists: text()
+    entity:
+      types:
+      - crm:E36_Visual_Item
+      uri:
+        generator: subunit-image
+        args:
+          code: ../Codice_unita/text()
+          number: ../Numero_ordine/text()
+          file: text()
+      label: text()
+      additional:
+      - predicate: pico:preview
+        entity:
+          types:
+          - rs:EX_File
+          uri:
+            generator: rs-file
+            args:
+              file: text()
+          additional:
+          - predicate: rs:PX_has_file_name
+            entity:
+              types:
+              - rdfs:Literal
+              uri:
+                generator: Literal
+                args:
+                  text: text()

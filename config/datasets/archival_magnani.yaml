@@ -1,0 +1,32 @@
+description: Archival units of the Archivio Storico Magnani (one workbook per unit, with its sub-units) -> E78, SARI archival unit model.
+
+# One workbook per archival unit: ES._Campione_<segnatura>_ASMagnani.xlsx (card of the unit, then a
+# table with one sub-unit per row). archival.xsl reads that layout; e78_archival_unit.yaml maps it
+# to the SARI archival unit fields (identifier, level, description, production, part of, image).
+sources:
+  - ${lynx_dataset}/raw_data/archival_magnani/xlsx/*.xlsx
+stylesheet: xslt/archival.xsl
+
+mappings:
+  e78_archival_unit.yaml: main
+
+# all the workbooks in one XML, so one e78_archival_unit.rdf to load into ResearchSpace
+combine: true
+
+format: xml
+publish:     # e.g. ${lynx_dataset}/processed_data/archival_magnani/RDF
+
+# "Cronologia: 1911-1919" -> begin / end, mapped as E52 P82a / P82b (xsd:dateTime)
+dates:
+  elements: [Cronologia]
+
+# Photographs, in a folder of their own (the ones pasted in the FOTO columns of the workbooks are
+# not used): the files whose name starts with the sub-unit code, D-119_63 (signature with "-"
+# for "/", "_", N° ORDINE), followed by -, _, . or a space (D-119_63_1.jpg, D-119_63-recto.jpg),
+# are added to that sub-unit as <Immagine> and mapped as E36 with pico:preview ->
+# rs:PX_has_file_name. The same files go into the digilib image folder of ResearchSpace.
+images:
+  folder: ${lynx_dataset}/raw_data/archival_magnani/images
+  record: subunit
+  key: Codice
+  element: Immagine
