@@ -5,6 +5,62 @@
     xmlns:crm="http://www.cidoc-crm.org/cidoc-crm/"
     xmlns:pico="http://data.cochrane.org/ontologies/pico/"
     xmlns:rs="http://www.researchspace.org/ontology/">
+  <crm:E22_Human-Made_Object rdf:about="http://www.lynx.com/resource/artwork/b48">
+    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/artwork/b48/image/b48-dett.jpg"/>
+    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/artwork/b48/image/b48-firma_e_data.jpg"/>
+    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/artwork/b48/image/b48-fronte.jpg"/>
+    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/artwork/b48/image/b48-retro.jpg"/>
+    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/artwork/b48/image/b48_.jpg"/>
+    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/artwork/b48/image/b48_retro.jpg"/>
+  </crm:E22_Human-Made_Object>
+  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/artwork/b48/image/b48-dett.jpg">
+    <rdfs:label>b48-dett.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/b48-dett.jpg">
+        <rs:PX_has_file_name>b48-dett.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E36_Visual_Item>
+  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/artwork/b48/image/b48-firma_e_data.jpg">
+    <rdfs:label>b48-firma_e_data.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/b48-firma_e_data.jpg">
+        <rs:PX_has_file_name>b48-firma_e_data.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E36_Visual_Item>
+  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/artwork/b48/image/b48-fronte.jpg">
+    <rdfs:label>b48-fronte.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/b48-fronte.jpg">
+        <rs:PX_has_file_name>b48-fronte.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E36_Visual_Item>
+  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/artwork/b48/image/b48-retro.jpg">
+    <rdfs:label>b48-retro.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/b48-retro.jpg">
+        <rs:PX_has_file_name>b48-retro.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E36_Visual_Item>
+  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/artwork/b48/image/b48_.jpg">
+    <rdfs:label>b48_.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/b48_.jpg">
+        <rs:PX_has_file_name>b48_.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E36_Visual_Item>
+  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/artwork/b48/image/b48_retro.jpg">
+    <rdfs:label>b48_retro.jpg</rdfs:label>
+    <pico:preview>
+      <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/b48_retro.jpg">
+        <rs:PX_has_file_name>b48_retro.jpg</rs:PX_has_file_name>
+      </rs:EX_File>
+    </pico:preview>
+  </crm:E36_Visual_Item>
   <crm:E22_Human-Made_Object rdf:about="http://www.lynx.com/resource/artwork/d29">
     <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/artwork/d29/image/d29-dett.jpg"/>
     <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/artwork/d29/image/d29-firma.jpg"/>

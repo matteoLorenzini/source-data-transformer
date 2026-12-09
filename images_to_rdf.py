@@ -3,6 +3,10 @@
 Copie web delle foto dei reperti (E18) o delle opere (E22) e RDF che le collega,
 per ResearchSpace + digilib.
 
+Unità archivistiche Magnani (E78), foto 07.3_TreLune_B8.jpg (n° d'ordine all'inizio, segnatura in fondo):
+  python3 images_to_rdf.py --preset archival --rdf e78_archival_unit.rdf --source ~/Scaricati/magnani \
+      --out-images ~/lynx_images/web --out-rdf e78_immagini.rdf
+
 Opere Ansaldi (E22 -P138i-> E36 -pico:preview-> EX_File, come il template), foto in una cartella unica con l'inventario all'inizio del nome
 (d29_.jpg, d29_fronte.jpg):
   python3 images_to_rdf.py --preset artwork --rdf e22.rdf --source ~/Scaricati/ansaldi \
@@ -39,6 +43,7 @@ uv run --with pillow --with pillow-heif python images_to_rdf.py ...
 """
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -73,6 +78,10 @@ PRESETS = {
     "artwork": {"cls": CRM + "E22_Human-Made_Object",
                 "id_type": "http://www.lynx.com/resource/artwork/identifier/inventory-number",
                 "match": "prefix", "shape": "representation"},
+    # unità archivistiche Magnani (E78): <n° ordine>[.<k>]_<descrizione>_<segnatura>.jpg,
+    # es. 07_ImperioBrasil-1860_B8.jpg, 07.3_TreLune_B8.jpg -> sottounità B/8 n. 7
+    "archival": {"cls": CRM + "E78_Curated_Holding", "id_type": None,
+                 "match": "archival", "shape": "representation"},
 }
 
 
@@ -106,6 +115,37 @@ def read_internal_ids(rdf_path, cls=None, id_type=INTERNAL_ID_TYPE):
             if id_type in ident_types and labels.get(ident):
                 out[iri] = labels[ident]
     return out
+
+
+def archival_key(unit, order=""):
+    """B-8 / B/8 / B8 e 07 / 7 -> 'B8|7'; senza n° d'ordine -> 'B8' (l'unità stessa)"""
+    unit = re.sub(r"[^0-9A-Za-z]", "", unit).upper()
+    order = order.lstrip("0") or ("0" if order else "")
+    return f"{unit}|{order}" if order else unit
+
+
+def read_archival_units(rdf_path):
+    """{iri: chiave} delle unità e sottounità: lynx:archival-unit/B-8 e lynx:archival-unit/B-8/7"""
+    root = ET.parse(rdf_path).getroot()
+    out = {}
+    for node in root.iter():
+        iri = node.get(A(RDF, "about")) or ""
+        match = re.search(r"/archival-unit/([^/]+)(?:/([^/]+))?$", iri)
+        if not match:
+            continue
+        kinds = {iri_of_tag(node.tag)} | {c.get(A(RDF, "resource")) for c in node if c.tag == A(RDF, "type")}
+        if CRM + "E78_Curated_Holding" in kinds:
+            out[iri] = archival_key(match.group(1), match.group(2) or "")
+    return out
+
+
+def archival_key_of_filename(filename):
+    """07.3_TreLune_B8.jpg -> 'B8|7'; B8_coperta.jpg (senza n° all'inizio) -> 'B8'"""
+    parts = PurePosixPath(filename).stem.split("_")
+    if len(parts) < 2:
+        return None
+    first = re.match(r"^(\d+)(?:\.\d+)*$", parts[0])
+    return archival_key(parts[-1], first.group(1) if first else "")
 
 
 # --- 2. le foto della sorgente (Drive con rclone, o cartella) ---------------------------------
@@ -269,7 +309,8 @@ def rdf_document(per_object, cls=None, shape="document"):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--preset", choices=sorted(PRESETS), default="e18",
-                    help="e18: cartelle SPE_xxx (predefinito); artwork: E22, inventario all'inizio del nome file")
+                    help="e18: cartelle SPE_xxx (predefinito); artwork: E22, inventario all'inizio del nome file; "
+                         "archival: E78, 07.3_TreLune_B8.jpg (n° d'ordine all'inizio, segnatura alla fine)")
     ap.add_argument("--rdf", required=True, help="RDF degli oggetti, es. e18.rdf o e22.rdf")
     ap.add_argument("--source", required=True,
                     help='originali: remote rclone ("gdrive:Percorso/Foto") o cartella con le cartelle SPE_xxx')
@@ -282,7 +323,8 @@ def main():
     args = ap.parse_args()
 
     preset = PRESETS[args.preset]
-    ids = read_internal_ids(args.rdf, preset["cls"], preset["id_type"])
+    ids = (read_archival_units(args.rdf) if preset["match"] == "archival"
+           else read_internal_ids(args.rdf, preset["cls"], preset["id_type"]))
     files = list_source(args.source)
     out_img = Path(args.out_images).expanduser()
     manifest_path = out_img / MANIFEST
@@ -295,6 +337,15 @@ def main():
             first, _, rest = relative.partition("/")
             if rest:
                 by_sid.setdefault(first.lower(), []).append((relative, rest, size, modified))
+    elif preset["match"] == "archival":
+        # foto per segnatura e n° d'ordine, alla fine e all'inizio del nome (07.3_TreLune_B8.jpg)
+        known = {sid.lower() for sid in ids.values()}
+        for relative, size, modified in files:
+            key = archival_key_of_filename(PurePosixPath(relative).name)
+            if key and key.lower() in known:
+                by_sid.setdefault(key.lower(), []).append((relative, relative, size, modified))
+            else:
+                unmatched.append(relative)
     else:
         # foto per inventario: il nome del file comincia con l'inventario (d29_fronte.jpg)
         ids_lower = {sid.lower() for sid in ids.values()}
@@ -379,7 +430,7 @@ def main():
         if len(no_folder) > 20:
             print("  ...")
     if unmatched:
-        print(f"\nFoto il cui nome non comincia con un inventario del RDF ({len(unmatched)}): "
+        print(f"\nFoto senza oggetto corrispondente nel RDF ({len(unmatched)}): "
               + ", ".join(unmatched[:20]) + (" ..." if len(unmatched) > 20 else ""))
     known = {sid.lower() for sid in ids.values()} if preset["match"] == "folder" else set()
     orphan = sorted({r.split("/", 1)[0] for r, *_ in files if "/" in r and r.split("/", 1)[0].lower() not in known})
