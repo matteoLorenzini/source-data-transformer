@@ -5,13 +5,13 @@
     xmlns:crm="http://www.cidoc-crm.org/cidoc-crm/"
     xmlns:pico="http://data.cochrane.org/ontologies/pico/"
     xmlns:rs="http://www.researchspace.org/ontology/">
-  <crm:E78_Curated_Holding rdf:about="http://www.lynx.com/resource/archival-unit/B-8/12">
-    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/archival-unit/B-8/12/image/12.1_AlMasso_B8.jpg"/>
-    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/archival-unit/B-8/12/image/12.2_E.coMagnani_B8.jpg"/>
-    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/archival-unit/B-8/12/image/12.3_S.Lorenzo_B8.jpg"/>
-    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/archival-unit/B-8/12/image/12_EnricoMaGNANI_B8.jpg"/>
-  </crm:E78_Curated_Holding>
-  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/archival-unit/B-8/12/image/12.1_AlMasso_B8.jpg">
+  <rdf:Description rdf:about="http://www.lynx.com/resource/archival-component/2">
+    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/archival-component/2/image/12.1_AlMasso_B8.jpg"/>
+    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/archival-component/2/image/12.2_E.coMagnani_B8.jpg"/>
+    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/archival-component/2/image/12.3_S.Lorenzo_B8.jpg"/>
+    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/archival-component/2/image/12_EnricoMaGNANI_B8.jpg"/>
+  </rdf:Description>
+  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/archival-component/2/image/12.1_AlMasso_B8.jpg">
     <rdfs:label>12.1_AlMasso_B8.jpg</rdfs:label>
     <pico:preview>
       <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/12.1_AlMasso_B8.jpg">
@@ -19,7 +19,7 @@
       </rs:EX_File>
     </pico:preview>
   </crm:E36_Visual_Item>
-  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/archival-unit/B-8/12/image/12.2_E.coMagnani_B8.jpg">
+  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/archival-component/2/image/12.2_E.coMagnani_B8.jpg">
     <rdfs:label>12.2_E.coMagnani_B8.jpg</rdfs:label>
     <pico:preview>
       <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/12.2_E.coMagnani_B8.jpg">
@@ -27,7 +27,7 @@
       </rs:EX_File>
     </pico:preview>
   </crm:E36_Visual_Item>
-  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/archival-unit/B-8/12/image/12.3_S.Lorenzo_B8.jpg">
+  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/archival-component/2/image/12.3_S.Lorenzo_B8.jpg">
     <rdfs:label>12.3_S.Lorenzo_B8.jpg</rdfs:label>
     <pico:preview>
       <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/12.3_S.Lorenzo_B8.jpg">
@@ -35,7 +35,7 @@
       </rs:EX_File>
     </pico:preview>
   </crm:E36_Visual_Item>
-  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/archival-unit/B-8/12/image/12_EnricoMaGNANI_B8.jpg">
+  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/archival-component/2/image/12_EnricoMaGNANI_B8.jpg">
     <rdfs:label>12_EnricoMaGNANI_B8.jpg</rdfs:label>
     <pico:preview>
       <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/12_EnricoMaGNANI_B8.jpg">
@@ -43,13 +43,13 @@
       </rs:EX_File>
     </pico:preview>
   </crm:E36_Visual_Item>
-  <crm:E78_Curated_Holding rdf:about="http://www.lynx.com/resource/archival-unit/B-8/7">
-    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/archival-unit/B-8/7/image/07.1_Britannia-1887_B8.jpg"/>
-    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/archival-unit/B-8/7/image/07.2_JamesSpicer-1887_B8.jpg"/>
-    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/archival-unit/B-8/7/image/07.3_TreLune_B8.jpg"/>
-    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/archival-unit/B-8/7/image/07_ImperioBrasil-1860_B8.jpg"/>
-  </crm:E78_Curated_Holding>
-  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/archival-unit/B-8/7/image/07.1_Britannia-1887_B8.jpg">
+  <rdf:Description rdf:about="http://www.lynx.com/resource/archival-component/1">
+    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/archival-component/1/image/07.1_Britannia-1887_B8.jpg"/>
+    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/archival-component/1/image/07.2_JamesSpicer-1887_B8.jpg"/>
+    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/archival-component/1/image/07.3_TreLune_B8.jpg"/>
+    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/archival-component/1/image/07_ImperioBrasil-1860_B8.jpg"/>
+  </rdf:Description>
+  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/archival-component/1/image/07.1_Britannia-1887_B8.jpg">
     <rdfs:label>07.1_Britannia-1887_B8.jpg</rdfs:label>
     <pico:preview>
       <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/07.1_Britannia-1887_B8.jpg">
@@ -57,7 +57,7 @@
       </rs:EX_File>
     </pico:preview>
   </crm:E36_Visual_Item>
-  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/archival-unit/B-8/7/image/07.2_JamesSpicer-1887_B8.jpg">
+  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/archival-component/1/image/07.2_JamesSpicer-1887_B8.jpg">
     <rdfs:label>07.2_JamesSpicer-1887_B8.jpg</rdfs:label>
     <pico:preview>
       <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/07.2_JamesSpicer-1887_B8.jpg">
@@ -65,7 +65,7 @@
       </rs:EX_File>
     </pico:preview>
   </crm:E36_Visual_Item>
-  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/archival-unit/B-8/7/image/07.3_TreLune_B8.jpg">
+  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/archival-component/1/image/07.3_TreLune_B8.jpg">
     <rdfs:label>07.3_TreLune_B8.jpg</rdfs:label>
     <pico:preview>
       <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/07.3_TreLune_B8.jpg">
@@ -73,7 +73,7 @@
       </rs:EX_File>
     </pico:preview>
   </crm:E36_Visual_Item>
-  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/archival-unit/B-8/7/image/07_ImperioBrasil-1860_B8.jpg">
+  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/archival-component/1/image/07_ImperioBrasil-1860_B8.jpg">
     <rdfs:label>07_ImperioBrasil-1860_B8.jpg</rdfs:label>
     <pico:preview>
       <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/07_ImperioBrasil-1860_B8.jpg">
@@ -81,10 +81,10 @@
       </rs:EX_File>
     </pico:preview>
   </crm:E36_Visual_Item>
-  <crm:E78_Curated_Holding rdf:about="http://www.lynx.com/resource/archival-unit/D-119/63">
-    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/archival-unit/D-119/63/image/63_cartegioco-Buja_D119.jpg"/>
-  </crm:E78_Curated_Holding>
-  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/archival-unit/D-119/63/image/63_cartegioco-Buja_D119.jpg">
+  <rdf:Description rdf:about="http://www.lynx.com/resource/archival-component/3">
+    <crm:P138i_has_representation rdf:resource="http://www.lynx.com/resource/archival-component/3/image/63_cartegioco-Buja_D119.jpg"/>
+  </rdf:Description>
+  <crm:E36_Visual_Item rdf:about="http://www.lynx.com/resource/archival-component/3/image/63_cartegioco-Buja_D119.jpg">
     <rdfs:label>63_cartegioco-Buja_D119.jpg</rdfs:label>
     <pico:preview>
       <rs:EX_File rdf:about="http://www.researchspace.org/resource/EX_File/63_cartegioco-Buja_D119.jpg">
