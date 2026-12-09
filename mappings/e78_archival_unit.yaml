@@ -75,7 +75,7 @@ rules:
           args:
             type:
               const: archival-unit
-        label: "'archival unit'"
+        label: "'unità archivistica'"
     # archival unit_138_current_holder: ->P50->E39
     - predicate: crm:P50_has_current_keeper
       entity:
@@ -305,7 +305,7 @@ rules:
           args:
             type:
               const: archival-component
-        label: "'archival component'"
+        label: "'componente'"
     - predicate: crm:P2_has_type
       entity:
         types:
