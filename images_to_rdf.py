@@ -3,7 +3,8 @@
 Copie web delle foto dei reperti (E18) o delle opere (E22) e RDF che le collega,
 per ResearchSpace + digilib.
 
-Unità archivistiche Magnani (E78), foto 07.3_TreLune_B8.jpg (n° d'ordine all'inizio, segnatura in fondo):
+Componenti delle unità archivistiche Magnani (E22 di un'unità E78), foto 07.3_TreLune_B8.jpg
+(n° d'ordine all'inizio, segnatura in fondo; gli URI con ID vengono da e78_archival_unit.rdf):
   python3 images_to_rdf.py --preset archival --rdf e78_archival_unit.rdf --source ~/Scaricati/magnani \
       --out-images ~/lynx_images/web --out-rdf e78_immagini.rdf
 
@@ -78,10 +79,10 @@ PRESETS = {
     "artwork": {"cls": CRM + "E22_Human-Made_Object",
                 "id_type": "http://www.lynx.com/resource/artwork/identifier/inventory-number",
                 "match": "prefix", "shape": "representation"},
-    # unità archivistiche Magnani (E78): <n° ordine>[.<k>]_<descrizione>_<segnatura>.jpg,
-    # es. 07_ImperioBrasil-1860_B8.jpg, 07.3_TreLune_B8.jpg -> sottounità B/8 n. 7
-    "archival": {"cls": CRM + "E78_Curated_Holding", "id_type": None,
-                 "match": "archival", "shape": "representation"},
+    # unità archivistiche Magnani: <n° ordine>[.<k>]_<descrizione>_<segnatura>.jpg, es.
+    # 07.3_TreLune_B8.jpg -> il componente (E22, archival-component/{ID}) n° 7 dell'unità B/8;
+    # senza n° all'inizio (B8_coperta.jpg) -> l'unità (E78, archival-unit/{ID})
+    "archival": {"cls": "", "id_type": None, "match": "archival", "shape": "representation"},
 }
 
 
@@ -125,17 +126,36 @@ def archival_key(unit, order=""):
 
 
 def read_archival_units(rdf_path):
-    """{iri: chiave} delle unità e sottounità: lynx:archival-unit/B-8 e lynx:archival-unit/B-8/7"""
+    """{iri: chiave} delle unità (E78, chiave 'B8') e dei loro componenti (E22, chiave 'B8|7'),
+    dagli URI con ID di e78_archival_unit.rdf: la segnatura è l'rdfs:label dell'unità, il n°
+    d'ordine l'identificatore di tipo order-number del componente"""
     root = ET.parse(rdf_path).getroot()
-    out = {}
+    types, labels, links = {}, {}, {}
     for node in root.iter():
-        iri = node.get(A(RDF, "about")) or ""
-        match = re.search(r"/archival-unit/([^/]+)(?:/([^/]+))?$", iri)
-        if not match:
+        iri = node.get(A(RDF, "about"))
+        if not iri:
             continue
-        kinds = {iri_of_tag(node.tag)} | {c.get(A(RDF, "resource")) for c in node if c.tag == A(RDF, "type")}
-        if CRM + "E78_Curated_Holding" in kinds:
-            out[iri] = archival_key(match.group(1), match.group(2) or "")
+        if node.tag != A(RDF, "Description"):
+            types.setdefault(iri, set()).add(iri_of_tag(node.tag))
+        for prop in node:
+            target = prop.get(A(RDF, "resource")) or next((c.get(A(RDF, "about")) for c in prop), None)
+            if prop.tag == A(RDF, "type") and target:
+                types.setdefault(iri, set()).add(target)
+            elif prop.tag == A(RDFS, "label") and prop.text:
+                labels[iri] = prop.text.strip()
+            elif target:
+                links.setdefault(iri, []).append((prop.tag, target))
+    order_type = "http://www.lynx.com/resource/archival-unit/identifier/order-number"
+    out = {}
+    for iri, kinds in types.items():
+        if CRM + "E78_Curated_Holding" in kinds and labels.get(iri):
+            out[iri] = archival_key(labels[iri])
+        elif CRM + "E22_Human-Made_Object" in kinds:
+            unit = next((t for p, t in links.get(iri, []) if p == A(CRM, "P46i_forms_part_of")), None)
+            order = next((labels.get(t) for p, t in links.get(iri, []) if p == A(CRM, "P1_is_identified_by")
+                          and (A(CRM, "P2_has_type"), order_type) in links.get(t, [])), None)
+            if unit and order and labels.get(unit):
+                out[iri] = archival_key(labels[unit], order)
     return out
 
 
@@ -275,7 +295,7 @@ def id_of_filename(filename, ids_lower):
 def rdf_document(per_object, cls=None, shape="document"):
     """document (E18): oggetto -P70i-> E31_Document -pico:preview-> EX_File
     representation (opere): oggetto -P138i-> E36_Visual_Item -pico:preview-> EX_File (come il template)"""
-    cls = cls or E18
+    cls = E18 if cls is None else cls          # "" -> rdf:Description (unità e componenti insieme)
     prop, kind, part = (("P138i_has_representation", "E36_Visual_Item", "image") if shape == "representation"
                         else ("P70i_is_documented_in", "E31_Document", "document"))
     ns, _, local = cls.rpartition("/")
