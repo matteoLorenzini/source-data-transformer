@@ -524,7 +524,7 @@ Funzionano allo stesso modo ma usano meno fasi.
 | `places` | `raw_data/Places_and_Sites/xml/places_and_sites.xml` (XML già pronto) + luoghi della timeline dell'estrazione di `person` | sources → rdf → places | `e53.yaml` (luoghi E53) + luoghi aggiunti |
 | `scheda_catalogo` | `raw_data/Sperlonga_Project/csv/Scheda_Catalogo/*.csv` | sources → rdf | `e18.yaml` (oggetti E18), `e18_relations.yaml` |
 | `us_sabaudia` | `raw_data/Sabaudia_Project/csv/US/US_data_SAS*.csv` (una esecuzione per file) | sources → rdf | `a8_a2.yaml`, `a8_a2_relations.yaml` |
-| `archival_magnani` | `raw_data/archival_magnani/xlsx/*.xlsx` (un file per unità archivistica, uniti in un solo XML) | sources → prepare (date, immagini) → rdf | `e78_archival_unit.yaml` (unità e sottounità E78, modello SARI) |
+| `archival_magnani` | `raw_data/archival_magnani/xlsx/*.xlsx` (un file per unità archivistica, uniti in un solo XML) | sources → prepare (ID, date) → rdf | `e78_archival_unit.yaml` (unità E78 e componenti E22, modello SARI) |
 
 ```bash
 uv run lynx run artwork
@@ -562,24 +562,27 @@ Per questo `person` va lanciato **prima** di `artwork`. Se `person` non è mai s
 - **Fotografie.** `images: {folder, key: N._inv, element: Immagine}` aggiunge a ogni opera un `<Immagine>` per ogni file della cartella il cui nome inizia con il numero d'inventario (`d29-fronte.JPG`, `d29_.JPG`; maiuscole e minuscole non contano). `e22.yaml` li mappa come `P138i_has_representation → E36_Visual_Item → pico:preview → rs:EX_File → rs:PX_has_file_name`, la stessa forma di `e18_immagini.rdf`, così ResearchSpace mostra l'immagine servita da digilib. Due cose da fare a mano: copiare gli stessi file, con lo stesso nome, nella cartella delle immagini di digilib; ed evitare gli spazi nei nomi dei file (`d29-nota manoscritta.JPG` → `d29-nota_manoscritta.JPG`), che nell'URL servono codificati. Le opere senza immagini sono elencate nel report. La colonna `Fotografia opera` viene usata solo se contiene un nome di file (oggi contiene `#VALUE!`).
 - **Misure.** `P90_has_value` è `xsd:decimal`: `35,5` diventa `35.5`, quindi una ricerca per intervallo funziona senza `REPLACE` nella query. Lo fa il motore dei mapping, con `datatype: xsd:decimal` sul letterale (sezione 9). L'etichetta della dimensione resta il testo originale.
 
-**Archival_magnani.** Ogni file Excel (`ES._Campione_D119_ASMagnani.xlsx`) è un'unità archivistica: in alto la scheda (riga 1 `Unità archivistica - Nuova segnatura: D/119`, riga 2 la descrizione, riga 3 `Vecchia segnatura` e `Cronologia`), poi la tabella delle sottounità (`N° ORDINE`, `SEGNATURA SOTTOUNITÀ`, `CARTIERA`, `DATI CAMPIONE`, `DESCRIZIONE - MOTIVO FILIGRANA`, `NOTE`, `FOTO 1–3`). `archival.xsl` legge questa disposizione (le colonne della tabella per intestazione, non per posizione) e scrive un `<unit>` con le sue `<subunit>`. `e78_archival_unit.yaml` segue i campi SARI dell'*archival unit* (il numero del campo è nei commenti):
+**Archival_magnani.** Ogni file Excel (`ES._Campione_D119_ASMagnani.xlsx`) è un'unità archivistica: in alto la scheda (riga 1 `Unità archivistica - Nuova segnatura: D/119`, riga 2 la descrizione, riga 3 `Vecchia segnatura` e `Cronologia`), poi la tabella dei suoi componenti, uno per riga (`N° ORDINE`, `SEGNATURA SOTTOUNITÀ`, `CARTIERA`, `DATI CAMPIONE`, `DESCRIZIONE - MOTIVO FILIGRANA`, `NOTE`, `FOTO 1–3`). L'unità ha quindi 1:n componenti. `archival.xsl` legge questa disposizione (le colonne della tabella per intestazione, non per posizione) e scrive un `<unit>` con i suoi `<component>`. `e78_archival_unit.yaml` segue i campi SARI dell'*archival unit* (il numero del campo è nei commenti):
 
 | Dato | Campo SARI | Percorso |
 | --- | --- | --- |
-| unità, sottounità | — | `E78_Curated_Holding` (`archival-unit/D-119`, `archival-unit/D-119/63`) |
-| nuova / vecchia segnatura, n° d'ordine, segnatura sottounità | 1, 2 | `P1 → E42 → P190`, tipo `P2 → E55` |
-| livello (unità / sottounità) | 273 | `P128 → E33 → P2 → E55` |
-| descrizione, dati campione, motivo filigrana, note | 188, 190 | `P129i → E33 → P190`, tipo `P2 → E55` |
-| cronologia | 58, 59 | `P108i → E12 → P4 → E52 → P82a / P82b` (`xsd:dateTime`) |
-| cartiera | 60 | `P108i → E12 → P7 → E53` (`paper-mill/s-lorenzo`) |
-| sottounità dell'unità | 287 (e l'inverso) | `P46i → E78`, `P46 → E78` |
-| conservatore | 138 | `P50 → E39` Archivio Storico Magnani |
-| fotografie | 195 | `P138i → E36 → pico:preview → rs:EX_File` |
+| unità | — | `E78_Curated_Holding` (`archival-unit/{ID}`) |
+| componente (riga, N° ORDINE) | 25, 26 | unità `P46 → E22_Human-Made_Object` (`archival-component/{ID}`), tipo `P2 → E55` campione; il componente `P46i →` unità |
+| numero dei componenti | 27 | `P57` (`xsd:integer`) |
+| nuova / vecchia segnatura (unità), N° d'ordine, segnatura sottounità (componente) | 1, 2 | `P1 → E42 → P190`, tipo `P2 → E55` |
+| livello (unità) | 273 | `P128 → E33 → P2 → E55` |
+| descrizione (unità), dati campione, motivo filigrana, note (componente) | 188, 190 | `P129i → E33 → P190`, tipo `P2 → E55` |
+| cronologia (unità) | 58, 59 | `P108i → E12 → P4 → E52 → P82a / P82b` (`xsd:dateTime`) |
+| cartiera (componente) | 60 | `P108i → E12 → P7 → E53` (`paper-mill/s-lorenzo`) |
+| conservatore (unità) | 138 | `P50 → E39` Archivio Storico Magnani |
+| fotografie (componente) | 195 | `P138i → E36 → pico:preview → rs:EX_File` (`images_to_rdf.py --preset archival`) |
 
-Due opzioni del file del dataset servono a questo caso:
+Opzioni del file del dataset usate qui:
 
-- `combine: true` unisce gli XML di tutti i file in uno solo, quindi l'esecuzione produce un solo `e78_archival_unit.rdf` da caricare in ResearchSpace invece di uno per file. Senza `combine`, file con fogli dallo stesso nome (`Foglio1`) vanno in cartelle chiamate anche col nome del file (`ES._Campione_B8_ASMagnani_Foglio1`).
-- `images: {folder, record: subunit, key: Codice}`: le fotografie stanno in una cartella a parte (quelle incollate nelle colonne FOTO dell'Excel non vengono usate). Un file va alla sottounità se il suo nome inizia con il codice della sottounità, la segnatura con `-` al posto di `/`, `_` e il N° d'ordine, seguito da `-`, `_`, `.` o uno spazio: `D-119_63_1.jpg`, `D-119_63-recto.jpg`. Gli stessi file vanno copiati nella cartella delle immagini di digilib.
+- `ids:` dà a ogni unità e a ogni componente un **ID numerico stabile**, salvato in `registries/archival_ids.yaml` (da versionare con i dati). Gli URI sono `archival-unit/{ID}` e `archival-component/{ID}`, non costruiti dalla segnatura o dal N° d'ordine, che diventano identificatori (`E42`): un N° d'ordine si ripete in ogni unità e una segnatura può essere corretta, l'ID resta e tiene i collegamenti del grafo. Un componente è identificato dalla sua unità e dal suo N° d'ordine (`B/8 | 7`); una riga nuova prende il numero successivo, quelle già viste riprendono il loro. Se si corregge una segnatura nel foglio, va corretta anche la chiave nel registro, perché il record tenga il suo ID.
+- `combine: true` unisce gli XML di tutti i file in uno solo, quindi l'esecuzione produce un solo `e78_archival_unit.rdf`. Senza `combine`, file con fogli dallo stesso nome (`Foglio1`) vanno in cartelle chiamate anche col nome del file (`ES._Campione_B8_ASMagnani_Foglio1`).
+
+Le fotografie stanno in una cartella a parte e si chiamano `<N° ordine>[.<n>]_<descrizione>_<segnatura>.jpg` (`07.3_TreLune_B8.jpg` → componente 7 di B/8). Le collega `images_to_rdf.py --preset archival`, che legge gli URI dei componenti da `e78_archival_unit.rdf`, fa le copie per digilib e scrive `e78_immagini.rdf`.
 
 **Places.** Dopo l'RDF dei luoghi e dei siti, la fase 4:
 

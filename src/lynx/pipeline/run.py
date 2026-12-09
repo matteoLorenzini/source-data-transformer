@@ -204,7 +204,7 @@ class DatasetRun:
             if self.dataset.persons or (self.dataset.entities and unit.timeline):
                 heading(f"2 persons [{unit.name}]")
                 self.stage_persons(unit)
-            if self.dataset.person_links or self.dataset.dates or self.dataset.images:
+            if self.dataset.person_links or self.dataset.dates or self.dataset.images or self.dataset.record_ids:
                 heading(f"2 prepare [{unit.name}]")
                 self.stage_prepare(unit)
             heading(f"3 rdf [{unit.name}]")
@@ -485,11 +485,34 @@ class DatasetRun:
         files = self.export_files(entry.dataset, entry.file, out)
         return files if not self.options.dry_run else [out / f"{entry.dataset}_export" / "1_xml" / entry.file]
 
+    def give_record_ids(self, unit: Unit, root) -> None:
+        """ids: a stable numeric <ID> in each record, from the registry (new records get the next number)."""
+
+        config = self.dataset.record_ids
+        path = self.project.registry(config.registry)
+        say(f"   ids: {', '.join(s.record for s in config.records)} <- {path}")
+        if root is None:
+            return
+        from lynx.ingest.record_ids import RecordIds, assign_ids
+
+        registry = RecordIds(path)
+        known = {kind: len(section) for kind, section in registry.ids.items()}
+        counts, missing = assign_ids(root.getroot(), registry, config.records)
+        new = {kind: len(registry.ids.get(kind, {})) - known.get(kind, 0) for kind in counts}
+        if registry.save():
+            say(f"   {path.name}: " + ", ".join(f"{n} new {kind}" for kind, n in new.items() if n))
+        self.report.lines.append(f"Ids [{unit.name}]: " + ", ".join(
+            f"{counts[k]} {k} ({new[k]} new)" for k in counts) + f" — {path}")
+        if missing:
+            warn(self.report, f"{len(missing)} records without a key, no ID: {', '.join(missing[:8])}")
+
     def stage_prepare(self, unit: Unit) -> None:
         """A copy of the main XML for the mapping (2_prepared/<unit>/), with the person ids of the
         person run (person_links), the spans of the datings (dates) and the image files (images)."""
 
         root = None if self.options.dry_run else parse(unit.main_xml)
+        if self.dataset.record_ids:
+            self.give_record_ids(unit, root)
         if self.dataset.person_links:
             self.link_persons(unit, root)
         if self.dataset.dates:

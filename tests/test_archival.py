@@ -37,25 +37,52 @@ def main_xml(workbook: Workbook):
     return apply_stylesheet(worksheet_to_source_xml(workbook.active), stylesheet, "main").getroot()
 
 
-def test_unit_card_and_subunits():
+def test_unit_card_and_components():
     root = main_xml(card_workbook())
     unit = root.find("unit")
-    assert unit.findtext("Codice") == "B-8"
     assert unit.findtext("Segnatura") == "B/8"
     assert unit.findtext("Vecchia_segnatura") == "13.1.1-20, genovesi"
     assert unit.findtext("Cronologia") == "1860-1922"
     assert unit.findtext("Descrizione").startswith("La scatola di cartone")
+    assert unit.findtext("Numero_componenti") == "2"
 
-    first, second = unit.findall("subunit")
+    first, second = unit.findall("component")
     assert first.get("index") == "5"
-    assert first.findtext("Codice") == "B-8_7"
+    assert first.findtext("Numero_ordine") == "7"
     assert first.findtext("Segnatura_sottounita") == "Scaffale 13, Scatola 1, Numero 7"
     assert first.find("Cartiera").get("code") == "s-lorenzo"
     assert first.findtext("Dati_campione") == "Brasile bianca\nfabbricata il 1860"   # line breaks kept
     assert first.findtext("Filigrana") == '"SELLO FIXO"'
     assert first.findtext("Note") == "Contiene anche 1 foglio"
     assert first.find("Altro") is None                                              # FOTO / #VALUE! left out
-    assert second.findtext("Codice") == "B-8_12" and second.find("Segnatura_sottounita") is None
+    assert second.findtext("Numero_ordine") == "12" and second.find("Segnatura_sottounita") is None
+
+
+def test_record_ids_are_stable(tmp_path):
+    from xml.etree.ElementTree import fromstring
+
+    from lynx.ingest.record_ids import RecordIds, RecordSpec, assign_ids
+
+    specs = [RecordSpec("unit", "unit", "Segnatura"),
+             RecordSpec("component", "component", "Numero_ordine", parent="unit")]
+    xml = ("<archive><unit><Segnatura>B/8</Segnatura>{}</unit>"
+           "<unit><Segnatura>D/119</Segnatura><component><Numero_ordine>7</Numero_ordine></component></unit></archive>")
+    rows = "<component><Numero_ordine>7</Numero_ordine></component><component><Numero_ordine>12</Numero_ordine></component>"
+    path = tmp_path / "archival_ids.yaml"
+
+    first = fromstring(xml.format(rows))
+    registry = RecordIds(path)
+    counts, missing = assign_ids(first, registry, specs)
+    registry.save()
+    assert counts == {"unit": 2, "component": 3} and not missing
+    assert [c.findtext("ID") for c in first.iter("component")] == ["1", "2", "3"]   # 7 of D/119 is another one
+
+    # a new row before the others gets the next number; the known ones keep theirs
+    second = fromstring(xml.format("<component><Numero_ordine>3</Numero_ordine></component>" + rows))
+    registry = RecordIds(path)
+    assign_ids(second, registry, specs)
+    assert [c.findtext("ID") for c in second.iter("component")] == ["4", "1", "2", "3"]
+    assert [u.findtext("ID") for u in second.iter("unit")] == ["1", "2"]
 
 
 def test_missing_old_signature():

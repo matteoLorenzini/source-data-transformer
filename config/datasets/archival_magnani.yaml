@@ -1,8 +1,9 @@
-description: Archival units of the Archivio Storico Magnani (one workbook per unit, with its sub-units) -> E78, SARI archival unit model.
+description: Archival units of the Archivio Storico Magnani (one workbook per unit, with its components) -> E78 units and E22 components, SARI archival unit model.
 
 # One workbook per archival unit: ES._Campione_<segnatura>_ASMagnani.xlsx (card of the unit, then a
-# table with one sub-unit per row). archival.xsl reads that layout; e78_archival_unit.yaml maps it
-# to the SARI archival unit fields (identifier, level, description, production, part of, image).
+# table with one component per row, N° ORDINE). archival.xsl reads that layout;
+# e78_archival_unit.yaml maps it to the SARI archival unit fields: the unit (E78) has 1:n
+# components (E22, P46_is_composed_of, archival unit_25).
 sources:
   - ${lynx_dataset}/raw_data/archival_magnani/xlsx/*.xlsx
 stylesheet: xslt/archival.xsl
@@ -16,17 +17,18 @@ combine: true
 format: xml
 publish:     # e.g. ${lynx_dataset}/processed_data/archival_magnani/RDF
 
+# Stable numeric ids, kept in registries/archival_ids.yaml (commit it with the data): the URIs are
+# archival-unit/{ID} and archival-component/{ID}, not built from the signature or the order number.
+# A component is keyed by its unit and its N° ORDINE ("B/8 | 7").
+ids:
+  registry: archival_ids
+  records:
+    - {kind: unit, record: unit, key: Segnatura}
+    - {kind: component, record: component, key: Numero_ordine, parent: unit}
+
 # "Cronologia: 1911-1919" -> begin / end, mapped as E52 P82a / P82b (xsd:dateTime)
 dates:
   elements: [Cronologia]
 
-# Photographs, in a folder of their own (the ones pasted in the FOTO columns of the workbooks are
-# not used): the files whose name starts with the sub-unit code, D-119_63 (signature with "-"
-# for "/", "_", N° ORDINE), followed by -, _, . or a space (D-119_63_1.jpg, D-119_63-recto.jpg),
-# are added to that sub-unit as <Immagine> and mapped as E36 with pico:preview ->
-# rs:PX_has_file_name. The same files go into the digilib image folder of ResearchSpace.
-images:
-  folder: ${lynx_dataset}/raw_data/archival_magnani/images
-  record: subunit
-  key: Codice
-  element: Immagine
+# Photographs: images_to_rdf.py --preset archival (07.3_TreLune_B8.jpg -> component 7 of B/8)
+# writes e78_immagini.rdf and the web copies for digilib.

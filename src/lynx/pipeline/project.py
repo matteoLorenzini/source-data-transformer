@@ -39,6 +39,7 @@ REGISTRY_FILES = {
     "person_reconciliation": "person_reconciliation.yaml",
     "place_reconciliation": "place_reconciliation.yaml",
     "place_ids": "place_ids.yaml",
+    "archival_ids": "archival_ids.yaml",
 }
 FORMATS = {"xml": "rdf", "turtle": "ttl", "trig": "trig", "nt": "nt", "nquads": "nq"}
 MAPPING_INPUTS = {"main", "relations", "entities", "timeline", "persons"}
@@ -217,6 +218,14 @@ class Places:
 
 
 @dataclass
+class RecordIdsConfig:
+    """Stable numeric ids of the records (lynx.ingest.record_ids), kept in a registry."""
+
+    registry: str                  # role in REGISTRY_FILES (archival_ids)
+    records: list                  # lynx.ingest.record_ids.RecordSpec
+
+
+@dataclass
 class Dataset:
     name: str
     file: Path
@@ -235,11 +244,12 @@ class Dataset:
     publish: Path | None
     description: str = ""
     combine: bool = False                    # one XML (and one RDF file per mapping) for all sources
+    record_ids: RecordIdsConfig | None = None  # stable ids of the records (ids:)
     notes: list[str] = field(default_factory=list)
 
 
 DATASET_KEYS = {"description", "sources", "xml_sources", "stylesheet", "sheet", "entities", "persons",
-                "mappings", "places", "person_links", "dates", "images", "format", "publish", "combine"}
+                "mappings", "places", "person_links", "dates", "images", "format", "publish", "combine", "ids"}
 
 
 def load_dataset(project: Project, name: str) -> Dataset:
@@ -329,6 +339,26 @@ def load_dataset(project: Project, name: str) -> Dataset:
             raise ConfigError(f"{where}: images needs folder and key")
         images = Images(project.path(section["folder"]), str(section["key"]),
                         str(section.get("element") or "Immagine"), str(section.get("record") or "row"))
+    record_ids = None
+    if document.get("ids"):
+        from lynx.ingest.record_ids import RecordSpec
+
+        section = document["ids"]
+        check_keys(f"{where} ids", section, {"registry", "records"})
+        role = str(section.get("registry") or "")
+        if role not in REGISTRY_FILES:
+            raise ConfigError(f"{where}: ids.registry must be one of {', '.join(REGISTRY_FILES)}")
+        specs = []
+        for item in section.get("records") or []:
+            check_keys(f"{where} ids.records", item, {"kind", "record", "key", "parent", "element"})
+            if not all(item.get(k) for k in ("kind", "record", "key")):
+                raise ConfigError(f"{where}: each ids record needs kind, record and key")
+            specs.append(RecordSpec(str(item["kind"]), str(item["record"]), str(item["key"]),
+                                    str(item["parent"]) if item.get("parent") else None,
+                                    str(item.get("element") or "ID")))
+        if not specs:
+            raise ConfigError(f"{where}: ids needs records")
+        record_ids = RecordIdsConfig(role, specs)
     rdf_format = str(document.get("format") or "xml")
     if rdf_format not in FORMATS:
         raise ConfigError(f"{where}: format must be one of {', '.join(FORMATS)}")
@@ -342,5 +372,5 @@ def load_dataset(project: Project, name: str) -> Dataset:
         dates=dates, images=images,
         format=rdf_format, publish=project.path(document.get("publish")),
         description=str(document.get("description") or ""),
-        combine=bool(document.get("combine")),
+        combine=bool(document.get("combine")), record_ids=record_ids,
     )

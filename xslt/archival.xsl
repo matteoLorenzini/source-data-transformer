@@ -1,39 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   Archival units of the Archivio Storico Magnani (ES._Campione_<segnatura>_ASMagnani.xlsx):
-  one workbook per archival unit, laid out as a card followed by a table of its sub-units.
+  one workbook per archival unit, laid out as a card followed by a table of its components.
 
     row 1  "Unità archivistica - Nuova segnatura: D/119"
     row 2  physical description of the unit (Cartellina di cartone ... Contiene 1 busta e 62 cc.)
     row 3  "Vecchia segnatura: ..." (column A) and "Cronologia: 1911-1919" (column E)
     row 4  table header: N° ORDINE, SEGNATURA SOTTOUNITÀ, CARTIERA, DATI CAMPIONE,
            DESCRIZIONE - MOTIVO FILIGRANA, NOTE, FOTO 1..3
-    row 5+ one sub-unit per row
+    row 5+ one component per row (N° ORDINE)
 
   The neutral source XML takes row 1 as the column header, so the unit signature is read from
   /source/columns and the table header is found as the row whose first cell is "N° ORDINE".
   Table columns are matched by header text (not position), empty cells and Excel errors
   (#VALUE!, the in-cell photos) are left out.
 
+  The unit has 1:n components. lynx run (ids:) gives each unit and each component a stable
+  numeric <ID> from registries/archival_ids.yaml, used in the URIs instead of the signature or
+  the order number.
+
   main output (mappings/e78_archival_unit.yaml):
 
     <archive>
       <unit>
-        <Codice>D-119</Codice>                  signature for URIs and image names
+        <ID>2</ID>                              added by lynx run (ids)
         <Segnatura>D/119</Segnatura>
         <Vecchia_segnatura>...</Vecchia_segnatura>
         <Descrizione>...</Descrizione>
         <Cronologia>1911-1919</Cronologia>      begin / end added by lynx run (dates)
-        <subunit>
-          <Codice>D-119_63</Codice>             start of the photo file names, D-119_63_1.jpg (images)
-          <Codice_unita>D-119</Codice_unita>
+        <Numero_componenti>1</Numero_componenti>
+        <component index="5">                  index: row of the sheet
+          <ID>3</ID>                            added by lynx run (ids)
           <Numero_ordine>63</Numero_ordine>
           <Segnatura_sottounita>...</Segnatura_sottounita>
           <Cartiera code="s-frediano">S. Frediano</Cartiera>
           <Dati_campione>...</Dati_campione>
           <Filigrana>...</Filigrana>
           <Note>...</Note>
-        </subunit>
+        </component>
       </unit>
     </archive>
 -->
@@ -44,7 +48,7 @@
     <xsl:variable name="lower" select="'abcdefghijklmnopqrstuvwxyzàèéìòù'" />
     <xsl:variable name="upper" select="'ABCDEFGHIJKLMNOPQRSTUVWXYZÀÈÉÌÒÙ'" />
 
-    <!-- the table header row and the sub-unit rows after it -->
+    <!-- the table header row and the component rows after it -->
     <xsl:variable name="header"
         select="(/source/rows/row[starts-with(translate(normalize-space(cell[@index='0']), $lower, $upper), 'N° ORDINE')
                                   or starts-with(translate(normalize-space(cell[@index='0']), $lower, $upper), 'N. ORDINE')])[1]" />
@@ -55,9 +59,6 @@
     <xsl:variable name="title" select="normalize-space(/source/columns/column[@index='0'])" />
     <xsl:variable name="segnatura">
         <xsl:call-template name="after-colon"><xsl:with-param name="text" select="$title" /></xsl:call-template>
-    </xsl:variable>
-    <xsl:variable name="codice">
-        <xsl:call-template name="code"><xsl:with-param name="text" select="$segnatura" /></xsl:call-template>
     </xsl:variable>
 
     <!-- card rows before the table header -->
@@ -75,7 +76,6 @@
         <archive>
             <xsl:if test="string($segnatura)">
                 <unit>
-                    <Codice><xsl:value-of select="$codice" /></Codice>
                     <Segnatura><xsl:value-of select="$segnatura" /></Segnatura>
                     <xsl:for-each select="$card/cell[normalize-space(.)]">
                         <xsl:variable name="text" select="normalize-space(.)" />
@@ -99,19 +99,18 @@
                             </xsl:when>
                         </xsl:choose>
                     </xsl:for-each>
+                    <Numero_componenti><xsl:value-of select="count($data_rows)" /></Numero_componenti>
                     <xsl:for-each select="$data_rows">
-                        <xsl:call-template name="subunit" />
+                        <xsl:call-template name="component" />
                     </xsl:for-each>
                 </unit>
             </xsl:if>
         </archive>
     </xsl:template>
 
-    <xsl:template name="subunit">
+    <xsl:template name="component">
         <xsl:variable name="ordine" select="normalize-space(cell[@index='0'])" />
-        <subunit index="{@index}">
-            <Codice><xsl:value-of select="concat($codice, '_', $ordine)" /></Codice>
-            <Codice_unita><xsl:value-of select="$codice" /></Codice_unita>
+        <component index="{@index}">
             <Numero_ordine><xsl:value-of select="$ordine" /></Numero_ordine>
             <xsl:for-each select="cell[@index != '0'][normalize-space(.) and normalize-space(.) != '#VALUE!']">
                 <xsl:variable name="index" select="@index" />
@@ -147,10 +146,10 @@
                     </xsl:element>
                 </xsl:if>
             </xsl:for-each>
-        </subunit>
+        </component>
     </xsl:template>
 
-    <!-- one CSV line per sub-unit, with the unit fields repeated -->
+    <!-- one CSV line per component, with the unit fields repeated -->
     <xsl:template name="csv-output">
         <csv>
             <row>
@@ -195,9 +194,4 @@
         </xsl:choose>
     </xsl:template>
 
-    <!-- D/119 -> D-119; spaces and other separators -> - -->
-    <xsl:template name="code">
-        <xsl:param name="text" />
-        <xsl:value-of select="translate(normalize-space($text), '/\ .,;:', '-------')" />
-    </xsl:template>
 </xsl:stylesheet>
