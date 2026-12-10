@@ -32,6 +32,9 @@ generators:
   lynx-anno-scavo:
     pattern: stratigraphic-unit/{US_ID}/anno-scavo/{anno}
     prefix: lynx
+  lynx-us-number:
+    pattern: stratigraphic-unit/{US_ID}/us-number
+    prefix: lynx
   lynx-area-struttura:
     pattern: stratigraphic-unit/{US_ID}/area-struttura/{area}
     prefix: lynx
@@ -125,15 +128,25 @@ rules:
           args:
             type:
               const: stratigraphic-unit
-    - predicate: crm:P1_is_identified_by
+    - predicate: crm:P1_is_identified_by      # the US number, one identifier per US
       entity:
         types:
         - crm:E42_Identifier
         uri:
-          generator: UriwithTye
+          generator: lynx-us-number
           args:
-            type:
-              const: us-number
+            US_ID: US_ID/text()
+        label: US_ID/text()
+        additional:
+        - predicate: crm:P2_has_type
+          entity:
+            types:
+            - crm:E55_Type
+            uri:
+              generator: UriwithTye
+              args:
+                type:
+                  const: us-number
   links:
   - range: Unique_ID
     predicate: crm:P1_is_identified_by

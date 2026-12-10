@@ -1,6 +1,7 @@
 # SHACL shapes of the artworks (mappings/e22.yaml): E22 typed lynx:artwork.
 # The E22 of other datasets (archival components, artifacts) are not concerned: each constraint
 # selects the artworks itself. The messages name the column of the spreadsheet.
+# One shape per severity: in SHACL the severity belongs to the shape, not to a single constraint.
 
 @prefix sh:    <http://www.w3.org/ns/shacl#> .
 @prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
@@ -42,15 +43,19 @@ lsh:Artwork a sh:NodeShape ;
               ?id crm:P2_has_type <http://www.lynx.com/resource/artwork/identifier/inventory-number> ;
                   rdfs:label ?value .
               ?other crm:P2_has_type lynx:artwork ;
-                     crm:P1_is_identified_by/crm:P2_has_type <http://www.lynx.com/resource/artwork/identifier/inventory-number> ;
-                     crm:P1_is_identified_by/rdfs:label ?value .
+                     crm:P1_is_identified_by ?otherId .
+              ?otherId crm:P2_has_type <http://www.lynx.com/resource/artwork/identifier/inventory-number> ;
+                       rdfs:label ?value .
               FILTER (?other != $this)
             }
         """ ;
-    ] ;
+    ] .
+
+lsh:ArtworkRecommended a sh:NodeShape ;
+    sh:targetClass crm:E22_Human-Made_Object ;
+    sh:severity sh:Warning ;
     sh:sparql [
         sh:prefixes lsh: ;
-        sh:severity sh:Warning ;
         sh:message "Opera senza autore (colonna «Autore»)."@it ;
         sh:select """
             SELECT $this WHERE {
@@ -61,7 +66,6 @@ lsh:Artwork a sh:NodeShape ;
     ] ;
     sh:sparql [
         sh:prefixes lsh: ;
-        sh:severity sh:Warning ;
         sh:message "Opera senza datazione (colonna «Datazione»)."@it ;
         sh:select """
             SELECT $this WHERE {
@@ -69,10 +73,13 @@ lsh:Artwork a sh:NodeShape ;
               FILTER NOT EXISTS { $this crm:P108i_was_produced_by/crm:P10_falls_within ?period }
             }
         """ ;
-    ] ;
+    ] .
+
+lsh:ArtworkImage a sh:NodeShape ;
+    sh:targetClass crm:E22_Human-Made_Object ;
+    sh:severity sh:Info ;
     sh:sparql [
         sh:prefixes lsh: ;
-        sh:severity sh:Info ;
         sh:message "Opera senza immagine (lancia images_to_rdf.py con il preset artwork)."@it ;
         sh:select """
             SELECT $this WHERE {

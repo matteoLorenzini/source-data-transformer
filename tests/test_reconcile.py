@@ -326,6 +326,7 @@ lynx:prod crm:P14_carried_out_by lynx:person\\/1 .
 def check_shapes(tmp_path: Path):
     from pyshacl import validate
     from rdflib import Graph
+    from rdflib.namespace import RDF, SH
 
     shapes = Graph()
     for path in sorted((Path(__file__).resolve().parents[1] / "shapes").glob("*.ttl")):
@@ -341,8 +342,25 @@ lynx:id a crm:E42_Identifier ; rdfs:label "not-a-qid" ; crm:P2_has_type lynx:wik
     conforms, report, text = validate(data, shacl_graph=shapes, inference="none")
     assert not conforms
     for expected in ("più di un elemento Wikidata", "Data iniziale", "nuova segnatura", "una e una sola unità",
-                     "numero d’ordine", "Valore non valido per un identificativo wikidata", "Persona senza nome"):
+                     "senza numero d’ordine", "Valore non valido per un identificativo wikidata", "Persona senza nome"):
         assert expected in text, expected
+    # severities: a missing chronology is only a warning, a missing image only an info
+    severities = {str(report.value(r, SH.resultMessage)): str(report.value(r, SH.resultSeverity)).rsplit("#", 1)[-1]
+                  for r in report.subjects(RDF.type, SH.ValidationResult)}
+    def severity(fragment: str) -> str:
+        return next(level for message, level in severities.items() if fragment in message)
+
+    assert severity("Cronologia mancante") == "Warning"
+    assert severity("senza immagine") == "Info"
+    assert severity("senza numero d’ordine") == "Violation"
+    # parts of other datasets (P46 between artifacts) are not archival components
+    other = Graph().parse(data=PREFIXES + """
+lynx:a a crm:E22_Human-Made_Object ; crm:P46_is_composed_of lynx:b .
+lynx:b a crm:E22_Human-Made_Object .
+lynx:loc a crm:E53_Place ; rdfs:label "Scaffale 3" .
+""", format="turtle")
+    conforms, _, text = validate(other, shacl_graph=shapes, inference="none")
+    assert conforms and "coordinate" not in text, text
 
 
 def has(module: str) -> bool:

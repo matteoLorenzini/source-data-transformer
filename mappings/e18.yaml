@@ -8,6 +8,8 @@ namespaces:
   sci: http://www.ics.forth.gr/isl/CRMsci/
   lrmoo: http://iflastandards.info/ns/lrm/lrmoo/
 generators:
+  Literal:
+    pattern: '{text}'
   ID_lynx:
     pattern: cultural-heritage-object/{Unique_ID}/identifier/{id}
     prefix: lynx
@@ -242,6 +244,17 @@ rules:
               type:
                 const: technical-diagnostic-feature
   - range: Height
+    when:                       # no dimension for empty cells, "N/A" or "#VALUE!"
+      and:
+      - exists: text()
+      - not:
+          equals:
+          - text()
+          - N/A
+      - not:
+          equals:
+          - text()
+          - '#VALUE!'
     predicate: crm:P43_has_dimension
     entity:
       types:
@@ -262,6 +275,15 @@ rules:
             args:
               type:
                 const: cultural-heritage-object/dimension/height
+      - predicate: crm:P90_has_value
+        entity:
+          types:
+          - rdfs:Literal
+          datatype: xsd:decimal       # "1,8" -> "1.8"^^xsd:decimal
+          uri:
+            generator: Literal
+            args:
+              text: text()
       - predicate: crm:P91_has_unit
         entity:
           types:
@@ -272,6 +294,17 @@ rules:
               type:
                 const: cultural-heritage-object/dimension-unit/cm
   - range: Lenght
+    when:                       # no dimension for empty cells, "N/A" or "#VALUE!"
+      and:
+      - exists: text()
+      - not:
+          equals:
+          - text()
+          - N/A
+      - not:
+          equals:
+          - text()
+          - '#VALUE!'
     predicate: crm:P43_has_dimension
     entity:
       types:
@@ -292,6 +325,15 @@ rules:
             args:
               type:
                 const: cultural-heritage-object/dimension/lenght
+      - predicate: crm:P90_has_value
+        entity:
+          types:
+          - rdfs:Literal
+          datatype: xsd:decimal       # "1,8" -> "1.8"^^xsd:decimal
+          uri:
+            generator: Literal
+            args:
+              text: text()
       - predicate: crm:P91_has_unit
         entity:
           types:
@@ -302,6 +344,17 @@ rules:
               type:
                 const: cultural-heritage-object/dimension-unit/cm
   - range: Depth
+    when:                       # no dimension for empty cells, "N/A" or "#VALUE!"
+      and:
+      - exists: text()
+      - not:
+          equals:
+          - text()
+          - N/A
+      - not:
+          equals:
+          - text()
+          - '#VALUE!'
     predicate: crm:P43_has_dimension
     entity:
       types:
@@ -322,6 +375,15 @@ rules:
             args:
               type:
                 const: cultural-heritage-object/dimension/depth
+      - predicate: crm:P90_has_value
+        entity:
+          types:
+          - rdfs:Literal
+          datatype: xsd:decimal       # "1,8" -> "1.8"^^xsd:decimal
+          uri:
+            generator: Literal
+            args:
+              text: text()
       - predicate: crm:P91_has_unit
         entity:
           types:
@@ -332,6 +394,17 @@ rules:
               type:
                 const: cultural-heritage-object/dimension-unit/cm
   - range: Diameter
+    when:                       # no dimension for empty cells, "N/A" or "#VALUE!"
+      and:
+      - exists: text()
+      - not:
+          equals:
+          - text()
+          - N/A
+      - not:
+          equals:
+          - text()
+          - '#VALUE!'
     predicate: crm:P43_has_dimension
     entity:
       types:
@@ -352,6 +425,15 @@ rules:
             args:
               type:
                 const: cultural-heritage-object/dimension/diameter
+      - predicate: crm:P90_has_value
+        entity:
+          types:
+          - rdfs:Literal
+          datatype: xsd:decimal       # "1,8" -> "1.8"^^xsd:decimal
+          uri:
+            generator: Literal
+            args:
+              text: text()
       - predicate: crm:P91_has_unit
         entity:
           types:

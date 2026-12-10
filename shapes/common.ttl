@@ -67,12 +67,22 @@ lsh:Place a sh:NodeShape ;
         sh:qualifiedValueShape [ sh:pattern "^https?://(sws\\.)?geonames\\.org/" ] ;
         sh:qualifiedMaxCount 1 ;
         sh:message "Luogo collegato a più di un record GeoNames."@it ;
-    ] ;
-    sh:property [
-        sh:path crm:P168_place_is_defined_by ;
-        sh:minCount 1 ;
-        sh:severity sh:Info ;
-        sh:message "Luogo senza coordinate (P168)."@it ;
+    ] .
+
+# Coordinates are expected only for geographic places (place/..., site/...): excavation areas,
+# shelves, boxes and paper mills are E53 too, without coordinates.
+lsh:PlaceCoordinates a sh:NodeShape ;
+    sh:targetClass crm:E53_Place ;
+    sh:severity sh:Info ;
+    sh:sparql [
+        sh:prefixes lsh: ;
+        sh:message "Luogo geografico senza coordinate (P168)."@it ;
+        sh:select """
+            SELECT $this WHERE {
+              FILTER (REGEX(STR($this), "^http://www[.]lynx[.]com/resource/(place|site)/"))
+              FILTER NOT EXISTS { $this crm:P168_place_is_defined_by ?coordinates }
+            }
+        """ ;
     ] .
 
 # --- identifiers ----------------------------------------------------------------------------------
