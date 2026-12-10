@@ -24,7 +24,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-HEADER = """# Ids of the archival units and of their components (written by lynx run, dataset archival_magnani).
+HEADER = """# Ids of the archival units and of their components (written by lynx run, dataset archival_unit).
 # They are part of the RDF URIs (archival-unit/{ID}, archival-component/{ID}): do not change or reuse them.
 # Keys: the unit signature (Nuova segnatura) and, for a component, "<signature> | <N° ORDINE>".
 # When a signature is corrected in the workbook, correct the key here too, so the record keeps its id.

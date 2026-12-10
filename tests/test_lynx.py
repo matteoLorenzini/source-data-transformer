@@ -103,7 +103,7 @@ class ConfigTests(unittest.TestCase):
         project = load_project()
         for name in project.datasets:
             load_dataset(project, name)
-        self.assertEqual(["places", "person", "artwork", "artifacts", "us_sabaudia", "archival_magnani"],
+        self.assertEqual(["places", "person", "artwork", "artifacts", "us_sabaudia", "archival_unit"],
                          project.datasets)
 
 
@@ -312,6 +312,16 @@ persons:
 
 
 class CliTests(unittest.TestCase):
+    def test_archival_unit_dataset_runs_its_mapping(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "archive.xlsx"
+            source.touch()
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                status = lynx_main(["run", "archival_unit", "--source", str(source), "--dry-run"])
+            self.assertEqual(0, status)
+            self.assertIn("archival_unit: dry run", out.getvalue())
+            self.assertIn("map e78_archival_unit.yaml", out.getvalue())
+
     def test_artifacts_dataset_runs_its_catalog_mappings(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "catalog.csv"

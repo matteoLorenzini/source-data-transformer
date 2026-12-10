@@ -52,7 +52,7 @@ The three repositories must sit **next to each other**: `config/lynx.yaml` looks
  5. publish   copy of the RDF to lynx_dataset/processed_data (only on request)
 ```
 
-Each dataset (`places`, `person`, `artwork`, `artifacts`, `us_sabaudia`, `archival_magnani`) is described by a file in `config/datasets/`, which says which sources to read, which XSLT to use, which mappings to apply and which stages are needed. Stages a dataset does not use are skipped.
+Each dataset (`places`, `person`, `artwork`, `artifacts`, `us_sabaudia`, `archival_unit`) is described by a file in `config/datasets/`, which says which sources to read, which XSLT to use, which mappings to apply and which stages are needed. Stages a dataset does not use are skipped.
 
 Three datasets depend on one another, and `lynx run --all` runs them in this order:
 
@@ -524,17 +524,19 @@ They work the same way but use fewer stages.
 | `places` | `raw_data/Places_and_Sites/xml/places_and_sites.xml` (ready-made XML) + places of the extraction timeline of `person` | sources → rdf → places | `e53.yaml` (E53 places) + added places |
 | `artifacts` | `raw_data/Sperlonga_Project/csv/Scheda_Catalogo/Scheda_Catalogo_-_Scheda_Catalogo.csv` | sources → rdf | `e18.yaml` (E18 objects), `e18_relations.yaml` |
 | `us_sabaudia` | `raw_data/Sabaudia_Project/csv/US/US_data_SAS*.csv` (one run per file) | sources → rdf | `a8_a2.yaml`, `a8_a2_relations.yaml` |
-| `archival_magnani` | `raw_data/archival_magnani/xlsx/*.xlsx` (one file per archival unit, combined into a single XML) | sources → prepare (IDs, dates) → rdf | `e78_archival_unit.yaml` (E78 units and E22 components, SARI model) |
+| `archival_unit` | `raw_data/archival_magnani/xlsx/*.xlsx` (one file per archival unit, combined into a single XML) | sources → prepare (IDs, dates) → rdf | `e78_archival_unit.yaml` (E78 units and E22 components, SARI model) |
 
 ```bash
 uv run lynx run artwork
 uv run lynx run places
 uv run lynx run artifacts
 uv run lynx run us_sabaudia
-uv run lynx run archival_magnani
+uv run lynx run archival_unit
 ```
 
 The `artifacts` dataset was previously named `scheda_catalogo`. Its source paths and RDF URIs are unchanged; new runs are written under `<output_dir>/artifacts/`, while earlier runs remain under `<output_dir>/scheda_catalogo/`.
+
+The `archival_unit` dataset was previously named `archival_magnani`. Its source paths and RDF URIs are unchanged; new runs are written under `<output_dir>/archival_unit/`, while earlier runs remain under `<output_dir>/archival_magnani/`. When multiple workbooks are combined, the combined XML is now named `archival_unit.xml`.
 
 **Artwork and authors.** Next to the artworks XML, `xslt/artwork.xsl` also writes the list of authors (`person.xml`), with place and date of birth and death taken from the `Autore` field. The authors become persons of the `person` dataset, which exports the artworks sheet itself (4.4 c). Then, in `artwork`, each `<Autore>` gets the Unique_ID that `person` gave it (from `person_uris.yaml` of the latest `person` run), and `e22.yaml` maps it as `person/{Unique_ID}`: the same IRI as in `e21_persons.rdf`, so artworks and persons are linked. In `artwork.yaml`:
 
@@ -564,7 +566,7 @@ This is why `person` must run **before** `artwork`. If `person` has never been r
 - **Photographs.** `images: {folder, key: N._inv, element: Immagine}` adds to each artwork one `<Immagine>` for each file in the folder whose name starts with the inventory number (`d29-fronte.JPG`, `d29_.JPG`; case does not matter). `e22.yaml` maps them as `P138i_has_representation → E36_Visual_Item → pico:preview → rs:EX_File → rs:PX_has_file_name`, the same shape as `e18_immagini.rdf`, so ResearchSpace shows the image served by digilib. Two things must be done by hand: copy the same files, with the same names, into the digilib image folder; and avoid spaces in file names (`d29-nota manoscritta.JPG` → `d29-nota_manoscritta.JPG`), which must be encoded in the URL. Artworks without images are listed in the report. The `Fotografia opera` column is used only if it contains a file name (today it contains `#VALUE!`).
 - **Measurements.** `P90_has_value` is `xsd:decimal`: `35,5` becomes `35.5`, so a range search works without `REPLACE` in the query. The mapping engine does this, with `datatype: xsd:decimal` on the literal (section 9). The label of the dimension keeps the original text.
 
-**Archival_magnani.** Each Excel file (`ES._Campione_D119_ASMagnani.xlsx`) is one archival unit: at the top the unit's card (row 1 `Unità archivistica - Nuova segnatura: D/119`, row 2 the description, row 3 `Vecchia segnatura` and `Cronologia`), then the table of its components, one per row (`N° ORDINE`, `SEGNATURA SOTTOUNITÀ`, `CARTIERA`, `DATI CAMPIONE`, `DESCRIZIONE - MOTIVO FILIGRANA`, `NOTE`, `FOTO 1–3`). A unit therefore has 1:n components. `archival.xsl` reads this layout (the table columns by header, not by position) and writes a `<unit>` with its `<component>` elements. `e78_archival_unit.yaml` follows the SARI fields of the *archival unit* (the field number is in the comments):
+**Archival_unit.** Each Excel file (`ES._Campione_D119_ASMagnani.xlsx`) is one archival unit: at the top the unit's card (row 1 `Unità archivistica - Nuova segnatura: D/119`, row 2 the description, row 3 `Vecchia segnatura` and `Cronologia`), then the table of its components, one per row (`N° ORDINE`, `SEGNATURA SOTTOUNITÀ`, `CARTIERA`, `DATI CAMPIONE`, `DESCRIZIONE - MOTIVO FILIGRANA`, `NOTE`, `FOTO 1–3`). A unit therefore has 1:n components. `archival.xsl` reads this layout (the table columns by header, not by position) and writes a `<unit>` with its `<component>` elements. `e78_archival_unit.yaml` follows the SARI fields of the *archival unit* (the field number is in the comments):
 
 | Data | SARI field | Path |
 | --- | --- | --- |
@@ -635,7 +637,7 @@ uv run lynx run --all --dry-run     # check
 uv run lynx run --all               # all datasets of config/lynx.yaml, in order
 ```
 
-The order is that of `datasets:` in `config/lynx.yaml`: `places`, `person`, `artwork`, `artifacts`, `us_sabaudia`, `archival_magnani`. `places` comes before `person`, which uses the place URIs; `person` comes before `artwork`, which uses the authors' Unique_IDs.
+The order is that of `datasets:` in `config/lynx.yaml`: `places`, `person`, `artwork`, `artifacts`, `us_sabaudia`, `archival_unit`. `places` comes before `person`, which uses the place URIs; `person` comes before `artwork`, which uses the authors' Unique_IDs.
 
 Options can be combined:
 
