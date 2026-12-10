@@ -80,10 +80,11 @@ class ConfigTests(unittest.TestCase):
                 'sources: ["${data}/catalog.csv"]\nmappings: {e18.yaml: main}\n', encoding="utf-8")
             config = root / "local.yaml"
             config.write_text(
-                f"paths:\n  data: {root}\ndatasets_dir: {datasets}\ndatasets: [artifacts]\n",
+                f"paths:\n  data: {root}\ndatasets_dir: datasets\ndatasets: [artifacts]\n",
                 encoding="utf-8",
             )
-            project = load_project(config)
+            with mock.patch("lynx.pipeline.project.ROOT", root):
+                project = load_project(config)
             dataset = load_dataset(project, "artifacts")
             self.assertEqual(datasets / "artifacts.yaml", dataset.file)
             self.assertEqual([str(root / "catalog.csv")], dataset.sources)
@@ -364,6 +365,11 @@ class CliTests(unittest.TestCase):
             self.assertIn("first: dry run", out.getvalue())
             self.assertIn("second: dry run", out.getvalue())
             self.assertNotIn("extra: dry run", out.getvalue())
+            with contextlib.redirect_stdout(io.StringIO()):
+                status = lynx_main(["--config", str(config), "run", "--all"])
+            self.assertEqual(0, status)
+            for name in ("first", "second"):
+                self.assertTrue((root / "out" / name / "latest" / "3_rdf" / "source" / "e18.rdf").is_file())
 
     def test_stratigraphic_unit_dataset_runs_its_mappings(self):
         with tempfile.TemporaryDirectory() as directory:
