@@ -56,6 +56,9 @@ def results(report_graph, labels) -> list[dict[str, str]]:
             "path": str(path) if isinstance(path, URIRef) else "",      # sequence paths are blank nodes
             "value": str(value or ""),
         })
+    # one row per problem: a value can break several constraints of the same property shape
+    # (e.g. sh:datatype and sh:minExclusive) and give the same message twice
+    rows = list({(r["severity"], r["message"], r["focus"], r["value"]): r for r in rows}.values())
     order = {"errore": 0, "avviso": 1, "info": 2}
     rows.sort(key=lambda r: (order.get(r["severity"], 3), r["message"], r["focus"]))
     return rows
@@ -145,7 +148,8 @@ def run(project, datasets: list[str], shapes_dir: Path = SHAPES_DIR, reconciliat
                                                                                if i[0][0] in SEVERITY.values() else 9, -i[1])):
         lines.append(f"## [{severity}] {message} ({count})")
         for row in [r for r in rows if r["message"] == message and r["severity"] == severity][:EXAMPLES]:
-            lines.append(f"- {row['label'] or row['focus']} ({row['datasets'] or '?'}) {row['focus']}")
+            detail = f" → {row['value']}" if row["value"] and row["value"] != row["focus"] else ""
+            lines.append(f"- {row['label'] or row['focus']} ({row['datasets'] or '?'}) {row['focus']}{detail}")
         lines.append("")
     (out / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines[:next((i for i, l in enumerate(lines) if l.startswith("## ")), len(lines))]))

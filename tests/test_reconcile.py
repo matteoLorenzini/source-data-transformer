@@ -342,7 +342,7 @@ lynx:id a crm:E42_Identifier ; rdfs:label "not-a-qid" ; crm:P2_has_type lynx:wik
     conforms, report, text = validate(data, shacl_graph=shapes, inference="none")
     assert not conforms
     for expected in ("più di un elemento Wikidata", "Data iniziale", "nuova segnatura", "una e una sola unità",
-                     "senza numero d’ordine", "Valore non valido per un identificativo wikidata", "Persona senza nome"):
+                     "Componente senza numero d’ordine", "Valore non valido per un identificativo wikidata", "Persona senza nome"):
         assert expected in text, expected
     # severities: a missing chronology is only a warning, a missing image only an info
     severities = {str(report.value(r, SH.resultMessage)): str(report.value(r, SH.resultSeverity)).rsplit("#", 1)[-1]

@@ -37,7 +37,7 @@ lsh:ArchivalUnit a sh:NodeShape ;
     ] ;
     sh:sparql [
         sh:prefixes lsh: ;
-        sh:message "Il componente {?value} deve far parte di una e una sola unità archivistica: manca il legame P46i verso questa unità."@it ;
+        sh:message "Il componente deve far parte di una e una sola unità archivistica: manca il legame P46i verso questa unità."@it ;
         sh:select """
             SELECT $this ?value WHERE {
               $this crm:P46_is_composed_of ?value .
@@ -47,7 +47,7 @@ lsh:ArchivalUnit a sh:NodeShape ;
     ] ;
     sh:sparql [
         sh:prefixes lsh: ;
-        sh:message "Il componente {?value} non è un E22_Human-Made_Object."@it ;
+        sh:message "Componente che non è un E22_Human-Made_Object."@it ;
         sh:select """
             SELECT $this ?value WHERE {
               $this crm:P46_is_composed_of ?value .
@@ -57,7 +57,7 @@ lsh:ArchivalUnit a sh:NodeShape ;
     ] ;
     sh:sparql [
         sh:prefixes lsh: ;
-        sh:message "Componente {?value} senza numero d’ordine (colonna «N° ORDINE»)."@it ;
+        sh:message "Componente senza numero d’ordine (colonna «N° ORDINE»)."@it ;
         sh:select """
             SELECT $this ?value WHERE {
               $this crm:P46_is_composed_of ?value .
@@ -68,7 +68,7 @@ lsh:ArchivalUnit a sh:NodeShape ;
     ] ;
     sh:sparql [
         sh:prefixes lsh: ;
-        sh:message "Componente {?value} con più di un numero d’ordine (colonna «N° ORDINE»)."@it ;
+        sh:message "Componente con più di un numero d’ordine (colonna «N° ORDINE»)."@it ;
         sh:select """
             SELECT DISTINCT $this ?value WHERE {
               $this crm:P46_is_composed_of ?value .
@@ -141,7 +141,7 @@ lsh:ArchivalComponentImage a sh:NodeShape ;
     sh:severity sh:Info ;
     sh:sparql [
         sh:prefixes lsh: ;
-        sh:message "Componente {?value} senza immagine (lancia images_to_rdf.py con il preset archival)."@it ;
+        sh:message "Componente senza immagine (lancia images_to_rdf.py con il preset archival)."@it ;
         sh:select """
             SELECT $this ?value WHERE {
               $this crm:P46_is_composed_of ?value .
