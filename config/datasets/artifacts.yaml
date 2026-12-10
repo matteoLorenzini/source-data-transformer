@@ -1,4 +1,4 @@
-description: Scheda Catalogo of Sperlonga -> E18 objects and their relations.
+description: Artifacts from the Scheda Catalogo of Sperlonga -> E18 objects and their relations.
 
 sources:
   - ${lynx_dataset}/raw_data/Sperlonga_Project/csv/Scheda_Catalogo/Scheda_Catalogo_-_Scheda_Catalogo.csv

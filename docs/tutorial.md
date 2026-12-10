@@ -52,7 +52,7 @@ The three repositories must sit **next to each other**: `config/lynx.yaml` looks
  5. publish   copy of the RDF to lynx_dataset/processed_data (only on request)
 ```
 
-Each dataset (`places`, `person`, `artwork`, `scheda_catalogo`, `us_sabaudia`) is described by a file in `config/datasets/`, which says which sources to read, which XSLT to use, which mappings to apply and which stages are needed. Stages a dataset does not use are skipped.
+Each dataset (`places`, `person`, `artwork`, `artifacts`, `us_sabaudia`, `archival_magnani`) is described by a file in `config/datasets/`, which says which sources to read, which XSLT to use, which mappings to apply and which stages are needed. Stages a dataset does not use are skipped.
 
 Three datasets depend on one another, and `lynx run --all` runs them in this order:
 
@@ -522,17 +522,19 @@ They work the same way but use fewer stages.
 | --- | --- | --- | --- |
 | `artwork` | `raw_data/artwork_ansaldi/csv/artwork.xlsx` | sources → prepare (authors, dates, images) → rdf | `e22.yaml` (E22 artworks) |
 | `places` | `raw_data/Places_and_Sites/xml/places_and_sites.xml` (ready-made XML) + places of the extraction timeline of `person` | sources → rdf → places | `e53.yaml` (E53 places) + added places |
-| `scheda_catalogo` | `raw_data/Sperlonga_Project/csv/Scheda_Catalogo/*.csv` | sources → rdf | `e18.yaml` (E18 objects), `e18_relations.yaml` |
+| `artifacts` | `raw_data/Sperlonga_Project/csv/Scheda_Catalogo/Scheda_Catalogo_-_Scheda_Catalogo.csv` | sources → rdf | `e18.yaml` (E18 objects), `e18_relations.yaml` |
 | `us_sabaudia` | `raw_data/Sabaudia_Project/csv/US/US_data_SAS*.csv` (one run per file) | sources → rdf | `a8_a2.yaml`, `a8_a2_relations.yaml` |
 | `archival_magnani` | `raw_data/archival_magnani/xlsx/*.xlsx` (one file per archival unit, combined into a single XML) | sources → prepare (IDs, dates) → rdf | `e78_archival_unit.yaml` (E78 units and E22 components, SARI model) |
 
 ```bash
 uv run lynx run artwork
 uv run lynx run places
-uv run lynx run scheda_catalogo
+uv run lynx run artifacts
 uv run lynx run us_sabaudia
 uv run lynx run archival_magnani
 ```
+
+The `artifacts` dataset was previously named `scheda_catalogo`. Its source paths and RDF URIs are unchanged; new runs are written under `<output_dir>/artifacts/`, while earlier runs remain under `<output_dir>/scheda_catalogo/`.
 
 **Artwork and authors.** Next to the artworks XML, `xslt/artwork.xsl` also writes the list of authors (`person.xml`), with place and date of birth and death taken from the `Autore` field. The authors become persons of the `person` dataset, which exports the artworks sheet itself (4.4 c). Then, in `artwork`, each `<Autore>` gets the Unique_ID that `person` gave it (from `person_uris.yaml` of the latest `person` run), and `e22.yaml` maps it as `person/{Unique_ID}`: the same IRI as in `e21_persons.rdf`, so artworks and persons are linked. In `artwork.yaml`:
 
@@ -621,7 +623,7 @@ This is why `places` must run **before** `person`. Result in `4_places/places_an
 
 ```bash
 uv run lynx run artwork --from-xml          # uses the dataset's xml_sources
-uv run lynx run scheda_catalogo --source ../lynx_dataset/raw_data/Sperlonga_Project/xml/Scheda_Catalogo/Scheda_Catalogo_-_Scheda_Catalogo.xml
+uv run lynx run artifacts --source ../lynx_dataset/raw_data/Sperlonga_Project/xml/Scheda_Catalogo/Scheda_Catalogo_-_Scheda_Catalogo.xml
 ```
 
 ---
@@ -633,7 +635,7 @@ uv run lynx run --all --dry-run     # check
 uv run lynx run --all               # all datasets of config/lynx.yaml, in order
 ```
 
-The order is that of `datasets:` in `config/lynx.yaml`: `places`, `person`, `artwork`, `scheda_catalogo`, `us_sabaudia`. `places` comes before `person`, which uses the place URIs; `person` comes before `artwork`, which uses the authors' Unique_IDs.
+The order is that of `datasets:` in `config/lynx.yaml`: `places`, `person`, `artwork`, `artifacts`, `us_sabaudia`, `archival_magnani`. `places` comes before `person`, which uses the place URIs; `person` comes before `artwork`, which uses the authors' Unique_IDs.
 
 Options can be combined:
 

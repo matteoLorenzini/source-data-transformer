@@ -9,7 +9,7 @@
     registries: ${lynx_dataset}/registries   # person ids, authority ids, reconciliation files
     geonames: ~/.cache/geonames/allCountries.txt
     wikidata_contact: ""           # contact sent to Wikidata in the User-Agent
-    datasets: [person, scheda_catalogo, us_sabaudia, places, artwork]   # order of `lynx run --all`
+    datasets: [person, artifacts, us_sabaudia, places, artwork]   # order of `lynx run --all`
 
 ``config/datasets/<name>.yaml`` describes one dataset (see config/datasets/person.yaml).
 

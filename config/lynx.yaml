@@ -25,6 +25,6 @@ datasets:
   - places
   - person
   - artwork
-  - scheda_catalogo
+  - artifacts
   - us_sabaudia
   - archival_magnani

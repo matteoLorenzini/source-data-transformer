@@ -103,7 +103,8 @@ class ConfigTests(unittest.TestCase):
         project = load_project()
         for name in project.datasets:
             load_dataset(project, name)
-        self.assertEqual(["places", "person", "artwork", "scheda_catalogo", "us_sabaudia"], project.datasets)
+        self.assertEqual(["places", "person", "artwork", "artifacts", "us_sabaudia", "archival_magnani"],
+                         project.datasets)
 
 
 class RegistryTests(unittest.TestCase):
@@ -311,6 +312,17 @@ persons:
 
 
 class CliTests(unittest.TestCase):
+    def test_artifacts_dataset_runs_its_catalog_mappings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "catalog.csv"
+            source.write_text("Unique_ID,Project_ID\n1,SPE_1\n", encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                status = lynx_main(["run", "artifacts", "--source", str(source), "--dry-run"])
+            self.assertEqual(0, status)
+            self.assertIn("artifacts: dry run", out.getvalue())
+            self.assertIn("map e18.yaml", out.getvalue())
+            self.assertIn("map e18_relations.yaml", out.getvalue())
+
     def test_list_and_help(self):
         with contextlib.redirect_stdout(io.StringIO()) as out:
             self.assertEqual(0, lynx_main(["list"]))
