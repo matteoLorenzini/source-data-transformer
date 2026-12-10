@@ -206,6 +206,9 @@ tempCodeRunnerFile.py
 # Generated results (default output_dir of config/lynx.yaml)
 /output_data/
 
+# Machine-specific pipeline configuration
+/config/local/
+
 # Ruff stuff:
 .ruff_cache/
 

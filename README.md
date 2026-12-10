@@ -16,6 +16,8 @@ uv sync
 
 Default dataset paths expect `lynx_dataset` alongside this repository; configure paths in [config/lynx.yaml](config/lynx.yaml) as needed. To use `--extract`, also install the separate [entity-extraction project](https://github.com/matteoLorenzini/entity-extraction) and set its path in the same file.
 
+For machine-specific paths and dataset files without changing tracked configuration, see [local configuration](docs/tutorial.md#local-configuration).
+
 ## Commands
 
 Run commands from the repository root:

@@ -32,7 +32,7 @@ work/
 └── entity-extraction/         entity extraction from the texts (GLiNER)
 ```
 
-The three repositories must sit **next to each other**: `config/lynx.yaml` looks for them in `../lynx_dataset` and `../entity-extraction`.
+By default, `config/lynx.yaml` looks for the other repositories in `../lynx_dataset` and `../entity-extraction`. They can be elsewhere: use [local configuration](#local-configuration) to set your own paths.
 
 ### The stages
 
@@ -102,6 +102,37 @@ uv sync
 
 From here on, all `lynx` commands are run inside `source-data-transformer`, with `uv run lynx ...`.
 
+### Local configuration
+
+The shipped configuration uses paths relative to the repository root, not to a particular user's home folder. To keep machine-specific paths and dataset definitions out of Git, create local copies once:
+
+```bash
+mkdir -p config/local
+cp config/lynx.yaml config/local/lynx.yaml
+cp -R config/datasets config/local/datasets
+```
+
+In `config/local/lynx.yaml`, set your own paths and point `datasets_dir` at the local copies:
+
+```yaml
+paths:
+  lynx_dataset: /path/to/your/data
+  entity_extraction: /path/to/your/entity-extraction
+datasets_dir: config/local/datasets
+```
+
+Keep the remaining settings in the copied file. Edit the desired files in `config/local/datasets/` to change individual sources or define additional datasets; add their names to `datasets` in the local project file to include them in `--all`. Cross-dataset references use these local files too. The whole directory is ignored by Git; do not repeat the copy commands over edited files.
+
+Use the local configuration explicitly for every pipeline command:
+
+```bash
+uv run lynx --config config/local/lynx.yaml list
+uv run lynx --config config/local/lynx.yaml run --all --dry-run
+uv run lynx --config config/local/lynx.yaml run person
+```
+
+Omitting `--config` still uses the shipped configuration. Relative paths in either configuration, including `datasets_dir`, are resolved from the repository root; `--source` paths are relative to the current directory. `lynx list` displays resolved absolute paths for the current machine. A missing `datasets_dir` is an error, not a fallback to the shipped files.
+
 On first use two models are downloaded from Hugging Face; they then stay in the cache:
 
 - `urchade/gliner_multi-v2.1`: entity extraction (only with `--extract`);
@@ -122,7 +153,7 @@ The path is set in `config/lynx.yaml` under `geonames:`. Without this file the p
 Wikidata asks clients of the service to identify themselves. In `config/lynx.yaml`:
 
 ```yaml
-wikidata_contact: "matteo-lorenzini@outlook.it"
+wikidata_contact: "your-contact@example.org"
 ```
 
 Alternatively, use the `PERSON_ENRICH_CONTACT` environment variable. Without a contact the repository address is used, but with a contact you get fewer 429 errors (too many requests).
@@ -792,7 +823,7 @@ uv run lynx persons merge --sheet /tmp/xml/Person/Person.xml \
 # 3c. Enrich from GND and Wikidata
 uv run lynx persons enrich --xml /tmp/persons_merged.xml --out /tmp/persons_enriched.xml \
   --authorities $R/person_authorities.yaml \
-  --cache output_data/person/cache/authorities.json --contact matteo-lorenzini@outlook.it
+  --cache output_data/person/cache/authorities.json --contact your-contact@example.org
 
 # 4. XML → RDF: a single timeline, with the E53 places
 uv run lynx map --mapping mappings/e21_persons.yaml --xml /tmp/persons_enriched.xml --out /tmp/e21_persons.rdf

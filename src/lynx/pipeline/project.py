@@ -10,6 +10,7 @@
     geonames: ~/.cache/geonames/allCountries.txt
     wikidata_contact: ""           # contact sent to Wikidata in the User-Agent
     datasets: [person, artifacts, stratigraphic_unit, places, artwork]   # order of `lynx run --all`
+    datasets_dir: config/datasets  # optional alternative directory for dataset files
 
 ``config/datasets/<name>.yaml`` describes one dataset (see config/datasets/person.yaml).
 
@@ -82,6 +83,7 @@ class Project:
     geonames: Path | None
     wikidata_contact: str
     datasets: list[str]
+    datasets_dir: Path = DATASETS_DIR
 
     def expand(self, value: str) -> str:
         def replace(match: re.Match) -> str:
@@ -115,9 +117,9 @@ class Project:
         candidate = Path(name)
         if candidate.suffix in {".yaml", ".yml"} and candidate.is_file():
             return candidate.resolve()
-        path = DATASETS_DIR / f"{name}.yaml"
+        path = self.datasets_dir / f"{name}.yaml"
         if not path.is_file():
-            known = ", ".join(sorted(p.stem for p in DATASETS_DIR.glob("*.yaml")))
+            known = ", ".join(sorted(p.stem for p in self.datasets_dir.glob("*.yaml")))
             raise ConfigError(f"Unknown dataset {name!r}; known: {known}")
         return path
 
@@ -137,7 +139,8 @@ def resolve_path(value: str) -> Path:
 
 def load_project(file: Path = PROJECT_FILE, output_dir: str | None = None) -> Project:
     document = load_yaml(file)
-    check_keys(str(file), document, {"paths", "output_dir", "registries", "geonames", "wikidata_contact", "datasets"})
+    check_keys(str(file), document, {"paths", "output_dir", "registries", "geonames", "wikidata_contact",
+                                     "datasets", "datasets_dir"})
     variables: dict[str, str] = {}
     project = Project(file, variables, ROOT, ROOT, None, "", [])
     for name, value in (document.get("paths") or {}).items():
@@ -150,6 +153,11 @@ def load_project(file: Path = PROJECT_FILE, output_dir: str | None = None) -> Pr
     project.geonames = project.path(document.get("geonames"))
     project.wikidata_contact = str(document.get("wikidata_contact") or "")
     project.datasets = [str(name) for name in document.get("datasets") or []]
+    if "datasets_dir" in document:
+        datasets_dir = project.path(document["datasets_dir"])
+        if datasets_dir is None or not datasets_dir.is_dir():
+            raise ConfigError(f"{file}: dataset directory not found: {datasets_dir}")
+        project.datasets_dir = datasets_dir
     return project
 
 

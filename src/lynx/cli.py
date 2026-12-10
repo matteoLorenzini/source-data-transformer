@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 from typing import Callable
 
-from lynx.paths import CONFIG_DIR, LEGACY_REGISTRIES_DIR, ROOT
+from lynx.paths import LEGACY_REGISTRIES_DIR, ROOT
 from lynx.pipeline.project import PROJECT_FILE, REGISTRY_FILES, ConfigError, load_dataset, load_project
 
 
@@ -117,7 +117,7 @@ def command_list(args: argparse.Namespace) -> int:
     project = load_project(args.config)
     print(f"Output:     {project.output_dir}")
     print(f"Registries: {project.registries}")
-    for name in project.datasets + sorted({p.stem for p in (CONFIG_DIR / 'datasets').glob('*.yaml')} - set(project.datasets)):
+    for name in project.datasets + sorted({p.stem for p in project.datasets_dir.glob('*.yaml')} - set(project.datasets)):
         try:
             dataset = load_dataset(project, name)
         except ConfigError as exc:

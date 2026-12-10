@@ -71,6 +71,32 @@ mappings:
 
 
 class ConfigTests(unittest.TestCase):
+    def test_custom_dataset_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            datasets = root / "datasets"
+            datasets.mkdir()
+            (datasets / "artifacts.yaml").write_text(
+                'sources: ["${data}/catalog.csv"]\nmappings: {e18.yaml: main}\n', encoding="utf-8")
+            config = root / "local.yaml"
+            config.write_text(
+                f"paths:\n  data: {root}\ndatasets_dir: {datasets}\ndatasets: [artifacts]\n",
+                encoding="utf-8",
+            )
+            project = load_project(config)
+            dataset = load_dataset(project, "artifacts")
+            self.assertEqual(datasets / "artifacts.yaml", dataset.file)
+            self.assertEqual([str(root / "catalog.csv")], dataset.sources)
+            with self.assertRaisesRegex(ConfigError, "Unknown dataset"):
+                load_dataset(project, "person")
+
+    def test_missing_custom_dataset_directory_is_an_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / "local.yaml"
+            config.write_text(f"datasets_dir: {directory}/missing\n", encoding="utf-8")
+            with self.assertRaisesRegex(ConfigError, "dataset.*directory"):
+                load_project(config)
+
     def test_variables_and_paths(self):
         with tempfile.TemporaryDirectory() as directory:
             workspace = Workspace(Path(directory), PEOPLE)
@@ -312,6 +338,33 @@ persons:
 
 
 class CliTests(unittest.TestCase):
+    def test_local_configuration_lists_and_runs_multiple_datasets(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            datasets = root / "datasets"
+            datasets.mkdir()
+            source = root / "source.csv"
+            source.write_text("Unique_ID\n1\n", encoding="utf-8")
+            for name in ("first", "second", "extra"):
+                (datasets / f"{name}.yaml").write_text(
+                    f'sources: ["{source}"]\nmappings: {{e18.yaml: main}}\n', encoding="utf-8")
+            config = root / "local.yaml"
+            config.write_text(
+                f"datasets_dir: {datasets}\noutput_dir: {root / 'out'}\ndatasets: [first, second]\n",
+                encoding="utf-8",
+            )
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                status = lynx_main(["--config", str(config), "list"])
+            self.assertEqual(0, status)
+            self.assertIn("extra", out.getvalue())
+            self.assertNotIn("archival_unit", out.getvalue())
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                status = lynx_main(["--config", str(config), "run", "--all", "--dry-run"])
+            self.assertEqual(0, status)
+            self.assertIn("first: dry run", out.getvalue())
+            self.assertIn("second: dry run", out.getvalue())
+            self.assertNotIn("extra: dry run", out.getvalue())
+
     def test_stratigraphic_unit_dataset_runs_its_mappings(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "stratigraphy.csv"
