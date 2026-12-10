@@ -93,17 +93,13 @@ lsh:Identifier a sh:NodeShape ;
         sh:message "Valore non valido per un identificativo {?authority}: {?value}"@it ;
         sh:select """
             SELECT $this ?authority ?value WHERE {
-              VALUES (?type ?authority ?format) {
-                (lynx:wikidata "Wikidata" "^Q[0-9]+$")
-                (lynx:gnd "GND" "^[0-9X-]+$")
-                (lynx:viaf "VIAF" "^[0-9]+$")
-                (lynx:ulan "ULAN" "^[0-9]+$")
-                (lynx:tgn "TGN" "^[0-9]+$")
-                (lynx:geonames "GeoNames" "^[0-9]+$")
-              }
               $this crm:P2_has_type ?type ;
                     rdfs:label ?value .
-              FILTER (!REGEX(STR(?value), ?format))
+              BIND (STRAFTER(STR(?type), "http://www.lynx.com/resource/") AS ?authority)
+              BIND (IF(?authority = "wikidata", "^Q[0-9]+$",
+                    IF(?authority = "gnd", "^[0-9X-]+$",
+                    IF(?authority IN ("viaf", "ulan", "tgn", "geonames"), "^[0-9]+$", ""))) AS ?format)
+              FILTER (?format != "" && !REGEX(STR(?value), ?format))
             }
         """ ;
     ] .
