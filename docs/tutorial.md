@@ -12,7 +12,7 @@ Everything goes through a single command, `lynx`. The individual stages can also
 4. [The full path, step by step (`person` dataset)](#4-the-full-path-step-by-step-person-dataset)
 5. [Review: confirming candidates and making corrections](#5-review-confirming-candidates-and-making-corrections)
 6. [The other datasets](#6-the-other-datasets)
-7. [All together: `lynx run --all`](#7-all-together-lynx-run---all)
+7. [All together: `lynx run --all`](#7-all-together-lynx-run---all) — [7.1 Authorities and validation of the whole graph](#71-authorities-and-validation-of-the-whole-graph)
 8. [Publishing a version in `processed_data`](#8-publishing-a-version-in-processed_data)
 9. [Adding a dataset or a mapping](#9-adding-a-dataset-or-a-mapping)
 10. [Running the stages by hand](#10-running-the-stages-by-hand)
@@ -692,7 +692,60 @@ LYNX_DEBUG=1 uv run lynx run person
 2. If the biographical texts have changed: `uv run lynx run --all --extract`, then `uv run lynx run places person artwork`. The extraction happens inside `person`, that is after `places`: the second round gives the URI to the new places too (the `person` report lists them). If the texts have not changed, `uv run lynx run --all` is enough.
 3. Open the `report.md` files in `output_data/<dataset>/latest/` and check the CSV files (section 5).
 4. Write the decisions in the registries and run the affected datasets again (for places, persons and authors: `uv run lynx run places person artwork`).
-5. When the RDF is right, publish (section 8) and commit `lynx_dataset`: sources, entity cache and timeline, registries, `processed_data`.
+5. Reconcile and validate the whole graph (section 7.1): `uv run lynx reconcile`, review, `uv run lynx validate`.
+6. When the RDF is right, publish (section 8) and commit `lynx_dataset`: sources, entity cache and timeline, registries, `processed_data`.
+
+### 7.1 Authorities and validation of the whole graph
+
+Two commands work on the RDF of the **latest run of every dataset** together, so they apply to any dataset, present or future, without configuring it.
+
+**`lynx reconcile`** links every person (E21) and every place (E53) to Wikidata, and through the Wikidata item to GND, VIAF, ULAN (persons), TGN and GeoNames (places).
+
+```bash
+uv run lynx reconcile --limit 50          # a first trial on 50 new entities
+uv run lynx reconcile                     # everything; --kind person / --kind place, --offline, --no-llm
+```
+
+For each entity, in this order:
+
+1. `authorities.yaml` (registry, see below): an `approved` entry is used as it is, a `rejected` one is skipped;
+2. `person_authorities.yaml` (lynx persons enrich): confirmed ids are taken as approved;
+3. an authority already in the RDF (`owl:sameAs`, or an E42 typed `lynx:wikidata` / `lynx:gnd` ...): approved;
+4. otherwise a Wikidata search. A candidate is **approved** only when it is the single one of the right kind with the same name *and* a fact confirms it: a birth or death year (persons), coordinates within `max_km` (places). A single same-name candidate without that fact is **proposed**. When several candidates remain, the **language model** ranks them using the context (years, places, works, coordinates) and its choice is only **proposed**, with a confidence and a reason.
+
+The model is set in `config/lynx.yaml` (`reconcile.llm`): by default a local model with [Ollama](https://ollama.com), so the data stay on your machine:
+
+```bash
+ollama pull qwen2.5:7b-instruct           # once; then Ollama runs on http://localhost:11434
+```
+
+`provider: openai` uses any OpenAI-compatible API (`url`, `model`, and `api_key_env` with the *name* of the environment variable that holds the key); `provider: none` or `--no-llm` leaves the ambiguous cases to the review only. Answers of Wikidata and of the model are cached in `output_data/reconcile/cache/`: a second run asks nothing new.
+
+Output in `output_data/reconcile/latest/`:
+
+| File | Content |
+|---|---|
+| `reconciliation.rdf` | `owl:sameAs` and E42 identifiers of the **approved** entries (same pattern as `e21_persons.yaml`), plus `owl:sameAs` between local URIs that share a Wikidata item. Load it into ResearchSpace like the other RDF files. |
+| `review.csv` | proposed and ambiguous entities, with the candidates and the reason |
+| `duplicates.csv` | same name, different URIs, no shared authority: possible duplicates between datasets |
+| `report.md` | counts, requests, model calls |
+
+**Review** in `registries/authorities.yaml` (one entry per entity URI): change `status: proposed` to `approved` or `rejected`; to choose another candidate of `review.csv`, write its `wikidata` id and `status: approved`. Run `lynx reconcile` again: the other ids of the chosen item are filled in, and the approved entries go into `reconciliation.rdf`. Approved and rejected entries are never changed by a run. Commit the registry with the data.
+
+**`lynx validate`** checks the same RDF (and the latest `reconciliation.rdf`) with the SHACL shapes of `shapes/`:
+
+```bash
+uv add pyshacl                            # once
+uv run lynx validate                      # or: uv run lynx validate archival_unit artwork
+```
+
+| Shapes | Checks |
+|---|---|
+| `common.ttl` | persons and places have a name and at most one Wikidata / GND / GeoNames link; identifiers have a value and a valid format (Q…, GND, VIAF…); time-spans: begin ≤ end, valid date types; dimensions: positive numbers with a unit |
+| `archival.ttl` | units: signature, level, components, chronology, declared number of components; components: one unit, one order number, no repeated order number, image |
+| `artwork.ttl` | title, inventory number (unique), author, dating, image |
+
+Results go to `output_data/validate/latest/` (`validation.csv`, `report.md`) with messages in Italian that name the spreadsheet column. Severity: *errore* (sh:Violation: the command exits with 1, do not publish), *avviso* (sh:Warning), *info*. To check a new dataset, add a `shapes/<dataset>.ttl`: every file of the folder is used.
 
 ---
 
@@ -702,6 +755,10 @@ LYNX_DEBUG=1 uv run lynx run person
 
 ```bash
 uv run lynx run person --publish ../lynx_dataset/processed_data/Sperlonga_Project/E21/v1.2
+
+uv run lynx reconcile --limit 50                   # persons and places -> Wikidata/GND/VIAF/ULAN/GeoNames (trial)
+uv run lynx reconcile                              # everything; then review registries/authorities.yaml
+uv run lynx validate                               # SHACL checks of the latest runs (exit 1 on errors)
 uv run lynx run places --publish ../lynx_dataset/processed_data/Places_and_Sites/E53/v1.3
 ```
 

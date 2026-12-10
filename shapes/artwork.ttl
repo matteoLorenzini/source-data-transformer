@@ -1,0 +1,83 @@
+# SHACL shapes of the artworks (mappings/e22.yaml): E22 typed lynx:artwork.
+# The E22 of other datasets (archival components, artifacts) are not concerned: each constraint
+# selects the artworks itself. The messages name the column of the spreadsheet.
+
+@prefix sh:    <http://www.w3.org/ns/shacl#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix crm:   <http://www.cidoc-crm.org/cidoc-crm/> .
+@prefix lynx:  <http://www.lynx.com/resource/> .
+@prefix lsh:   <http://www.lynx.com/resource/shape/> .
+
+lsh:Artwork a sh:NodeShape ;
+    sh:targetClass crm:E22_Human-Made_Object ;
+    sh:sparql [
+        sh:prefixes lsh: ;
+        sh:message "Opera senza titolo (colonna «Titolo»)."@it ;
+        sh:select """
+            SELECT $this WHERE {
+              $this crm:P2_has_type lynx:artwork .
+              FILTER NOT EXISTS { $this crm:P1_is_identified_by/crm:P2_has_type lynx:title }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        sh:prefixes lsh: ;
+        sh:message "Opera senza numero di inventario (colonna «N. inv»)."@it ;
+        sh:select """
+            SELECT $this WHERE {
+              $this crm:P2_has_type lynx:artwork .
+              FILTER NOT EXISTS { $this crm:P1_is_identified_by/crm:P2_has_type
+                                  <http://www.lynx.com/resource/artwork/identifier/inventory-number> }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        sh:prefixes lsh: ;
+        sh:message "Numero di inventario {?value} usato da più opere."@it ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this crm:P2_has_type lynx:artwork ;
+                    crm:P1_is_identified_by ?id .
+              ?id crm:P2_has_type <http://www.lynx.com/resource/artwork/identifier/inventory-number> ;
+                  rdfs:label ?value .
+              ?other crm:P2_has_type lynx:artwork ;
+                     crm:P1_is_identified_by/crm:P2_has_type <http://www.lynx.com/resource/artwork/identifier/inventory-number> ;
+                     crm:P1_is_identified_by/rdfs:label ?value .
+              FILTER (?other != $this)
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        sh:prefixes lsh: ;
+        sh:severity sh:Warning ;
+        sh:message "Opera senza autore (colonna «Autore»)."@it ;
+        sh:select """
+            SELECT $this WHERE {
+              $this crm:P2_has_type lynx:artwork .
+              FILTER NOT EXISTS { $this crm:P108i_was_produced_by/crm:P14_carried_out_by ?author }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        sh:prefixes lsh: ;
+        sh:severity sh:Warning ;
+        sh:message "Opera senza datazione (colonna «Datazione»)."@it ;
+        sh:select """
+            SELECT $this WHERE {
+              $this crm:P2_has_type lynx:artwork .
+              FILTER NOT EXISTS { $this crm:P108i_was_produced_by/crm:P10_falls_within ?period }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        sh:prefixes lsh: ;
+        sh:severity sh:Info ;
+        sh:message "Opera senza immagine (lancia images_to_rdf.py con il preset artwork)."@it ;
+        sh:select """
+            SELECT $this WHERE {
+              $this crm:P2_has_type lynx:artwork .
+              FILTER NOT EXISTS { $this crm:P138i_has_representation ?image }
+            }
+        """ ;
+    ] .

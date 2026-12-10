@@ -4,6 +4,8 @@
     lynx run --all                  every dataset of config/lynx.yaml, in order
     lynx list                       datasets, sources, steps and mappings
     lynx registries [--move]        where the registries are (person ids, authority ids, reconciliation)
+    lynx reconcile [datasets]       link every person (E21) and place (E53) to Wikidata, GND, VIAF, ULAN, GeoNames
+    lynx validate [datasets]        check the RDF of the latest runs with the SHACL shapes of shapes/
 
 Single stages (lynx <stage> --help for their options):
 
@@ -74,6 +76,17 @@ def build_parser() -> argparse.ArgumentParser:
     registries = commands.add_parser("registries", help="Where the registries are; --move copies them there.")
     registries.add_argument("--move", action="store_true",
                             help="Copy the registries from their former place (script/config) to the folder set in lynx.yaml (no overwrite).")
+
+    from lynx.reconcile.main import build_parser as reconcile_parser
+    from lynx.validate import build_parser as validate_parser
+
+    for name, make in (("reconcile", reconcile_parser), ("validate", validate_parser)):
+        template = make()
+        sub = commands.add_parser(name, help=template.description.splitlines()[0].split(": ", 1)[-1],
+                                  description=template.description, formatter_class=argparse.RawDescriptionHelpFormatter)
+        for action in template._actions:
+            if action.dest != "help":
+                sub._add_action(action)
 
     for name, help_text in (("export", "Spreadsheet -> XML."),
                             ("map", "XML -> RDF with a YAML mapping."),
@@ -177,6 +190,22 @@ def command_registries(args: argparse.Namespace) -> int:
     return 0
 
 
+def command_reconcile(args: argparse.Namespace) -> int:
+    from lynx.reconcile.main import run
+
+    project = load_project(args.config)
+    return run(project, args.datasets or project.datasets, offline=args.offline, no_llm=args.no_llm,
+               limit=args.limit, kinds=args.kind, fmt=args.format)
+
+
+def command_validate(args: argparse.Namespace) -> int:
+    from lynx.validate import run
+
+    project = load_project(args.config)
+    return run(project, args.datasets or project.datasets, args.shapes.expanduser().resolve(),
+               reconciliation=not args.no_reconciliation)
+
+
 def _run_step(name: str, step: Callable[[list[str]], int], argv: list[str]) -> int:
     """Run a single stage; its --help and errors show `lynx <stage>` as the program name."""
 
@@ -200,7 +229,8 @@ def main(argv: list[str] | None = None) -> int:
         return _run_step(f"lynx persons {argv[1]}", PERSON_STEPS[argv[1]], argv[2:])
     parser = build_parser()
     args = parser.parse_args(argv)
-    commands = {"run": command_run, "list": command_list, "registries": command_registries}
+    commands = {"run": command_run, "list": command_list, "registries": command_registries,
+                "reconcile": command_reconcile, "validate": command_validate}
     if args.command not in commands:
         parser.print_help()
         return 0 if args.command is None else 2

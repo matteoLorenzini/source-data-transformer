@@ -41,6 +41,7 @@ REGISTRY_FILES = {
     "place_reconciliation": "place_reconciliation.yaml",
     "place_ids": "place_ids.yaml",
     "archival_ids": "archival_ids.yaml",
+    "authorities": "authorities.yaml",
 }
 FORMATS = {"xml": "rdf", "turtle": "ttl", "trig": "trig", "nt": "nt", "nquads": "nq"}
 MAPPING_INPUTS = {"main", "relations", "entities", "timeline", "persons"}
@@ -84,6 +85,7 @@ class Project:
     wikidata_contact: str
     datasets: list[str]
     datasets_dir: Path = DATASETS_DIR
+    reconcile: dict[str, Any] = field(default_factory=dict)   # lynx reconcile settings (lynx.reconcile.main)
 
     def expand(self, value: str) -> str:
         def replace(match: re.Match) -> str:
@@ -140,7 +142,7 @@ def resolve_path(value: str) -> Path:
 def load_project(file: Path = PROJECT_FILE, output_dir: str | None = None) -> Project:
     document = load_yaml(file)
     check_keys(str(file), document, {"paths", "output_dir", "registries", "geonames", "wikidata_contact",
-                                     "datasets", "datasets_dir"})
+                                     "datasets", "datasets_dir", "reconcile"})
     variables: dict[str, str] = {}
     project = Project(file, variables, ROOT, ROOT, None, "", [])
     for name, value in (document.get("paths") or {}).items():
@@ -153,6 +155,10 @@ def load_project(file: Path = PROJECT_FILE, output_dir: str | None = None) -> Pr
     project.geonames = project.path(document.get("geonames"))
     project.wikidata_contact = str(document.get("wikidata_contact") or "")
     project.datasets = [str(name) for name in document.get("datasets") or []]
+    reconcile = document.get("reconcile") or {}
+    if not isinstance(reconcile, dict):
+        raise ConfigError(f"{file}: reconcile must be a mapping")
+    project.reconcile = reconcile
     if "datasets_dir" in document:
         datasets_dir = project.path(document["datasets_dir"])
         if datasets_dir is None or not datasets_dir.is_dir():

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import tempfile
+import unittest
 from pathlib import Path
 
 from openpyxl import Workbook
@@ -37,7 +39,7 @@ def main_xml(workbook: Workbook):
     return apply_stylesheet(worksheet_to_source_xml(workbook.active), stylesheet, "main").getroot()
 
 
-def test_unit_card_and_components():
+def check_unit_card_and_components():
     root = main_xml(card_workbook())
     unit = root.find("unit")
     assert unit.findtext("Segnatura") == "B/8"
@@ -58,7 +60,7 @@ def test_unit_card_and_components():
     assert second.findtext("Numero_ordine") == "12" and second.find("Segnatura_sottounita") is None
 
 
-def test_record_ids_are_stable(tmp_path):
+def check_record_ids_are_stable(tmp_path: Path):
     from xml.etree.ElementTree import fromstring
 
     from lynx.ingest.record_ids import RecordIds, RecordSpec, assign_ids
@@ -85,7 +87,23 @@ def test_record_ids_are_stable(tmp_path):
     assert [u.findtext("ID") for u in second.iter("unit")] == ["1", "2"]
 
 
-def test_missing_old_signature():
+def check_missing_old_signature():
     workbook = card_workbook()
     workbook.active["A3"] = "Vecchia segnatura: non presente"
     assert main_xml(workbook).find("unit/Vecchia_segnatura") is None
+
+
+class ArchivalTests(unittest.TestCase):
+    def test_unit_card_and_components(self):
+        check_unit_card_and_components()
+
+    def test_record_ids_are_stable(self):
+        with tempfile.TemporaryDirectory() as folder:
+            check_record_ids_are_stable(Path(folder))
+
+    def test_missing_old_signature(self):
+        check_missing_old_signature()
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -29,6 +29,8 @@ uv run lynx run --all                    # run all configured datasets
 uv run lynx run person --extract         # invoke external entity extraction first
 uv run lynx run person --offline         # skip GND/Wikidata network requests
 uv run lynx run --all --dry-run          # preview stages
+uv run lynx reconcile                    # link all persons and places to Wikidata, GND, VIAF, ULAN, GeoNames
+uv run lynx validate                     # SHACL checks of the latest runs (shapes/)
 uv run lynx --help                       # list commands
 uv run lynx run --help                   # list run options
 ```

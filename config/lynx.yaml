@@ -29,3 +29,18 @@ datasets:
   - artifacts
   - stratigraphic_unit
   - archival_unit
+
+# lynx reconcile: every person (E21) and place (E53) of the latest runs -> Wikidata (+ GND, VIAF,
+# ULAN, TGN, GeoNames from the Wikidata item). Registry: authorities.yaml in the registries folder.
+# Ambiguous cases are ranked by a language model and only proposed (status: proposed) for review.
+reconcile:
+  kinds: [person, place]
+  languages: [it, en]
+  max_km: 25                 # places: same place if closer than this
+  year_tolerance: 1          # persons: birth / death years may differ by this much
+  accept_name_only: false    # true: accept a single same-name candidate without years / coordinates
+  llm:
+    provider: ollama         # ollama (local) | openai (any OpenAI-compatible API) | none
+    model: qwen2.5:7b-instruct
+    url: http://localhost:11434
+    api_key_env: ""          # openai: name of the environment variable holding the key (never the key itself)

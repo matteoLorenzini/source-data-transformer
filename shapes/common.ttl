@@ -1,0 +1,144 @@
+# SHACL shapes valid for every dataset: persons, places, identifiers, dates, dimensions,
+# authority links (lynx reconcile). Messages in Italian: they end up in the validation report.
+#
+# Severity: sh:Violation blocks the publication (lynx validate exits with 1),
+#           sh:Warning and sh:Info are only reported.
+
+@prefix sh:    <http://www.w3.org/ns/shacl#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix crm:   <http://www.cidoc-crm.org/cidoc-crm/> .
+@prefix lynx:  <http://www.lynx.com/resource/> .
+@prefix lsh:   <http://www.lynx.com/resource/shape/> .
+
+lsh: sh:declare [ sh:prefix "crm" ; sh:namespace "http://www.cidoc-crm.org/cidoc-crm/"^^xsd:anyURI ] ,
+                [ sh:prefix "lynx" ; sh:namespace "http://www.lynx.com/resource/"^^xsd:anyURI ] ,
+                [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] ,
+                [ sh:prefix "owl" ; sh:namespace "http://www.w3.org/2002/07/owl#"^^xsd:anyURI ] ,
+                [ sh:prefix "xsd" ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] .
+
+# --- persons and places ---------------------------------------------------------------------------
+
+lsh:Named a sh:NodeShape ;
+    rdfs:comment "A name: rdfs:label or an appellation (P1)." ;
+    sh:or ( [ sh:path rdfs:label ; sh:minCount 1 ]
+            [ sh:path crm:P1_is_identified_by ; sh:minCount 1 ] ) .
+
+lsh:Person a sh:NodeShape ;
+    sh:targetClass crm:E21_Person ;
+    sh:node lsh:Named ;
+    sh:message "Persona senza nome: manca rdfs:label e manca un appellativo (P1)."@it ;
+    sh:property [
+        sh:path owl:sameAs ;
+        sh:nodeKind sh:IRI ;
+        sh:message "owl:sameAs deve puntare a un IRI."@it ;
+    ] ;
+    sh:property [
+        sh:path owl:sameAs ;
+        sh:qualifiedValueShape [ sh:pattern "^http://www\\.wikidata\\.org/entity/Q[0-9]+$" ] ;
+        sh:qualifiedMaxCount 1 ;
+        sh:message "Persona collegata a più di un elemento Wikidata: controlla authorities.yaml."@it ;
+    ] ;
+    sh:property [
+        sh:path owl:sameAs ;
+        sh:qualifiedValueShape [ sh:pattern "^https://d-nb\\.info/gnd/" ] ;
+        sh:qualifiedMaxCount 1 ;
+        sh:message "Persona collegata a più di un record GND."@it ;
+    ] .
+
+lsh:Place a sh:NodeShape ;
+    sh:targetClass crm:E53_Place ;
+    sh:node lsh:Named ;
+    sh:message "Luogo senza nome: manca rdfs:label e manca un appellativo (P1)."@it ;
+    sh:property [
+        sh:path owl:sameAs ;
+        sh:nodeKind sh:IRI ;
+        sh:message "owl:sameAs deve puntare a un IRI."@it ;
+    ] ;
+    sh:property [
+        sh:path owl:sameAs ;
+        sh:qualifiedValueShape [ sh:pattern "^http://www\\.wikidata\\.org/entity/Q[0-9]+$" ] ;
+        sh:qualifiedMaxCount 1 ;
+        sh:message "Luogo collegato a più di un elemento Wikidata: controlla authorities.yaml."@it ;
+    ] ;
+    sh:property [
+        sh:path owl:sameAs ;
+        sh:qualifiedValueShape [ sh:pattern "^https?://(sws\\.)?geonames\\.org/" ] ;
+        sh:qualifiedMaxCount 1 ;
+        sh:message "Luogo collegato a più di un record GeoNames."@it ;
+    ] ;
+    sh:property [
+        sh:path crm:P168_place_is_defined_by ;
+        sh:minCount 1 ;
+        sh:severity sh:Info ;
+        sh:message "Luogo senza coordinate (P168)."@it ;
+    ] .
+
+# --- identifiers ----------------------------------------------------------------------------------
+
+lsh:Identifier a sh:NodeShape ;
+    sh:targetClass crm:E42_Identifier ;
+    sh:or ( [ sh:path rdfs:label ; sh:minCount 1 ]
+            [ sh:path crm:P190_has_symbolic_content ; sh:minCount 1 ] ) ;
+    sh:message "Identificativo senza valore (rdfs:label o P190)."@it ;
+    sh:property [
+        sh:path crm:P2_has_type ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message "Identificativo senza tipo (P2)."@it ;
+    ] ;
+    sh:sparql [
+        sh:prefixes lsh: ;
+        sh:message "Valore non valido per un identificativo {?authority}: {?value}"@it ;
+        sh:select """
+            SELECT $this ?authority ?value WHERE {
+              VALUES (?type ?authority ?format) {
+                (lynx:wikidata "Wikidata" "^Q[0-9]+$")
+                (lynx:gnd "GND" "^[0-9X-]+$")
+                (lynx:viaf "VIAF" "^[0-9]+$")
+                (lynx:ulan "ULAN" "^[0-9]+$")
+                (lynx:tgn "TGN" "^[0-9]+$")
+                (lynx:geonames "GeoNames" "^[0-9]+$")
+              }
+              $this crm:P2_has_type ?type ;
+                    rdfs:label ?value .
+              FILTER (!REGEX(STR(?value), ?format))
+            }
+        """ ;
+    ] .
+
+# --- dates and dimensions -------------------------------------------------------------------------
+
+lsh:TimeSpan a sh:NodeShape ;
+    sh:targetClass crm:E52_Time-Span ;
+    sh:property [
+        sh:path crm:P82a_begin_of_the_begin ;
+        sh:maxCount 1 ;
+        sh:or ( [ sh:datatype xsd:dateTime ] [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] ) ;
+        sh:lessThanOrEquals crm:P82b_end_of_the_end ;
+        sh:message "Data iniziale non valida o successiva alla data finale."@it ;
+    ] ;
+    sh:property [
+        sh:path crm:P82b_end_of_the_end ;
+        sh:maxCount 1 ;
+        sh:or ( [ sh:datatype xsd:dateTime ] [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] ) ;
+        sh:message "Data finale non valida (attesa xsd:dateTime, xsd:date o xsd:gYear)."@it ;
+    ] .
+
+lsh:Dimension a sh:NodeShape ;
+    sh:targetClass crm:E54_Dimension ;
+    sh:property [
+        sh:path crm:P90_has_value ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minExclusive 0 ;
+        sh:message "Misura mancante, non numerica o non positiva (P90)."@it ;
+    ] ;
+    sh:property [
+        sh:path crm:P91_has_unit ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message "Misura senza unità di misura (P91)."@it ;
+    ] .
