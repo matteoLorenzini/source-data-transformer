@@ -33,4 +33,4 @@ uv run lynx run --help                   # list run options
 
 Individual stages are available through `lynx export`, `lynx persons reconcile`, `lynx persons merge`, `lynx persons enrich`, `lynx map`, and `lynx places`; use `--help` after a stage for its options.
 
-For the full transformation process, see the [wiki](https://github.com/matteoLorenzini/source-data-transformer/wiki/Transformation-Reference) and the [Italian tutorial](docs/tutorial.md).
+For the methodology and full transformation process, see the [wiki](https://github.com/matteoLorenzini/source-data-transformer/wiki) and the [Italian tutorial](docs/tutorial.md).
