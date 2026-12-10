@@ -87,7 +87,11 @@ lsh:Identifier a sh:NodeShape ;
         sh:minCount 1 ;
         sh:severity sh:Warning ;
         sh:message "Identificativo senza tipo (P2)."@it ;
-    ] ;
+    ] .
+
+# Separate shape: a shape-level sh:message would also be attached to the results of sh:sparql.
+lsh:IdentifierFormat a sh:NodeShape ;
+    sh:targetClass crm:E42_Identifier ;
     sh:sparql [
         sh:prefixes lsh: ;
         sh:message "Valore non valido per un identificativo {?authority}: {?value}"@it ;
