@@ -39,6 +39,10 @@ reconcile:
   max_km: 25                 # places: same place if closer than this
   year_tolerance: 1          # persons: birth / death years may differ by this much
   accept_name_only: false    # true: accept a single same-name candidate without years / coordinates
+  include:                   # regular expressions on the URI: only matching entities are reconciled
+    person: ['.']
+    place: ['^http://www\.lynx\.com/resource/(place|site)/']   # geographic places only: not excavation
+                                                                 # areas, shelves, boxes, paper mills
   llm:
     provider: ollama         # ollama (local) | openai (any OpenAI-compatible API) | none
     model: qwen2.5:7b-instruct

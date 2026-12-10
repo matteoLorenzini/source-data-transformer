@@ -1,4 +1,4 @@
-"""``lynx reconcile``: link every person and place of the graph to Wikidata and its authorities.
+r"""``lynx reconcile``: link every person and place of the graph to Wikidata and its authorities.
 
 Settings in config/lynx.yaml (all optional)::
 
@@ -8,6 +8,9 @@ Settings in config/lynx.yaml (all optional)::
       max_km: 25                   # places: same place if closer than this
       year_tolerance: 1            # persons: years may differ by this much
       accept_name_only: false      # accept a single same-name candidate without years / coordinates
+      include:                     # regular expressions on the URI: only matching entities are reconciled
+        person: ['.']
+        place: ['^http://www\.lynx\.com/resource/(place|site)/']   # not excavation areas, shelves, paper mills
       llm:
         provider: ollama           # ollama | openai (any OpenAI-compatible API) | none
         model: qwen2.5:7b-instruct
@@ -24,6 +27,7 @@ from __future__ import annotations
 import argparse
 import csv
 import logging
+import re
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -40,7 +44,10 @@ from lynx.reconcile.registry import AuthorityFile, person_registry_ids
 LOGGER = logging.getLogger(__name__)
 REVIEW_FIELDS = ("uri", "kind", "datasets", "entity", "status", "wikidata", "method", "confidence", "reason", "candidates")
 DUPLICATE_FIELDS = ("kind", "name", "uris", "datasets")
-SETTING_KEYS = {"kinds", "languages", "max_km", "year_tolerance", "accept_name_only", "llm"}
+SETTING_KEYS = {"kinds", "languages", "max_km", "year_tolerance", "accept_name_only", "include", "llm"}
+# Geographic places only: the other E53 are excavation areas (stratigraphic-unit/...), shelves and boxes
+# (location/..., .../shelf-location/...), paper mills, which have no Wikidata item.
+DEFAULT_INCLUDE = {"person": ["."], "place": [r"^http://www\.lynx\.com/resource/(place|site)/"]}
 LLM_KEYS = {"provider", "model", "url", "api_key_env", "timeout"}
 
 
@@ -48,6 +55,7 @@ LLM_KEYS = {"provider", "model", "url", "api_key_env", "timeout"}
 class Settings:
     kinds: list[str] = field(default_factory=lambda: list(KINDS))
     languages: list[str] = field(default_factory=lambda: ["it", "en"])
+    include: dict[str, list[str]] = field(default_factory=lambda: {k: list(v) for k, v in DEFAULT_INCLUDE.items()})
     rules: Rules = field(default_factory=Rules)
     llm: LlmSettings = field(default_factory=LlmSettings)
 
@@ -62,6 +70,16 @@ def load_settings(document: dict[str, Any] | None) -> Settings:
             raise ConfigError(f"lynx.yaml reconcile.kinds: use {', '.join(KINDS)}")
     if "languages" in document:
         settings.languages = [str(l) for l in document["languages"]]
+    include = document.get("include") or {}
+    check_keys("lynx.yaml reconcile.include", include, set(KINDS))
+    for kind, patterns in include.items():
+        patterns = [patterns] if isinstance(patterns, str) else [str(p) for p in patterns or []]
+        for pattern in patterns:
+            try:
+                re.compile(pattern)
+            except re.error as exc:
+                raise ConfigError(f"lynx.yaml reconcile.include.{kind}: {pattern!r}: {exc}") from exc
+        settings.include[kind] = patterns
     for key in ("max_km", "year_tolerance", "accept_name_only"):
         if key in document:
             setattr(settings.rules, key, type(getattr(settings.rules, key))(document[key]))
@@ -141,7 +159,8 @@ class Reconciler:
             elif ranking is not None:
                 decision.reason = f"{decision.reason}; modello: nessuno ({ranking.reason})".strip("; ")
         self.registry.record(entity, decision)
-        self.counts[{APPROVED: "approved (new)", PROPOSED: "proposed"}.get(decision.status, decision.method)] += 1
+        self.counts[{APPROVED: "approved (new)", PROPOSED: "proposed"}.get(decision.status)
+                    or {"none": "no candidate", "ambiguous": "ambiguous (in review.csv)"}.get(decision.method, decision.method)] += 1
         return Outcome(entity, decision)
 
 
@@ -188,6 +207,10 @@ def write_csv(path: Path, fields: tuple[str, ...], rows: list[dict[str, str]]) -
         writer.writerows(rows)
 
 
+def included(entity: Entity, include: dict[str, list[str]]) -> bool:
+    return any(re.search(pattern, entity.uri) for pattern in include.get(entity.kind, []))
+
+
 def run(project: Project, datasets: list[str], offline: bool = False, no_llm: bool = False,
         limit: int | None = None, kinds: list[str] | None = None, fmt: str = "xml") -> int:
     from lynx.persons.enrich import Http
@@ -204,7 +227,10 @@ def run(project: Project, datasets: list[str], offline: bool = False, no_llm: bo
     print(f"Reading {len(files)} RDF files of {len({d for d, _ in files})} datasets...")
     entities, _ = collect(files)
     entities = [e for e in entities if e.kind in kinds]
-    print(f"{sum(e.kind == 'person' for e in entities)} persons, {sum(e.kind == 'place' for e in entities)} places")
+    left_out = Counter(e.kind for e in entities if not included(e, settings.include))
+    entities = [e for e in entities if included(e, settings.include)]
+    print(f"{sum(e.kind == 'person' for e in entities)} persons, {sum(e.kind == 'place' for e in entities)} places"
+          + (f" ({', '.join(f'{n} {k}s' for k, n in sorted(left_out.items()))} left out by reconcile.include)" if left_out else ""))
 
     root = project.output_dir / "reconcile"
     cache = root / "cache"
@@ -249,7 +275,9 @@ def run(project: Project, datasets: list[str], offline: bool = False, no_llm: bo
 
     lines = [f"# lynx reconcile {run_dir.name}", "",
              f"Datasets: {', '.join(sorted({d for d, _ in files}))}",
-             f"Entities: {len(entities)}", ""]
+             f"Entities: {len(entities)}"
+             + (f" ({', '.join(f'{n} {k}s' for k, n in sorted(left_out.items()))} left out by reconcile.include)"
+                if left_out else ""), ""]
     lines += [f"- {name}: {count}" for name, count in sorted(reconciler.counts.items())]
     lines += ["", f"reconciliation.{suffix}: {triples} triples",
               f"Local URIs linked by a shared Wikidata item: {sum(len(u) for u in groups.values())} in {len(groups)} groups",

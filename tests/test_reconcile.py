@@ -237,6 +237,32 @@ def check_duplicates_without_shared_authority(tmp_path: Path):
     assert len(rows) == 1 and rows[0]["datasets"] == "archival_unit person"
 
 
+def check_include_keeps_geographic_places():
+    from lynx.reconcile.main import included
+
+    include = load_settings({}).include
+    base = "http://www.lynx.com/resource/"
+    assert included(Entity(base + "place/rome", PLACE), include)
+    assert included(Entity(base + "site/villa-di-tiberio", PLACE), include)
+    for local in ("stratigraphic-unit/12/saggio/A", "location/rack/3", "paper-mill/s-lorenzo",
+                  "cultural-heritage-object/SPE_1/shelf-location/4"):
+        assert not included(Entity(base + local, PLACE), include), local
+    assert included(Entity(base + "person/1", PERSON), include)
+    custom = load_settings({"include": {"place": "paper-mill/"}}).include
+    assert included(Entity(base + "paper-mill/s-lorenzo", PLACE), custom)
+
+
+def check_rdf_files_skip_plain_xml(tmp_path: Path):
+    from lynx.reconcile.collect import rdf_files
+
+    stage = tmp_path / "places" / "run" / "4_places" / "unit"
+    stage.mkdir(parents=True)
+    for name in ("e53_with_places.rdf", "places.xml", "e53.ttl"):
+        (stage / name).write_text("", encoding="utf-8")
+    (tmp_path / "places" / "latest").symlink_to("run", target_is_directory=True)
+    assert sorted(p.name for _, p in rdf_files(tmp_path, ["places"])) == ["e53.ttl", "e53_with_places.rdf"]
+
+
 def check_settings():
     settings = load_settings({"max_km": 10, "llm": {"provider": "none"}, "kinds": ["place"]})
     assert settings.rules.max_km == 10.0 and settings.llm.provider == "none" and settings.kinds == ["place"]
@@ -328,6 +354,14 @@ def has(module: str) -> bool:
 
 
 class ReconcileTests(unittest.TestCase):
+    def test_include_keeps_geographic_places(self):
+        check_include_keeps_geographic_places()
+
+    @unittest.skipUnless(has("rdflib"), "rdflib not installed")
+    def test_rdf_files_skip_plain_xml(self):
+        with tempfile.TemporaryDirectory() as folder:
+            check_rdf_files_skip_plain_xml(Path(folder))
+
     def test_points_and_authority_uris(self):
         check_points_and_authority_uris()
 

@@ -14,7 +14,8 @@ LOGGER = logging.getLogger(__name__)
 CRM = Namespace("http://www.cidoc-crm.org/cidoc-crm/")
 GEO = Namespace("http://www.opengis.net/ont/geosparql#")
 LYNX = "http://www.lynx.com/resource/"
-RDF_SUFFIXES = {".rdf": "xml", ".xml": "xml", ".ttl": "turtle", ".nt": "nt", ".trig": "trig", ".nq": "nquads"}
+# Only RDF suffixes: the stage folders also hold plain XML exports (.xml), which are not RDF.
+RDF_SUFFIXES = {".rdf": "xml", ".owl": "xml", ".ttl": "turtle", ".nt": "nt", ".trig": "trig", ".nq": "nquads"}
 STAGES = ("3_rdf", "4_places")
 KIND_CLASSES = {PERSON: CRM.E21_Person, PLACE: CRM.E53_Place}
 MAX_CONTEXT = 5

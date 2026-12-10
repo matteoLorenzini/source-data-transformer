@@ -87,8 +87,14 @@ def run(project, datasets: list[str], shapes_dir: Path = SHAPES_DIR, reconciliat
 
     data = Graph()
     found_in: dict[str, set[str]] = {}
+    skipped = []
     for dataset, path in files:
-        graph = load(path)
+        try:
+            graph = load(path)
+        except Exception as exc:                     # report it, validate the rest
+            skipped.append(f"{path}: {exc}")
+            print(f"Skipped {path}: {exc}")
+            continue
         for subject in set(graph.subjects(RDF.type, None)):
             found_in.setdefault(str(subject), set()).add(dataset)
         data += graph
@@ -130,7 +136,10 @@ def run(project, datasets: list[str], shapes_dir: Path = SHAPES_DIR, reconciliat
     by_message = Counter((r["severity"], r["message"]) for r in rows)
     lines = [f"# lynx validate {out.name}", "",
              f"Datasets: {', '.join(sorted({d for d, _ in files}))}",
-             f"Shapes: {', '.join(p.name for p in shape_files)}", "",
+             f"Shapes: {', '.join(p.name for p in shape_files)}", ""]
+    if skipped:
+        lines += ["Files not readable as RDF (not validated):"] + [f"- {s}" for s in skipped] + [""]
+    lines += [
              f"Errori: {by_severity['errore']}  Avvisi: {by_severity['avviso']}  Info: {by_severity['info']}", ""]
     for (severity, message), count in sorted(by_message.items(), key=lambda i: (list(SEVERITY.values()).index(i[0][0])
                                                                                if i[0][0] in SEVERITY.values() else 9, -i[1])):
@@ -139,7 +148,7 @@ def run(project, datasets: list[str], shapes_dir: Path = SHAPES_DIR, reconciliat
             lines.append(f"- {row['label'] or row['focus']} ({row['datasets'] or '?'}) {row['focus']}")
         lines.append("")
     (out / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print("\n".join(lines[:7]))
+    print("\n".join(lines[:next((i for i, l in enumerate(lines) if l.startswith("## ")), len(lines))]))
     print(f"Report: {out / 'report.md'}")
     return 1 if by_severity["errore"] else 0
 
