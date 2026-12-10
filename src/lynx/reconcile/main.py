@@ -49,6 +49,8 @@ SETTING_KEYS = {"kinds", "languages", "max_km", "year_tolerance", "accept_name_o
 # (location/..., .../shelf-location/...), paper mills, which have no Wikidata item.
 DEFAULT_INCLUDE = {"person": ["."], "place": [r"^http://www\.lynx\.com/resource/(place|site)/"]}
 LLM_KEYS = {"provider", "model", "url", "api_key_env", "timeout"}
+# Names that are not names: never searched (fix the source cell instead).
+PLACEHOLDERS = {"", "na", "n-a", "nd", "n-d", "none", "null", "test", "sconosciuto", "ignoto", "unknown"}
 
 
 @dataclass
@@ -146,6 +148,9 @@ class Reconciler:
             self.registry.record(entity, decision)
             self.counts["approved (already in the RDF)"] += 1
             return Outcome(entity, decision)
+        if name_key(entity.name) in PLACEHOLDERS or not any(ch.isalpha() for ch in entity.name):
+            self.counts["placeholder name, not searched (fix the source)"] += 1
+            return Outcome(entity, Decision("", "placeholder", reason=f"nome segnaposto: {entity.name!r}"))
         if not search or self.lookup is None:
             self.counts["not searched (--limit)"] += 1
             return Outcome(entity, None)

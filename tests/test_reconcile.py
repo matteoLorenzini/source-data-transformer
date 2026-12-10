@@ -72,6 +72,12 @@ def check_place_confirmed_by_distance():
     far = judge(place(point=(45.0, 7.0)), [LUCCA_ITEM], Rules())
     assert far.method == "none"
     assert judge(place(), [LUCCA_ITEM], Rules()).status == PROPOSED
+    # 46 km: neither confirmed nor excluded (proposed); a country: the distance says nothing
+    middle = judge(place(point=(44.25, 10.65)), [LUCCA_ITEM], Rules())
+    assert (middle.status, middle.qid) == (PROPOSED, "Q13373")
+    italy = Candidate("Q38", "Italia", ["Italy"], "stato", is_place=True, point=(42.5, 12.5), is_area=True)
+    entity = Entity("http://www.lynx.com/resource/place/4", PLACE, names=["Italy", "Italia"], point=(42.83, 12.83))
+    assert judge(entity, [italy], Rules()).qid == "Q38"
 
 
 # --- language model ----------------------------------------------------------------------------
@@ -188,6 +194,16 @@ def check_parse_candidate_reads_hub_ids():
     assert candidate.ids == {"gnd": "118532308", "viaf": "15561307", "ulan": "500016224"}
     assert "G. Fattori" in candidate.names
 
+    language = {"id": "Q652", "labels": {"it": {"value": "italiano"}}, "claims": {
+        "P31": [claim({"id": "Q34770"}, "wikibase-entityid")], "P17": [claim({"id": "Q38"}, "wikibase-entityid")],
+        "P625": [claim({"latitude": 43.0, "longitude": 13.0}, "globecoordinate")]}}
+    assert not parse_candidate(language, ["it"], {}).is_place          # coordinates alone are not a place
+    country = {"id": "Q38", "labels": {"it": {"value": "Italia"}}, "claims": {
+        "P31": [claim({"id": "Q6256"}, "wikibase-entityid")], "P1566": [claim("3175395")],
+        "P625": [claim({"latitude": 42.5, "longitude": 12.5}, "globecoordinate")]}}
+    parsed = parse_candidate(country, ["it"], {})
+    assert parsed.is_place and parsed.is_area
+
 
 # --- orchestration --------------------------------------------------------------------------
 
@@ -221,6 +237,8 @@ def check_reconciler_order_of_sources(tmp_path: Path):
     ambiguous = reconciler.reconcile(person())
     assert (ambiguous.decision.status, ambiguous.decision.method) == (PROPOSED, "llm")
     assert lookup.searched == ["Giovanni Fattori"]          # only the entity without any known id
+    placeholder = reconciler.reconcile(Entity("http://www.lynx.com/resource/site/N/A", PLACE, names=["N/A"]))
+    assert placeholder.decision.method == "placeholder" and lookup.searched == ["Giovanni Fattori"]
     not_searched = reconciler.reconcile(Entity(base + "6", PERSON, names=["W"]), search=False)
     assert not_searched.decision is None
 

@@ -14,6 +14,9 @@ from lynx.reconcile.model import Candidate, first_year
 
 ID_PROPERTIES = {"gnd": "P227", "viaf": "P214", "ulan": "P245", "tgn": "P1667", "geonames": "P1566"}
 HUMAN = "Q5"
+# Large areas (country, sovereign state, federated state, region of Italy, first-level division,
+# geographic region): their coordinates are a centroid, so the distance neither confirms nor excludes.
+AREAS = {"Q6256", "Q3624078", "Q107390", "Q16110", "Q10864048", "Q82794", "Q35657"}
 
 
 def string_claim(entity: dict[str, Any], prop: str) -> str:
@@ -51,18 +54,24 @@ def parse_candidate(entity: dict[str, Any], languages: list[str], labels: dict[s
     is_person = HUMAN in instance_of
     ids = {name: value for name, prop in ID_PROPERTIES.items() if (value := string_claim(entity, prop))}
     countries = item_claims(entity, "P17")
+    is_area = bool(AREAS & set(instance_of))
+    # A place has a GeoNames / TGN id, or coordinates and an administrative location (P131) or is a
+    # large area. Coordinates alone are not enough: languages, ships and teams can have P625 and P17.
+    is_place = not is_person and bool("geonames" in ids or "tgn" in ids
+                                      or (point and (item_claims(entity, "P131") or is_area)))
     return Candidate(
         qid=entity.get("id", ""),
         label=pick_label(entity, languages),
         names=list(dict.fromkeys(n for n in names if n)),
         description=next((descriptions[l]["value"] for l in languages if l in descriptions), ""),
         is_person=is_person,
-        is_place=not is_person and bool(point or "geonames" in ids or "tgn" in ids or countries),
+        is_place=is_place,
         birth=year_claim(entity, "P569"),
         death=year_claim(entity, "P570"),
         point=point,
         country=labels.get(countries[0], "") if countries else "",
         ids=ids,
+        is_area=is_area,
     )
 
 

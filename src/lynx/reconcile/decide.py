@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from lynx.reconcile.model import APPROVED, PERSON, PLACE, PROPOSED, Candidate, Decision, Entity, distance_km
+from lynx.reconcile.model import APPROVED, PERSON, PROPOSED, Candidate, Decision, Entity, distance_km
 
 
 @dataclass
@@ -37,9 +37,18 @@ def years_check(entity: Entity, candidate: Candidate, tolerance: int) -> bool | 
 
 
 def place_check(entity: Entity, candidate: Candidate, max_km: float) -> bool | None:
-    if entity.point is None or candidate.point is None:
+    """True: close enough to confirm; None: nothing to say; False: far away, another place.
+
+    Between max_km and 4 * max_km the distance neither confirms nor excludes (a city and its
+    centroid, a site and its town); for countries and regions it says nothing at all.
+    """
+
+    if entity.point is None or candidate.point is None or candidate.is_area:
         return None
-    return distance_km(entity.point, candidate.point) <= max_km
+    distance = distance_km(entity.point, candidate.point)
+    if distance <= max_km:
+        return True
+    return None if distance <= 4 * max_km else False
 
 
 def judge(entity: Entity, candidates: list[Candidate], rules: Rules) -> Decision:
@@ -51,10 +60,8 @@ def judge(entity: Entity, candidates: list[Candidate], rules: Rules) -> Decision
             check = years_check(entity, candidate, rules.year_tolerance)
         else:
             check = place_check(entity, candidate, rules.max_km)
-            if check is False and distance_km(entity.point, candidate.point) > 4 * rules.max_km:
-                continue                               # far away: another place with the same name
         if check is False:
-            continue
+            continue                                   # other years, or far away: another one
         same_name = bool(keys & candidate.keys())
         if same_name:
             exact.append((candidate, check))

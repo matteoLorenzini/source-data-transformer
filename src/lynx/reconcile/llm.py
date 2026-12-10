@@ -35,6 +35,10 @@ SYSTEM = (
     "Sei un esperto di authority control per i beni culturali. Devi stabilire se una entità di un "
     "catalogo corrisponde a uno degli elementi Wikidata proposti. Scegli un elemento solo se i dati "
     "sono coerenti (nome, date, luoghi, tipo); in caso di dubbio rispondi \"nessuno\". "
+    "Per un luogo scegli l'entità geografica o amministrativa principale (paese, regione, comune, città, "
+    "sito archeologico) e non frazioni, circoscrizioni elettorali, stazioni, scuole, lingue, squadre o "
+    "navi; il \"tipo\" del catalogo (per esempio luogo di ritrovamento) indica il ruolo del luogo nel "
+    "catalogo, non una classe Wikidata. "
     "Rispondi solo con JSON: {\"scelta\": \"Q...\" oppure \"nessuno\", \"confidenza\": numero tra 0 e 1, "
     "\"motivo\": \"una frase in italiano\"}."
 )

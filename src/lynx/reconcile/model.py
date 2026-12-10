@@ -137,6 +137,7 @@ class Candidate:
     point: tuple[float, float] | None = None
     country: str = ""
     ids: dict[str, str] = field(default_factory=dict)  # gnd, viaf, ulan, tgn, geonames
+    is_area: bool = False      # country, region, state: its point says nothing about the distance
 
     def keys(self) -> set[str]:
         return {name_key(n) for n in [self.label, *self.names] if name_key(n)}
