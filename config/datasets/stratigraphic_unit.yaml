@@ -1,4 +1,4 @@
-description: Schede US of Sabaudia -> A8 stratigraphic units and their relations (one run per sheet).
+description: Stratigraphic units from the Schede US of Sabaudia -> A8 units and their relations (one run per sheet).
 
 sources:
   - ${lynx_dataset}/raw_data/Sabaudia_Project/csv/US/US_data_SAS*.csv

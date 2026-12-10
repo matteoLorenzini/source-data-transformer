@@ -52,7 +52,7 @@ The three repositories must sit **next to each other**: `config/lynx.yaml` looks
  5. publish   copy of the RDF to lynx_dataset/processed_data (only on request)
 ```
 
-Each dataset (`places`, `person`, `artwork`, `artifacts`, `us_sabaudia`, `archival_unit`) is described by a file in `config/datasets/`, which says which sources to read, which XSLT to use, which mappings to apply and which stages are needed. Stages a dataset does not use are skipped.
+Each dataset (`places`, `person`, `artwork`, `artifacts`, `stratigraphic_unit`, `archival_unit`) is described by a file in `config/datasets/`, which says which sources to read, which XSLT to use, which mappings to apply and which stages are needed. Stages a dataset does not use are skipped.
 
 Three datasets depend on one another, and `lynx run --all` runs them in this order:
 
@@ -523,18 +523,20 @@ They work the same way but use fewer stages.
 | `artwork` | `raw_data/artwork_ansaldi/csv/artwork.xlsx` | sources → prepare (authors, dates, images) → rdf | `e22.yaml` (E22 artworks) |
 | `places` | `raw_data/Places_and_Sites/xml/places_and_sites.xml` (ready-made XML) + places of the extraction timeline of `person` | sources → rdf → places | `e53.yaml` (E53 places) + added places |
 | `artifacts` | `raw_data/Sperlonga_Project/csv/Scheda_Catalogo/Scheda_Catalogo_-_Scheda_Catalogo.csv` | sources → rdf | `e18.yaml` (E18 objects), `e18_relations.yaml` |
-| `us_sabaudia` | `raw_data/Sabaudia_Project/csv/US/US_data_SAS*.csv` (one run per file) | sources → rdf | `a8_a2.yaml`, `a8_a2_relations.yaml` |
+| `stratigraphic_unit` | `raw_data/Sabaudia_Project/csv/US/US_data_SAS*.csv` (one run per file) | sources → rdf | `a8_a2.yaml`, `a8_a2_relations.yaml` |
 | `archival_unit` | `raw_data/archival_magnani/xlsx/*.xlsx` (one file per archival unit, combined into a single XML) | sources → prepare (IDs, dates) → rdf | `e78_archival_unit.yaml` (E78 units and E22 components, SARI model) |
 
 ```bash
 uv run lynx run artwork
 uv run lynx run places
 uv run lynx run artifacts
-uv run lynx run us_sabaudia
+uv run lynx run stratigraphic_unit
 uv run lynx run archival_unit
 ```
 
 The `artifacts` dataset was previously named `scheda_catalogo`. Its source paths and RDF URIs are unchanged; new runs are written under `<output_dir>/artifacts/`, while earlier runs remain under `<output_dir>/scheda_catalogo/`.
+
+The `stratigraphic_unit` dataset was previously named `us_sabaudia`. Its source paths and RDF URIs are unchanged; new runs are written under `<output_dir>/stratigraphic_unit/`, while earlier runs remain under `<output_dir>/us_sabaudia/`.
 
 The `archival_unit` dataset was previously named `archival_magnani`. Its source paths and RDF URIs are unchanged; new runs are written under `<output_dir>/archival_unit/`, while earlier runs remain under `<output_dir>/archival_magnani/`. When multiple workbooks are combined, the combined XML is now named `archival_unit.xml`.
 
@@ -637,7 +639,7 @@ uv run lynx run --all --dry-run     # check
 uv run lynx run --all               # all datasets of config/lynx.yaml, in order
 ```
 
-The order is that of `datasets:` in `config/lynx.yaml`: `places`, `person`, `artwork`, `artifacts`, `us_sabaudia`, `archival_unit`. `places` comes before `person`, which uses the place URIs; `person` comes before `artwork`, which uses the authors' Unique_IDs.
+The order is that of `datasets:` in `config/lynx.yaml`: `places`, `person`, `artwork`, `artifacts`, `stratigraphic_unit`, `archival_unit`. `places` comes before `person`, which uses the place URIs; `person` comes before `artwork`, which uses the authors' Unique_IDs.
 
 Options can be combined:
 

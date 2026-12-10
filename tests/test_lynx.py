@@ -103,7 +103,7 @@ class ConfigTests(unittest.TestCase):
         project = load_project()
         for name in project.datasets:
             load_dataset(project, name)
-        self.assertEqual(["places", "person", "artwork", "artifacts", "us_sabaudia", "archival_unit"],
+        self.assertEqual(["places", "person", "artwork", "artifacts", "stratigraphic_unit", "archival_unit"],
                          project.datasets)
 
 
@@ -312,6 +312,17 @@ persons:
 
 
 class CliTests(unittest.TestCase):
+    def test_stratigraphic_unit_dataset_runs_its_mappings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "stratigraphy.csv"
+            source.write_text("Unique_ID,US_ID\n1,US_1\n", encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                status = lynx_main(["run", "stratigraphic_unit", "--source", str(source), "--dry-run"])
+            self.assertEqual(0, status)
+            self.assertIn("stratigraphic_unit: dry run", out.getvalue())
+            self.assertIn("map a8_a2.yaml", out.getvalue())
+            self.assertIn("map a8_a2_relations.yaml", out.getvalue())
+
     def test_archival_unit_dataset_runs_its_mapping(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "archive.xlsx"
