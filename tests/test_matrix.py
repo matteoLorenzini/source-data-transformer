@@ -1,0 +1,122 @@
+"""lynx matrix: reduction, cycles, levels, sites of US without a record, RDF output."""
+
+from __future__ import annotations
+
+import unittest
+
+from rdflib import Graph, Literal, Namespace, URIRef
+from rdflib.namespace import RDFS
+
+from lynx.matrix import (STATUS_CONFLICT, STATUS_NO_RECORD, STATUS_RECORD, Y_STEP, build, feedback_edges, levels,
+                         strongly_connected, to_graph, transitive_reduction)
+
+CRM = Namespace("http://www.cidoc-crm.org/cidoc-crm/")
+ARCHAEO = Namespace("http://www.cidoc-crm.org/extensions/crmarchaeo/")
+LYNX = Namespace("http://www.lynx.com/resource/")
+SITE = LYNX["site/2"]
+OTHER_SITE = LYNX["site/9"]
+
+
+def us(n) -> str:
+    return f"http://www.lynx.com/resource/stratigraphic-unit/{n}"
+
+
+def graph(after=(), before=(), recorded=(), other_site=()) -> Graph:
+    """after: (later, earlier) as P120i; before: (earlier, later) as P120; recorded: US with an excavation."""
+
+    g = Graph()
+    for a, b in after:
+        g.add((URIRef(us(a)), CRM.P120i_occurs_after, URIRef(us(b))))
+    for a, b in before:
+        g.add((URIRef(us(a)), CRM.P120_occurs_before, URIRef(us(b))))
+    for n in recorded:
+        excavation = LYNX[f"excavation/{n}"]
+        g.add((URIRef(us(n)), ARCHAEO.AP5i_was_partially_or_totally_removed_by, excavation))
+        g.add((excavation, CRM.P7_took_place_at, OTHER_SITE if n in other_site else SITE))
+    g.add((SITE, RDFS.label, Literal("Villa di Domiziano")))
+    return g
+
+
+class AlgorithmTests(unittest.TestCase):
+    def test_reduction_drops_implied_edges(self):
+        succ = {"a": {"b", "c"}, "b": {"c"}}
+        self.assertEqual(transitive_reduction(succ), {("a", "b"), ("b", "c")})
+
+    def test_cycle_is_one_component(self):
+        succ = {"a": {"b"}, "b": {"c"}, "c": {"a"}, "d": {"a"}}
+        components = strongly_connected(["a", "b", "c", "d"], succ)
+        self.assertIn(sorted(["a", "b", "c"]), [sorted(c) for c in components])
+        self.assertIn(["d"], components)
+
+    def test_levels_use_longest_path(self):
+        # a above b above c, and a above c directly: c is on level 2, not 1
+        self.assertEqual(levels(["a", "b", "c"], {"a": {"b", "c"}, "b": {"c"}}), {"a": 0, "b": 1, "c": 2})
+
+
+class SiteMatrixTests(unittest.TestCase):
+    def test_both_directions_and_reduction(self):
+        # 1 after 2 and 1 after 3 (P120i); 3 before 2 (P120): 2 after 3, so "1 after 3" is implied
+        g = graph(after=[(1, 2), (1, 3)], before=[(3, 2)], recorded=[1, 2, 3])
+        [m], info = build(g)
+        self.assertEqual(m.drawn, {(us(1), us(2)), (us(2), us(3))})
+        self.assertEqual(m.redundant, 1)
+        self.assertEqual([m.position[us(n)][1] for n in (1, 2, 3)], [0, Y_STEP, 2 * Y_STEP])
+
+    def test_unit_without_record_takes_the_site_of_its_neighbours(self):
+        g = graph(after=[(1, 2), (2, 1000)], recorded=[1, 2])
+        [m], info = build(g)
+        self.assertEqual(m.site, str(SITE))
+        self.assertIn(us(1000), m.units)
+        out = to_graph([m], info)
+        status = out.value(URIRef(us(1000)), LYNX["matrix-status"])
+        self.assertEqual(str(status), STATUS_NO_RECORD)
+        self.assertEqual(str(out.value(URIRef(us(1)), LYNX["matrix-status"])), STATUS_RECORD)
+
+    def test_one_wrong_relation_is_set_aside(self):
+        # 1 > 2 > 3 > 4 > 5, and a wrong "5 after 1" closes a cycle through all of them
+        g = graph(after=[(1, 2), (2, 3), (3, 4), (4, 5), (5, 1)], recorded=[1, 2, 3, 4, 5])
+        [m], info = build(g)
+        self.assertEqual(m.conflicts, {(us(5), us(1))})
+        self.assertEqual([m.position[us(n)][1] for n in (1, 2, 3, 4, 5)], [i * Y_STEP for i in range(5)])
+        out = to_graph([m], info)
+        self.assertEqual(str(out.value(URIRef(us(5)), LYNX["matrix-status"])), STATUS_CONFLICT)
+        self.assertEqual(out.value(URIRef(us(5)), LYNX["matrix-conflict"]), URIRef(us(1)))
+        self.assertIsNone(out.value(URIRef(us(5)), LYNX["matrix-above"]))
+
+    def test_feedback_edges_break_every_cycle(self):
+        succ = {"a": {"b"}, "b": {"c", "a"}, "c": {"a", "d"}, "d": {"b"}}
+        cut = feedback_edges(["a", "b", "c", "d"], succ)
+        rest = {n: {m for m in t if (n, m) not in cut} for n, t in succ.items()}
+        self.assertTrue(all(len(c) == 1 for c in strongly_connected(list(succ), rest)))
+        self.assertLessEqual(len(cut), 2)
+
+    def test_relations_between_sites_are_not_drawn(self):
+        g = graph(after=[(1, 2), (2, 3)], recorded=[1, 2, 3], other_site=[3])
+        matrices, info = build(g)
+        self.assertEqual(info["across"], [(us(2), us(3))])
+        self.assertEqual({m.site for m in matrices}, {str(SITE)})
+
+    def test_related_is_the_whole_sequence_of_a_unit(self):
+        g = graph(after=[(1, 2), (2, 3), (4, 3)], recorded=[1, 2, 3, 4])
+        [m], _ = build(g)
+        self.assertEqual(m.related[us(2)], {us(1), us(3)})       # 4 is a sibling, not above or below
+        self.assertEqual(m.related[us(3)], {us(1), us(2), us(4)})
+
+    def test_separate_parts_do_not_overlap(self):
+        g = graph(after=[(1, 2), (5, 6)], recorded=[1, 2, 5, 6])
+        [m], _ = build(g)
+        self.assertEqual(len(set(m.position.values())), 4)
+
+    def test_label_from_us_number_identifier(self):
+        g = graph(after=[(1, 2)], recorded=[1, 2])
+        identifier = URIRef(us(1) + "/us-number")
+        g.add((URIRef(us(1)), CRM.P1_is_identified_by, identifier))
+        g.add((identifier, CRM.P2_has_type, LYNX["us-number"]))
+        g.add((identifier, RDFS.label, Literal("1")))
+        _, info = build(g)
+        self.assertEqual(info["labels"][us(1)], "US 1")
+        self.assertEqual(info["labels"][us(2)], "US 2")
+
+
+if __name__ == "__main__":
+    unittest.main()

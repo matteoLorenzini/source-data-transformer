@@ -12,7 +12,7 @@ Everything goes through a single command, `lynx`. The individual stages can also
 4. [The full path, step by step (`person` dataset)](#4-the-full-path-step-by-step-person-dataset)
 5. [Review: confirming candidates and making corrections](#5-review-confirming-candidates-and-making-corrections)
 6. [The other datasets](#6-the-other-datasets)
-7. [All together: `lynx run --all`](#7-all-together-lynx-run---all) — [7.1 Authorities and validation of the whole graph](#71-authorities-and-validation-of-the-whole-graph)
+7. [All together: `lynx run --all`](#7-all-together-lynx-run---all) — [7.1 Authorities and validation of the whole graph](#71-authorities-and-validation-of-the-whole-graph) — [7.2 Harris Matrix](#72-harris-matrix-of-the-excavations-lynx-matrix)
 8. [Publishing a version in `processed_data`](#8-publishing-a-version-in-processed_data)
 9. [Adding a dataset or a mapping](#9-adding-a-dataset-or-a-mapping)
 10. [Running the stages by hand](#10-running-the-stages-by-hand)
@@ -747,6 +747,23 @@ uv run lynx validate                      # or: uv run lynx validate archival_un
 
 Results go to `output_data/validate/latest/` (`validation.csv`, `report.md`) with messages in Italian that name the spreadsheet column. Severity: *errore* (sh:Violation: the command exits with 1, do not publish), *avviso* (sh:Warning), *info*. To check a new dataset, add a `shapes/<dataset>.ttl`: every file of the folder is used.
 
+
+### 7.2 Harris Matrix of the excavations: `lynx matrix`
+
+```bash
+uv run lynx matrix                     # every dataset of lynx.yaml (only the US have sequence relations)
+uv run lynx matrix stratigraphic_unit  # or only the stratigraphic units
+```
+
+The command reads the sequence relations of the US (*posteriore a* → `crm:P120i_occurs_after`, *anteriore a* → `crm:P120_occurs_before`) and the site of every US (`AP5i_was_partially_or_totally_removed_by` / `P7_took_place_at`), and computes one Harris Matrix per site:
+
+- US that appear only in a relation, without a record of their own, are kept (dashed in the Matrix) and take the site of the US they are related to;
+- relations that close a cycle (A after B … after A) contradict the rest of the sequence: the fewest relations that break all the cycles are set aside, drawn dashed in red and listed in `report.md` to be checked in the records;
+- relations implied by longer chains are omitted (transitive reduction), as in a Harris Matrix;
+- every US gets a level (the most recent at the top) and a position in its level that keeps crossings low.
+
+Results go to `output_data/matrix/latest/`: `matrix.rdf` and `report.md`. Load `matrix.rdf` into ResearchSpace by hand, in the graph `http://www.lynx.com/graph/matrix`, after `DROP SILENT GRAPH <http://www.lynx.com/graph/matrix>`. The page `lynx:matrix-scavo?site=<site>` draws the Matrix of an excavation, `lynx:matrix-scavo?us=<US>` the sequence of one US; the WebGIS page, the site page and the US record link to them. Run it again, and load it again, whenever the relations change.
+
 ---
 
 ## 8. Publishing a version in `processed_data`
@@ -938,6 +955,8 @@ uv run lynx run artwork --from-xml                 # from the XML already export
 uv run lynx run person --format turtle             # another RDF format
 uv run lynx run --all --output-dir ~/lynx_output   # results in another folder (permanently: output_dir in lynx.yaml)
 uv run lynx run person --publish ../lynx_dataset/processed_data/Sperlonga_Project/E21/v1.2
+
+uv run lynx matrix                                 # Harris Matrix of the excavations (then load matrix.rdf)
 
 uv run python -m unittest discover -s tests        # tests
 ```

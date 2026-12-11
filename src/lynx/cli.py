@@ -6,6 +6,7 @@
     lynx registries [--move]        where the registries are (person ids, authority ids, reconciliation)
     lynx reconcile [datasets]       link every person (E21) and place (E53) to Wikidata, GND, VIAF, ULAN, GeoNames
     lynx validate [datasets]        check the RDF of the latest runs with the SHACL shapes of shapes/
+    lynx matrix [datasets]          Harris Matrix of every excavation from the US sequence relations
 
 Single stages (lynx <stage> --help for their options):
 
@@ -78,9 +79,10 @@ def build_parser() -> argparse.ArgumentParser:
                             help="Copy the registries from their former place (script/config) to the folder set in lynx.yaml (no overwrite).")
 
     from lynx.reconcile.main import build_parser as reconcile_parser
+    from lynx.matrix import build_parser as matrix_parser
     from lynx.validate import build_parser as validate_parser
 
-    for name, make in (("reconcile", reconcile_parser), ("validate", validate_parser)):
+    for name, make in (("reconcile", reconcile_parser), ("validate", validate_parser), ("matrix", matrix_parser)):
         template = make()
         sub = commands.add_parser(name, help=template.description.splitlines()[0].split(": ", 1)[-1],
                                   description=template.description, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -198,6 +200,13 @@ def command_reconcile(args: argparse.Namespace) -> int:
                limit=args.limit, kinds=args.kind, fmt=args.format)
 
 
+def command_matrix(args: argparse.Namespace) -> int:
+    from lynx.matrix import run
+
+    project = load_project(args.config)
+    return run(project, args.datasets or project.datasets, args.format)
+
+
 def command_validate(args: argparse.Namespace) -> int:
     from lynx.validate import run
 
@@ -230,7 +239,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     commands = {"run": command_run, "list": command_list, "registries": command_registries,
-                "reconcile": command_reconcile, "validate": command_validate}
+                "reconcile": command_reconcile, "validate": command_validate,
+                "matrix": command_matrix}
     if args.command not in commands:
         parser.print_help()
         return 0 if args.command is None else 2
