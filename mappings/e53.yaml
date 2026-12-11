@@ -66,7 +66,7 @@ rules:
           coordinates: text()
       label: text()
   - range: site_id
-    predicate: crm:P89_falls_within
+    predicate: crm:P89i_contains      # the place contains the site (the site falls within the place)
     entity:
       types:
       - crm:E53_Place
