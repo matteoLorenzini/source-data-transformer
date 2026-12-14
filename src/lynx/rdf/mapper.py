@@ -13,6 +13,7 @@ Mapping format (see mappings/ for complete examples)::
     namespaces: {crm: "http://www.cidoc-crm.org/cidoc-crm/", lynx: "http://www.lynx.com/resource/"}
     generators:
       lynx_place: {prefix: lynx, pattern: "place/{place_id}"}
+      material: {prefix: lynx, pattern: "vocabulary/material/{text}", normalize: true}
       UUID: {kind: uuid}
       URIorUUID: {kind: uri_or_uuid}
     rules:
@@ -37,6 +38,16 @@ Mapping format (see mappings/ for complete examples)::
 An entity is skipped, together with the link that needs it, when one of its
 generator arguments is empty. Plain strings in ``args`` are XPaths evaluated on
 the current node; ``{const: value}`` is a constant.
+
+Placeholder values ("TEST", "N/A", "#VALUE!": ``skip_values`` of the mapping replaces this
+list) count as empty: they make no entity, no label and no condition true.
+
+A generator with ``normalize: true`` makes one shared term per value, as a vocabulary: the
+value is put in lower case with single spaces before it goes into the URI ("Marmo",
+"marmo " -> .../material/marmo), and the term gets one label only (the first one met,
+with single spaces and a capital first letter). Use it for types, materials, colours and
+the like, which facets group; not for things that belong to one record (a dimension, a
+description, a condition state at a given time).
 """
 
 from __future__ import annotations
@@ -58,6 +69,7 @@ LOGGER = logging.getLogger(__name__)
 
 BUILTIN_NAMESPACES = {"rdf": str(RDF), "rdfs": str(RDFS), "xsd": str(XSD), "owl": str(OWL), "skos": str(SKOS)}
 GENERATOR_KINDS = {"pattern", "uuid", "uri_or_uuid"}
+SKIP_VALUES = ("TEST", "N/A", "#VALUE!")            # placeholders found in the sources: treated as empty
 SOURCES = {"main", "relations", "entities"}
 NESTING_DEPTH = 50  # pretty-xml nests typed nodes up to this depth (rdflib default is 3)
 LABEL_PROPERTIES = {"label": RDFS.label, "pref_label": SKOS.prefLabel}
@@ -111,6 +123,7 @@ class Generator:
     pattern: str = ""
     prefix: str | None = None
     uuid: bool = False
+    normalize: bool = False
 
     @property
     def placeholders(self) -> list[str]:
@@ -125,6 +138,7 @@ class Mapping:
     generators: dict[str, Generator]
     rules: list[dict[str, Any]]
     path: Path | None = None
+    skip_values: frozenset[str] = frozenset(v.casefold() for v in SKIP_VALUES)
     _xpaths: dict[str, etree.XPath] = field(default_factory=dict, repr=False)
 
     def xpath(self, expression: str) -> etree.XPath:
@@ -170,6 +184,7 @@ def load_mapping(mapping_path: Path) -> Mapping:
         generators=generators,
         rules=document["rules"],
         path=mapping_path,
+        skip_values=frozenset(str(v).strip().casefold() for v in document.get("skip_values", SKIP_VALUES)),
     )
     validate_mapping(mapping)
     return mapping
@@ -187,6 +202,7 @@ def parse_generator(name: str, definition: dict[str, Any]) -> Generator:
         pattern=definition.get("pattern", ""),
         prefix=definition.get("prefix"),
         uuid=bool(definition.get("uuid", False)),
+        normalize=bool(definition.get("normalize", False)),
     )
 
 
@@ -275,6 +291,24 @@ def encode_segment(value: str) -> str:
     return quote(value.strip(), safe="/-._~")
 
 
+def normalize_key(value: str) -> str:
+    """Vocabulary key: lower case, single spaces ("Marmo  Bianco " -> "marmo bianco")."""
+
+    return " ".join(value.split()).casefold()
+
+
+def normalize_label(value: str) -> str:
+    """Vocabulary label: single spaces and a capital first letter. A value in capitals or with
+    every word capitalised is put in lower case first ("MARMO" -> "Marmo", "Non Integro" ->
+    "Non integro"); otherwise the case is kept ("marmo di Carrara" -> "Marmo di Carrara")."""
+
+    text = " ".join(value.split())
+    words = text.split(" ")
+    if text.isupper() or (len(words) > 1 and all(w[:1].isupper() for w in words)):
+        text = text.lower()
+    return text[:1].upper() + text[1:]
+
+
 class Transformer:
     """Apply one mapping to one XML tree, adding triples to a graph."""
 
@@ -303,6 +337,8 @@ class Transformer:
         if isinstance(result, etree._Element):
             result = "".join(result.itertext())
         text = str(result).strip()
+        if text.casefold() in self.mapping.skip_values:
+            return None
         return text or None
 
     def holds(self, node: Any, condition: dict[str, Any]) -> bool:
@@ -362,15 +398,24 @@ class Transformer:
         if not is_literal:
             for curie in types:
                 self.graph.add((term, RDF.type, self.mapping.expand(curie)))
+            shared = self.shared_term(entity.get("uri"))
             for label_key, label_property in LABEL_PROPERTIES.items():
                 label = self.value(node, entity[label_key]) if label_key in entity else None
-                if label is not None:
-                    self.graph.add((term, label_property, Literal(label)))
+                if label is None:
+                    continue
+                if shared:
+                    if (term, label_property, None) in self.graph:
+                        continue                     # one label per vocabulary term: the first one
+                    label = normalize_label(label)
+                self.graph.add((term, label_property, Literal(label)))
         for extra in entity.get("additional", []):
             related = self.build_entity(extra["entity"], node)
             if related is not None and not is_literal:
                 self.graph.add((term, self.mapping.expand(extra["predicate"]), related))
         return term
+
+    def shared_term(self, uri: dict[str, Any] | None) -> bool:
+        return bool(uri) and self.mapping.generators[uri["generator"]].normalize
 
     def generate_term(
         self, uri: dict[str, Any] | None, node: Any, types: list[str], is_literal: bool
@@ -384,7 +429,7 @@ class Transformer:
             value = definition["const"] if isinstance(definition, dict) else self.value(node, definition)
             if value is None:
                 return None
-            arguments[name] = str(value)
+            arguments[name] = normalize_key(str(value)) if generator.normalize else str(value)
 
         if generator.kind == "uuid":
             return self.uuid_uri(f"{generator.name}|{self.node_key(node)}|{','.join(types)}", salted=True)

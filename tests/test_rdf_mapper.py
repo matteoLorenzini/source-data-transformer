@@ -114,6 +114,46 @@ class RdfMapperTests(unittest.TestCase):
         self.assertEqual(first, again)
         self.assertTrue(first.isdisjoint(other))
 
+    def test_vocabulary_terms_are_shared_and_placeholders_skipped(self):
+        mapping = self.load("""
+name: vocab
+namespaces: {lynx: "http://www.lynx.com/resource/", crm: "http://www.cidoc-crm.org/cidoc-crm/"}
+generators:
+  object: {prefix: lynx, pattern: "object/{id}"}
+  material: {prefix: lynx, pattern: "vocabulary/material/{text}", normalize: true}
+rules:
+  - domain: /rows/row
+    entity: {types: [crm:E22_Human-Made_Object], uri: {generator: object, args: {id: id/text()}}}
+    links:
+      - range: material
+        predicate: crm:P45_consists_of
+        entity:
+          types: [crm:E57_Material]
+          uri: {generator: material, args: {text: text()}}
+          label: text()
+""")
+        tree = etree.ElementTree(etree.fromstring("""<rows>
+  <row><id>1</id><material>marmo</material></row>
+  <row><id>2</id><material>Marmo </material></row>
+  <row><id>3</id><material>MARMO  BIANCO</material></row>
+  <row><id>4</id><material>TEST</material></row>
+  <row><id>5</id><material>n/a</material></row>
+  <row><id>6</id><material>Pietra Calcarea</material></row>
+</rows>"""))
+        graph = transform_tree(mapping, tree, new_graph([mapping]))
+        consists = URIRef(CRM + "P45_consists_of")
+        marble = URIRef(LYNX + "vocabulary/material/marmo")
+        self.assertEqual({o for _, _, o in graph.triples((None, consists, None))},
+                         {marble, URIRef(LYNX + "vocabulary/material/marmo%20bianco"),
+                          URIRef(LYNX + "vocabulary/material/pietra%20calcarea")})
+        self.assertEqual(list(graph.objects(URIRef(LYNX + "vocabulary/material/pietra%20calcarea"), RDFS.label)),
+                         [Literal("Pietra calcarea")])
+        self.assertEqual(list(graph.objects(marble, RDFS.label)), [Literal("Marmo")])
+        self.assertEqual(list(graph.objects(URIRef(LYNX + "vocabulary/material/marmo%20bianco"), RDFS.label)),
+                         [Literal("Marmo bianco")])
+        for placeholder_row in ("4", "5"):
+            self.assertEqual([], list(graph.objects(URIRef(LYNX + "object/" + placeholder_row), consists)))
+
     def test_invalid_mapping_is_rejected(self):
         with self.assertRaises(MappingError):
             self.load(MAPPING.replace("generator: person,", "generator: missing,"))

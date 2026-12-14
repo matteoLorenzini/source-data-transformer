@@ -854,6 +854,17 @@ A literal can have a type with `datatype`, for example `xsd:decimal`, `xsd:integ
 
 Numbers accept the decimal comma; dates must already be in ISO format (`1850-01-01`). A value that does not fit the type stays a plain literal and is reported in the log.
 
+**Vocabularies.** A value that is a type, a material, a colour, a consistency… must be one term shared by every record, otherwise facets list "Marmo" once per object. Give its generator `normalize: true` and a pattern without the record id:
+
+```yaml
+generators:
+  material: {prefix: lynx, pattern: "vocabulary/material/{material}", normalize: true}
+```
+
+The value goes into the URI in lower case with single spaces ("Marmo", "marmo " → `vocabulary/material/marmo`) and the term keeps one label, the first one met, with a capital first letter ("MARMO" → "Marmo", "Non Integro" → "Non integro"). Things that belong to one record (a dimension, a description, a condition state, a component found in one US) keep the record id in their URI.
+
+**Placeholders.** The values `TEST`, `N/A` and `#VALUE!` (any case) count as empty: no entity, no label, no link. A mapping can set its own list with `skip_values: [...]`.
+
 ---
 
 ## 10. Running the stages by hand

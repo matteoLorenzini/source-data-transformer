@@ -65,12 +65,15 @@ generators:
   lynx-technique:
     pattern: technique/{text}
     prefix: lynx
+    normalize: true
   lynx-period:
     pattern: period/{text}
     prefix: lynx
+    normalize: true
   lynx-period-time-span:
     pattern: period/{text}/time-span
     prefix: lynx
+    normalize: true
   artwork-image:
     pattern: artwork/{id}/image/{file}
     prefix: lynx
@@ -80,9 +83,11 @@ generators:
   lynx-location:
     pattern: location/{text}
     prefix: lynx
+    normalize: true
   lynx-rack-location:
     pattern: location/rack/{text}
     prefix: lynx
+    normalize: true
   lynx-unit:
     pattern: unit/{text}
     prefix: lynx

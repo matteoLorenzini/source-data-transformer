@@ -16,8 +16,9 @@ generators:
     pattern: '{type}/{id}'
     prefix: lynx
   US_Typology:
-    pattern: stratigraphic-unit/{US_ID}/tipologia/{text}
+    pattern: vocabulary/us-typology/{text}
     prefix: lynx
+    normalize: true
   UUID:
     kind: uuid
   UriwithTye:
@@ -39,8 +40,9 @@ generators:
     pattern: stratigraphic-unit/{US_ID}/area-struttura/{area}
     prefix: lynx
   lynx-colore:
-    pattern: stratigraphic-unit/{US_ID}/consistenza/{valore_colore}
+    pattern: vocabulary/colour/{valore_colore}
     prefix: lynx
+    normalize: true
   lynx-componenti-inorganici:
     pattern: stratigraphic-unit/{US_ID}/componenti-inorganici/{componenti}
     prefix: lynx
@@ -48,11 +50,13 @@ generators:
     pattern: stratigraphic-unit/{US_ID}/componenti-organici/{componenti_organici}
     prefix: lynx
   lynx-consistenza:
-    pattern: stratigraphic-unit/{US_ID}/consistenza/{valore_consistenza}
+    pattern: vocabulary/consistency/{valore_consistenza}
     prefix: lynx
+    normalize: true
   lynx-criteri-distinzione:
-    pattern: stratigraphic-unit/{US_ID}/criteri-distinzione/{criteri}
+    pattern: vocabulary/distinction-criterion/{criteri}
     prefix: lynx
+    normalize: true
   lynx-datazione:
     pattern: stratigraphic-unit/{US_ID}/datazione/{date}
     prefix: lynx
@@ -60,8 +64,9 @@ generators:
     pattern: stratigraphic-unit/{US_ID}/elementi-datanti/{text}
     prefix: lynx
   lynx-ente-competente:
-    pattern: stratigraphic-unit/{US_ID}/ente-competente/{ente}
+    pattern: group/{ente}
     prefix: lynx
+    normalize: true
   lynx-misure:
     pattern: stratigraphic-unit/{US_ID}/misure/{valore_misure}
     prefix: lynx
@@ -96,9 +101,9 @@ generators:
     pattern: stratigraphic-unit/{US_ID}/stato-conservazione/{statoconservazione}
     prefix: lynx
   lynx_ente_responsabile:
-    pattern: stratigraphic-unit/{US_ID}/ente-responsabile/{ente}
+    pattern: group/{ente}
     prefix: lynx
-    uuid: true
+    normalize: true
   lynx_place:
     pattern: place/{place_id}
     prefix: lynx

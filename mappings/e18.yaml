@@ -14,8 +14,9 @@ generators:
     pattern: cultural-heritage-object/{Unique_ID}/identifier/{id}
     prefix: lynx
   LynxType:
-    pattern: cultural-heritage-object/{Unique_ID}/type/{type}
+    pattern: vocabulary/object-type/{type}
     prefix: lynx
+    normalize: true
   URIwithType:
     pattern: '{type}'
     prefix: lynx
@@ -43,8 +44,9 @@ generators:
     pattern: cultural-heritage-object/{Unique_ID}/production
     prefix: lynx
   lynx-status:
-    pattern: cultural-heritage-object/{Unique_ID}/status/{status}
+    pattern: vocabulary/object-status/{status}
     prefix: lynx
+    normalize: true
   lynx_box_location:
     pattern: cultural-heritage-object/{Unique_ID}/box-location/{text}
     prefix: lynx
@@ -67,8 +69,9 @@ generators:
     pattern: cultural-heritage-object/{Unique_ID}/manifacturing-marks/{text}
     prefix: lynx
   lynx_mterial:
-    pattern: cultural-heritage-object/{Unique_ID}/material/{material}
+    pattern: vocabulary/material/{material}
     prefix: lynx
+    normalize: true
   lynx_place:
     pattern: place/{place_id}
     prefix: lynx
