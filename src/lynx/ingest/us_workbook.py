@@ -10,6 +10,8 @@ with the columns of the Scheda US. The dataset reads ``US_data_SAS*.csv``; this 
   9 July), so a date cell is written back day/month swapped ("07/09/2026"); text dates stay as they are.
   ``--keep-dates`` writes the date cells as they are (dd/mm/yyyy);
 - "X" in Naturale, Artificiale, Positiva, Negativa becomes the name of the column, as in the CSV files;
+- the lists of US of the relations (Sequenza_...) are tidied: "1090. 1077" or "1090; 1077" -> "1090, 1077",
+  "- 1058" -> "-1058";
 - rows without US_ID and sheets whose name does not start with US_ are skipped.
 """
 
@@ -18,6 +20,7 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import re
 from pathlib import Path
 
 FLAG_COLUMNS = ("Naturale", "Artificiale", "Positiva", "Negativa")
@@ -32,6 +35,13 @@ def cell_text(value, swap_dates: bool = True) -> str:
     if isinstance(value, float) and value.is_integer():
         return str(int(value))
     return str(value).strip()
+
+
+def relation_list(text: str) -> str:
+    """'1090. 1077' / '1090; 1077' -> '1090, 1077'; '- 1058' -> '-1058'."""
+
+    text = re.sub(r"(?<![\d])-\s+(?=\d)", "-", text)
+    return re.sub(r"(\d)\s*[.;]\s*(?=-?\d{3})", r"\1, ", text)
 
 
 def existing_ids(folder: Path) -> dict[str, int]:
@@ -76,6 +86,9 @@ def convert(workbook: Path, out: Path, swap_dates: bool = True) -> list[tuple[st
             us = record["US_ID"]
             if not us:
                 continue
+            for column in header:
+                if column.startswith("Sequenza_") and record[column]:
+                    record[column] = relation_list(record[column])
             for column in FLAG_COLUMNS:
                 if record.get(column, "").upper() == "X":
                     record[column] = column

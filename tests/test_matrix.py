@@ -165,6 +165,35 @@ class SiteMatrixTests(unittest.TestCase):
         self.assertEqual(info["labels"][us(1)], "US 1")
         self.assertEqual(info["labels"][us(2)], "US 2")
 
+    def test_one_matrix_per_trench(self):
+        g = graph(after=[(11, 12), (12, 13), (31, 32), (13, 31)], recorded=[11, 12, 13, 31, 32])
+        for n in (11, 12, 13, 31, 32):
+            saggio = URIRef(us(n) + "/saggio")
+            g.add((LYNX[f"excavation/{n}"], CRM.P7_took_place_at, saggio))
+            g.add((saggio, CRM.P2_has_type, LYNX["saggio"]))
+            g.add((saggio, RDFS.label, Literal("SAS 1" if n < 30 else "SAS 3")))
+        g.add((SITE, RDF.type, CRM.E27_Site))
+        matrices, info = build(g)
+        self.assertEqual([(m.name, len(m.units)) for m in matrices], [("SAS 1", 3), ("SAS 3", 2)])
+        self.assertEqual(matrices[0].base, str(SITE) + "/matrix/SAS%201")
+        self.assertEqual(info["across"], [(us(13), us(31))])
+        out = to_graph(matrices, info)
+        self.assertEqual(out.value(URIRef(us(11)), LYNX["matrix-of"]), URIRef(matrices[0].base))
+        self.assertEqual(str(out.value(URIRef(matrices[1].base), LYNX["matrix-name"])), "SAS 3")
+
+    def test_sequence_of_a_unit(self):
+        chain = [(n, n + 1) for n in range(1, 10)]                  # 1 above 2 above ... 10
+        matrices, info = build(graph(after=chain, recorded=range(1, 11)))
+        view = info["views"][us(5)]
+        self.assertEqual(sorted(view.units, key=lambda u: int(u.rsplit("/", 1)[1])), [us(n) for n in range(2, 9)])
+        self.assertEqual(view.base, us(5) + "/matrix")
+        out = to_graph(matrices, info)
+        records = set(out.subjects(LYNX["matrix-view"], URIRef(us(5) + "/matrix")))
+        nodes = {out.value(r, LYNX["matrix-node"]) for r in records} - {None}
+        self.assertEqual({URIRef(us(n)) for n in range(2, 9)} <= nodes, True)
+        self.assertNotIn(URIRef(us(1)), nodes)
+        self.assertTrue(any(out.value(r, LYNX["matrix-edge"]) == LYNX["matrix-segment"] for r in records))
+
 
 if __name__ == "__main__":
     unittest.main()

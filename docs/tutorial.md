@@ -763,7 +763,7 @@ uv run lynx matrix                     # every dataset of lynx.yaml (only the US
 uv run lynx matrix stratigraphic_unit  # or only the stratigraphic units
 ```
 
-The command reads the sequence relations of the US (*posteriore a* → `crm:P120i_occurs_after`, *anteriore a* → `crm:P120_occurs_before`) and the site of every US (`AP5i_was_partially_or_totally_removed_by` / `P7_took_place_at` an `E27_Site`; area, saggio, settore ... of the US are other places of the same excavation, inside the site), and computes one Harris Matrix per site:
+The command reads the sequence relations of the US (*posteriore a* → `crm:P120i_occurs_after`, *anteriore a* → `crm:P120_occurs_before`) and the site of every US (`AP5i_was_partially_or_totally_removed_by` / `P7_took_place_at` an `E27_Site`; area, saggio, settore ... of the US are other places of the same excavation, inside the site), and computes one Harris Matrix per trench (saggio) of every site, plus the sequence of every US (the US up to three relations above and below it, laid out on its own for the US page):
 
 - US that appear only in a relation, without a record of their own, are kept (dashed in the Matrix) and take the site of the US they are related to;
 - relations that close a cycle (A after B … after A) contradict the rest of the sequence: the fewest relations that break all the cycles are set aside, drawn dashed in red and listed in `report.md` to be checked in the records;

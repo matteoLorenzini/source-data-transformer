@@ -2,7 +2,8 @@
 
 The stratigraphic units (US) are read from the RDF of the latest runs: their sequence relations
 (crm:P120i_occurs_after "posteriore a", crm:P120_occurs_before "anteriore a") and their excavation site
-(crmarchaeo:AP5i_was_partially_or_totally_removed_by / crm:P7_took_place_at). For each site:
+(crmarchaeo:AP5i_was_partially_or_totally_removed_by / crm:P7_took_place_at, the E27 site and the place of
+type saggio). One Matrix for each trench (saggio) of a site; relations between trenches are only reported:
 
 - US that appear only in a relation (no record of their own) are kept, marked "senza scheda", and
   given the site of the US they are related to;
@@ -19,10 +20,14 @@ The stratigraphic units (US) are read from the RDF of the latest runs: their seq
 
 Output: <output_dir>/matrix/<date_time>/ (and matrix/latest) with
 
-- matrix.rdf: for every US lynx:matrix-site, -label, -short, -shape, -status, -x, -y; lynx:matrix-above
+- matrix.rdf: for every trench <site>/matrix/<saggio> lynx:matrix-in <site>, -name, -units; for every US
+  lynx:matrix-of <matrix>, lynx:matrix-site, -label, -short, -shape, -status, -x, -y; lynx:matrix-above
   for the relations of the Matrix, lynx:matrix-conflict for the relations in conflict, lynx:matrix-related
   for every US above or below it; the drawing: junction points (status "giunzione") linked by
   lynx:matrix-segment, and the phase bands (status "fase-pari"/"fase-dispari", -width, -height).
+  the sequence of every US (the US up to FOCUS_DEPTH relations above and below), laid out alone, with
+  its own positions: records <US>/matrix/pos/<n> (lynx:matrix-view <US>/matrix, -node, -x, -y) and lines
+  <US>/matrix/edge/<n> (-from, -to, -edge lynx:matrix-segment / lynx:matrix-conflict).
   Load it into the graph http://www.lynx.com/graph/matrix of ResearchSpace (drop the graph first);
 - report.md: per site the counts, the conflicts, the US without a record, relations between sites.
 """
@@ -46,6 +51,8 @@ TRACK_GAP = 8         # vertical distance between two bars of the same level tha
 BAND_MARGIN = 0.5     # a phase band reaches half a level above and below its US
 SHAPE_CIRCLE, SHAPE_SQUARE = "cerchio", "quadrato"
 STATUS_JUNCTION = "giunzione"
+KEY_SEP = "\t"          # a matrix is one trench (saggio) of a site: "<site>\t<trench>"
+FOCUS_DEPTH = 3       # the sequence of a US: the US up to this many relations above and below it
 STATUS_RECORD, STATUS_NO_RECORD, STATUS_CONFLICT = "scheda", "senza scheda", "in conflitto"
 
 
@@ -332,8 +339,10 @@ def unit_id(uri: str) -> str:
 
 class SiteMatrix:
     def __init__(self, site: str, units: set[str], edges: set[tuple[str, str]],
-                 phase_of: dict[str, str] | None = None):
+                 phase_of: dict[str, str] | None = None, base: str = "", name: str = ""):
         self.site = site
+        self.base = base or f"{site}/matrix"                 # IRI of this matrix, prefix of its points
+        self.name = name                                     # trench (saggio), "" for the whole site
         self.phase_of = {u: p for u, p in (phase_of or {}).items() if u in units and p}
         self.units = sorted(units, key=sort_key)
         self.edges = edges                                  # (later, earlier), both in units
@@ -395,7 +404,7 @@ class SiteMatrix:
         for a, b in sorted(self.drawn):
             chain = [a]
             for depth in range(level[a] + 1, level[b]):
-                point = f"{self.site}/matrix/point/{quote(unit_id(a), safe='')}-{quote(unit_id(b), safe='')}-{depth}"
+                point = f"{self.base}/point/{quote(unit_id(a), safe='')}-{quote(unit_id(b), safe='')}-{depth}"
                 layered[point] = depth
                 self.virtual.add(point)
                 chain.append(point)
@@ -407,7 +416,7 @@ class SiteMatrix:
                 owner[u] = part_index
         for a, b in sorted(self.drawn):                        # points belong to the part of their US
             for point in self.virtual:
-                if point.startswith(f"{self.site}/matrix/point/{quote(unit_id(a), safe='')}-{quote(unit_id(b), safe='')}-"):
+                if point.startswith(f"{self.base}/point/{quote(unit_id(a), safe='')}-{quote(unit_id(b), safe='')}-"):
                     owner[point] = owner[a]
         position: dict[str, tuple[int, int]] = {}
         column = 0
@@ -434,7 +443,7 @@ class SiteMatrix:
         return position
 
     def junction_iri(self, parent: str, index: int) -> str:
-        return f"{self.site}/matrix/junction/{quote(unit_id(parent), safe='')}-{index}"
+        return f"{self.base}/junction/{quote(unit_id(parent), safe='')}-{index}"
 
     def _bands(self) -> list[dict]:
         """One band per phase: from half a level above its first US to half a level below its last."""
@@ -447,7 +456,7 @@ class SiteMatrix:
         for i, phase in enumerate(self.phases):
             ys = [self.position[u][1] for u in self.units if self.phase_of.get(u) == phase]
             top, bottom = min(ys) - Y_STEP * BAND_MARGIN, max(ys) + Y_STEP * BAND_MARGIN
-            bands.append({"iri": f"{self.site}/matrix/phase/{i + 1}", "label": phase,
+            bands.append({"iri": f"{self.base}/phase/{i + 1}", "label": phase,
                           "status": "fase-pari" if i % 2 else "fase-dispari",
                           "x": round((left + right) / 2), "y": round((top + bottom) / 2),
                           "width": round(right - left), "height": round(bottom - top)})
@@ -520,6 +529,7 @@ def read_units(graph) -> tuple[set[tuple[str, str]], dict[str, set[str]], set[st
     referred_by, definition = URIRef(CRM + "P67i_is_referred_to_by"), URIRef(LYNX + "definizione")
     phase_class = URIRef(CRM + "E5_Event")
     site_class = URIRef(CRM + "E27_Site")
+    trench_type = URIRef(LYNX + "saggio")
 
     edges: set[tuple[str, str]] = set()
     for later, earlier in graph.subject_objects(after):
@@ -552,8 +562,12 @@ def read_units(graph) -> tuple[set[tuple[str, str]], dict[str, set[str]], set[st
             places = list(graph.objects(excavation, took_place_at))
             # the site (E27); the area, saggio ... of the US are places of the excavation too
             site_places = [p for p in places if (p, RDF.type, site_class) in graph] or places
+            trench = ""
+            for place in places:
+                if (place, has_type, trench_type) in graph:
+                    trench = str(graph.value(place, RDFS.label) or "").strip()
             for site in site_places:
-                sites[u].add(str(site))
+                sites[u].add(f"{site}{KEY_SEP}{trench}")
         number = ""
         for identifier in graph.objects(node, identified_by):
             if (identifier, has_type, us_number) in graph:
@@ -584,6 +598,28 @@ def assign_sites(edges: set[tuple[str, str]], sites: dict[str, set[str]]) -> dic
     return site_of
 
 
+def matrix_base(site: str, trench: str) -> str:
+    return f"{site}/matrix" + (f"/{quote(trench, safe='')}" if trench else "")
+
+
+def focus(m: SiteMatrix, unit: str, phases: dict[str, str]) -> SiteMatrix:
+    """The sequence of one US: the US within FOCUS_DEPTH relations above and below it, laid out alone."""
+
+    down: dict[str, set[str]] = defaultdict(set)
+    up: dict[str, set[str]] = defaultdict(set)
+    for a, b in m.drawn:
+        down[a].add(b)
+        up[b].add(a)
+    members = {unit}
+    for step in (down, up):
+        frontier = {unit}
+        for _ in range(FOCUS_DEPTH):
+            frontier = {n for f in frontier for n in step[f]} - members
+            members |= frontier
+    edges = {(a, b) for a, b in m.edges if a in members and b in members}
+    return SiteMatrix(m.site, members, edges, phases, base=f"{unit}/matrix", name=m.name)
+
+
 def build(graph) -> tuple[list[SiteMatrix], dict]:
     edges, sites, recorded, labels, phases, negative = read_units(graph)
     site_of = assign_sites(edges, sites)
@@ -597,10 +633,14 @@ def build(graph) -> tuple[list[SiteMatrix], dict]:
             across.append((a, b))
         else:
             by_site[sa].add((a, b))
-    matrices = [SiteMatrix(site, {u for e in site_edges for u in e}, site_edges, phases)
-                for site, site_edges in sorted(by_site.items())]
+    matrices = []
+    for key, site_edges in sorted(by_site.items()):
+        site, trench = key.split(KEY_SEP)
+        matrices.append(SiteMatrix(site, {u for e in site_edges for u in e}, site_edges, phases,
+                                   base=matrix_base(site, trench), name=trench))
+    views = {u: focus(m, u, phases) for m in matrices for u in m.units}
     info = {"recorded": recorded, "labels": labels, "negative": negative, "across": across, "unplaced": unplaced,
-            "multi_site": {u: s for u, s in sites.items() if len(s) > 1}}
+            "multi_site": {u: s for u, s in sites.items() if len(s) > 1}, "views": views}
     return matrices, info
 
 
@@ -612,20 +652,62 @@ def to_graph(matrices: list[SiteMatrix], info: dict):
     g.bind("lynx", LYNX)
     p = {name: URIRef(LYNX + "matrix-" + name)
          for name in ("site", "label", "short", "shape", "status", "x", "y", "width", "height",
-                      "above", "conflict", "related", "segment")}
+                      "above", "conflict", "related", "segment", "of", "in", "name", "units",
+                      "view", "node", "from", "to", "edge")}
 
-    def place(node, site: str, x: int, y: int, status: str) -> None:
-        g.add((node, p["site"], URIRef(site)))
+    def place(node, m: SiteMatrix, x: int, y: int, status: str) -> None:
+        g.add((node, p["site"], URIRef(m.site)))
+        g.add((node, p["of"], URIRef(m.base)))
         g.add((node, p["status"], Literal(status)))
         g.add((node, p["x"], Literal(x, datatype=XSD.integer)))
         g.add((node, p["y"], Literal(y, datatype=XSD.integer)))
 
+    def view(v: SiteMatrix) -> None:
+        """The sequence of one US, laid out alone: positions kept apart from those of the whole matrix
+        (records <us>/matrix/pos/<n>), drawn by the page of the US as nodes with lynx:matrix-x/-y."""
+
+        view_iri = URIRef(v.base)
+        n = 0
+
+        def record(node: str, x: int, y: int) -> None:
+            nonlocal n
+            n += 1
+            r = URIRef(f"{v.base}/pos/{n}")
+            g.add((r, p["view"], view_iri))
+            g.add((r, p["node"], URIRef(node)))
+            g.add((r, p["x"], Literal(x, datatype=XSD.integer)))
+            g.add((r, p["y"], Literal(y, datatype=XSD.integer)))
+
+        for u in v.units:
+            record(u, *v.position[u])
+        for iri, (x, y) in v.junctions.items():
+            record(iri, x, y)
+            g.add((URIRef(iri), p["status"], Literal(STATUS_JUNCTION)))
+        for band in v.bands:
+            record(band["iri"], band["x"], band["y"])
+            node = URIRef(band["iri"])
+            g.add((node, p["status"], Literal(band["status"])))
+            g.add((node, p["label"], Literal(band["label"])))
+            g.add((node, p["width"], Literal(band["width"], datatype=XSD.integer)))
+            g.add((node, p["height"], Literal(band["height"], datatype=XSD.integer)))
+        for k, (a, b, kind) in enumerate(sorted([(a, b, "segment") for a, b in v.segments]
+                                                + [(a, b, "conflict") for a, b in v.conflicts]), 1):
+            e = URIRef(f"{v.base}/edge/{k}")
+            g.add((e, p["view"], view_iri))
+            g.add((e, p["from"], URIRef(a)))
+            g.add((e, p["to"], URIRef(b)))
+            g.add((e, p["edge"], p[kind]))
+
     conflict_members = {u for m in matrices for e in m.conflicts for u in e}
     for m in matrices:
+        matrix = URIRef(m.base)
+        g.add((matrix, p["in"], URIRef(m.site)))
+        g.add((matrix, p["name"], Literal(m.name or "Scavo")))
+        g.add((matrix, p["units"], Literal(len(m.units), datatype=XSD.integer)))
         for u in m.units:
             node = URIRef(u)
             status = STATUS_CONFLICT if u in conflict_members else STATUS_RECORD if u in info["recorded"] else STATUS_NO_RECORD
-            place(node, m.site, *m.position[u], status)
+            place(node, m, *m.position[u], status)
             label = info["labels"][u]
             g.add((node, p["label"], Literal(label)))
             g.add((node, p["short"], Literal(label[3:] if label.startswith("US ") else label)))
@@ -637,15 +719,17 @@ def to_graph(matrices: list[SiteMatrix], info: dict):
         for a, b in m.conflicts:
             g.add((URIRef(a), p["conflict"], URIRef(b)))
         for iri, (x, y) in m.junctions.items():
-            place(URIRef(iri), m.site, x, y, STATUS_JUNCTION)
+            place(URIRef(iri), m, x, y, STATUS_JUNCTION)
         for a, b in m.segments:
             g.add((URIRef(a), p["segment"], URIRef(b)))
         for band in m.bands:
             node = URIRef(band["iri"])
-            place(node, m.site, band["x"], band["y"], band["status"])
+            place(node, m, band["x"], band["y"], band["status"])
             g.add((node, p["label"], Literal(band["label"])))
             g.add((node, p["width"], Literal(band["width"], datatype=XSD.integer)))
             g.add((node, p["height"], Literal(band["height"], datatype=XSD.integer)))
+    for v in info.get("views", {}).values():
+        view(v)
     return g
 
 
@@ -656,11 +740,12 @@ def report(matrices: list[SiteMatrix], info: dict, site_names: dict[str, str], r
     for m in matrices:
         no_record = [u for u in m.units if u not in info["recorded"]]
         depth = max((y for _, y in m.position.values()), default=0) // Y_STEP + 1
-        lines += [f"## {site_names.get(m.site) or m.site}", "",
+        title = site_names.get(m.site) or m.site
+        lines += [f"## {title}" + (f" · {m.name}" if m.name else ""), "",
                   f"- {len(m.units)} US ({len(no_record)} senza scheda), {len(m.edges)} relazioni: "
                   f"{len(m.drawn)} disegnate, {m.redundant} implicite in altre catene, {len(m.conflicts)} in conflitto; "
                   f"{depth} livelli",
-                  f"- sito: {m.site}",
+                  f"- sito: {m.site}" + (f", saggio {m.name} ({m.base})" if m.name else ""),
                   f"- fasi: {', '.join(m.phases)}" if m.phases else "- fasi: nessuna nelle schede (campo Fase)"]
         if m.conflicts:
             many = len(m.conflicts) > 1
@@ -673,14 +758,15 @@ def report(matrices: list[SiteMatrix], info: dict, site_names: dict[str, str], r
             lines.append("- US citate nelle relazioni ma senza scheda: " + ", ".join(labels[u] for u in no_record))
         lines.append("")
     if info["across"]:
-        lines += ["## Relazioni tra US di siti diversi (non disegnate)", ""]
+        lines += ["## Relazioni tra US di saggi o siti diversi (non disegnate)", ""]
         lines += [f"- {labels[a]} posteriore a {labels[b]} ({a} → {b})" for a, b in sorted(info["across"])] + [""]
     if info["unplaced"]:
         lines += ["## US senza sito (né proprio né delle US collegate; non disegnate)", "",
                   ", ".join(labels[u] for u in sorted(info["unplaced"], key=sort_key)), ""]
     if info["multi_site"]:
         lines += ["## US con più siti (usato il primo)", ""]
-        lines += [f"- {labels.get(u, u)}: {', '.join(sorted(s))}" for u, s in sorted(info["multi_site"].items())] + [""]
+        lines += [f"- {labels.get(u, u)}: {', '.join(sorted(k.replace(KEY_SEP, ' ') for k in s))}"
+                  for u, s in sorted(info["multi_site"].items())] + [""]
     lines += ["## Caricamento in ResearchSpace", "",
               f"Carica matrix.rdf nel grafo `{GRAPH}`, dopo `DROP SILENT GRAPH <{GRAPH}>`.", ""]
     return "\n".join(lines)
@@ -723,7 +809,7 @@ def run(project, datasets: list[str], fmt: str = "xml") -> int:
 
     for m in matrices:
         conflicts = f", {len(m.conflicts)} in conflitto (report.md)" if m.conflicts else ""
-        print(f"{site_names.get(m.site) or m.site}: {len(m.units)} US, {len(m.drawn)} relazioni disegnate{conflicts}")
+        print(f"{site_names.get(m.site) or m.site}" + (f" · {m.name}" if m.name else "") + f": {len(m.units)} US, {len(m.drawn)} relazioni disegnate{conflicts}")
     print(f"\n{out / ('matrix.' + suffix)}\n{out / 'report.md'}\n"
           f"Load it into ResearchSpace in the graph {GRAPH} (DROP SILENT GRAPH <{GRAPH}> first).")
     return 0

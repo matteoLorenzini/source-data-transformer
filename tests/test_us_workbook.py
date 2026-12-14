@@ -35,7 +35,7 @@ class WorkbookTest(unittest.TestCase):
             sheet.append(HEADER)
             sheet.append([3000.0, "X", "X", "15/09/2026", 3011.0])
             sheet.append([None, None, None, None, None])
-            sheet.append(["-3007", None, None, dt.datetime(2026, 1, 10), "3009, 3010"])
+            sheet.append(["-3007", None, None, dt.datetime(2026, 1, 10), "3009. 3010; - 3011"])
             book.create_sheet("Valori_predefiniti").append(["Naturale"])
             book.save(tmp / "US.xlsx")
 
@@ -49,6 +49,7 @@ class WorkbookTest(unittest.TestCase):
             self.assertEqual((sas3[0]["US_ID"], sas3[0]["Naturale"], sas3[0]["Sequenza_stratigrafica_posteriore_a"]),
                              ("3000", "Naturale", "3011"))
             self.assertEqual(sas3[1]["Data_rilevamento"], "01/10/2026")
+            self.assertEqual(sas3[1]["Sequenza_stratigrafica_posteriore_a"], "3009, 3010, -3011")
             self.assertFalse((tmp / "Valori_predefiniti.csv").exists())
 
             convert(tmp / "US.xlsx", tmp)                     # again: the same ids
