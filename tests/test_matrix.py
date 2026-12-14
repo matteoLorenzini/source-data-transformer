@@ -180,6 +180,8 @@ class SiteMatrixTests(unittest.TestCase):
         out = to_graph(matrices, info)
         self.assertEqual(out.value(URIRef(us(11)), LYNX["matrix-of"]), URIRef(matrices[0].base))
         self.assertEqual(str(out.value(URIRef(matrices[1].base), LYNX["matrix-name"])), "SAS 3")
+        self.assertEqual(str(out.value(URIRef(us(11)), LYNX["matrix-css-shape"])), "ellipse")
+        self.assertEqual(str(out.value(URIRef(us(11)), LYNX["matrix-css-border"])), "solid")
 
     def test_sequence_of_a_unit(self):
         chain = [(n, n + 1) for n in range(1, 10)]                  # 1 above 2 above ... 10

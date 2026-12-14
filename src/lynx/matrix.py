@@ -456,8 +456,8 @@ class SiteMatrix:
         for i, phase in enumerate(self.phases):
             ys = [self.position[u][1] for u in self.units if self.phase_of.get(u) == phase]
             top, bottom = min(ys) - Y_STEP * BAND_MARGIN, max(ys) + Y_STEP * BAND_MARGIN
-            bands.append({"iri": f"{self.base}/phase/{i + 1}", "label": phase,
-                          "status": "fase-pari" if i % 2 else "fase-dispari",
+            status = "fase-pari" if i % 2 else "fase-dispari"         # in the IRI: the page styles by IRI
+            bands.append({"iri": f"{self.base}/{status}/{i + 1}", "label": phase, "status": status,
                           "x": round((left + right) / 2), "y": round((top + bottom) / 2),
                           "width": round(right - left), "height": round(bottom - top)})
         return bands
@@ -653,7 +653,17 @@ def to_graph(matrices: list[SiteMatrix], info: dict):
     p = {name: URIRef(LYNX + "matrix-" + name)
          for name in ("site", "label", "short", "shape", "status", "x", "y", "width", "height",
                       "above", "conflict", "related", "segment", "of", "in", "name", "units",
-                      "view", "node", "from", "to", "edge")}
+                      "view", "node", "from", "to", "edge",
+                      "css-shape", "css-size", "css-border", "css-color", "css-border-width")}
+
+    def css(node, status: str, negative: bool) -> None:
+        """How the page draws the US (ResearchSpace styles a node by its values, not by tests on them)."""
+
+        g.add((node, p["css-shape"], Literal("rectangle" if negative else "ellipse")))
+        g.add((node, p["css-size"], Literal(40 if negative else 44, datatype=XSD.integer)))
+        g.add((node, p["css-border"], Literal("dashed" if status == STATUS_NO_RECORD else "solid")))
+        g.add((node, p["css-color"], Literal({STATUS_CONFLICT: "#b3261e", STATUS_NO_RECORD: "#8a8a8a"}.get(status, "#222222"))))
+        g.add((node, p["css-border-width"], Literal(2.5 if status == STATUS_CONFLICT else 1.5, datatype=XSD.decimal)))
 
     def place(node, m: SiteMatrix, x: int, y: int, status: str) -> None:
         g.add((node, p["site"], URIRef(m.site)))
@@ -708,6 +718,7 @@ def to_graph(matrices: list[SiteMatrix], info: dict):
             node = URIRef(u)
             status = STATUS_CONFLICT if u in conflict_members else STATUS_RECORD if u in info["recorded"] else STATUS_NO_RECORD
             place(node, m, *m.position[u], status)
+            css(node, status, u in info.get("negative", ()))
             label = info["labels"][u]
             g.add((node, p["label"], Literal(label)))
             g.add((node, p["short"], Literal(label[3:] if label.startswith("US ") else label)))
