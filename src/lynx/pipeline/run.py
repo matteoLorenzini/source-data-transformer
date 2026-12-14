@@ -16,6 +16,7 @@ from __future__ import annotations
 import csv
 import glob
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -606,7 +607,10 @@ class DatasetRun:
             if not self.options.dry_run and not xml.is_file():
                 warn(self.report, f"[{unit.name}] {mapping_file} skipped: input not found ({xml})")
                 continue
-            target = out / f"{Path(mapping_file).stem}.{self.ext}"
+            name = Path(mapping_file).stem
+            if re.fullmatch(r".*_SAS\d+", unit.name):        # Schede US: a8_a2_SAS3.rdf, a8_a2_relations_SAS3.rdf
+                name += "_" + unit.name.rsplit("_", 1)[1]
+            target = out / f"{name}.{self.ext}"
             say(f"   map {mapping_file} <- {xml.name}")
             if not self.options.dry_run:
                 from lynx.rdf.mapper import load_mapping, write_rdf
