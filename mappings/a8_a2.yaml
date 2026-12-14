@@ -717,17 +717,19 @@ rules:
             args:
               type:
                 const: datazione
-  - range: Attivit
+  # Activity, phase and period of the genesis of the US, as the fields of e18_us_fields.trig
+  # read them (genesis -P9i-> activity -P9i-> phase -P9i-> period), each with the label of its
+  # own field: before, the phase and the period took the text of Attivit. The activity is always
+  # there, so a phase is kept even without an activity. lynx matrix shows the phases as the bands
+  # of the Harris Matrix.
+  - range: .
     predicate: crm:P9i_forms_part_of
     entity:
       types:
       - crm:E7_Activity
       uri:
-        generator: lynx-periodizzazione-attività
-        args:
-          US_ID: ../../US_ID/text()
-          text: text()
-      label: text()
+        generator: UUID
+      label: Attivit/text()
       additional:
       - predicate: crm:P9i_forms_part_of
         entity:
@@ -736,10 +738,19 @@ rules:
           uri:
             generator: lynx-periodizzazione-fase
             args:
-              US_ID: ../../US_ID/text()
-              text: text()
-          label: text()
+              US_ID: ../US_ID/text()
+              text: Fase/text()
+          label: Fase/text()
           additional:
+          - predicate: crm:P2_has_type
+            entity:
+              types:
+              - crm:E55_Type
+              uri:
+                generator: UriwithTye
+                args:
+                  type:
+                    const: fase
           - predicate: crm:P9i_forms_part_of
             entity:
               types:
@@ -747,6 +758,6 @@ rules:
               uri:
                 generator: lynx-periodizzazione-periodo
                 args:
-                  US_ID: ../../US_ID/text()
-                  text: text()
-              label: text()
+                  US_ID: ../US_ID/text()
+                  text: Periodo/text()
+              label: Periodo/text()

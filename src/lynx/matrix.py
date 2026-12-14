@@ -12,15 +12,19 @@ The stratigraphic units (US) are read from the RDF of the latest runs: their seq
 - redundant relations are dropped (transitive reduction: A above C is not drawn when A above B above C),
   as in a Harris Matrix;
 - every US gets a level (the most recent at the top, each US below all the US that lie on it) and a
-  position in its level that keeps crossings low.
+  position in its level that keeps crossings low; with phases (Fase of the record), the US of a phase
+  stay in its band, the bands in the order of the sequence;
+- the drawing is the one of a Harris Matrix: circles for the positive US, squares for the negative ones
+  (a minus in the number, or "negativa" in the definition), orthogonal lines through a bar under every US.
 
 Output: <output_dir>/matrix/<date_time>/ (and matrix/latest) with
 
-- matrix.rdf: for every US lynx:matrix-site, -label, -status, -x, -y; lynx:matrix-above for the drawn
-  relations, lynx:matrix-conflict for the relations in conflict; lynx:matrix-related for every US above
-  or below it (the US page shows that part).
+- matrix.rdf: for every US lynx:matrix-site, -label, -short, -shape, -status, -x, -y; lynx:matrix-above
+  for the relations of the Matrix, lynx:matrix-conflict for the relations in conflict, lynx:matrix-related
+  for every US above or below it; the drawing: junction points (status "giunzione") linked by
+  lynx:matrix-segment, and the phase bands (status "fase-pari"/"fase-dispari", -width, -height).
   Load it into the graph http://www.lynx.com/graph/matrix of ResearchSpace (drop the graph first);
-- report.md: per site the counts, the cycles, the US without a record, relations between sites.
+- report.md: per site the counts, the conflicts, the US without a record, relations between sites.
 """
 
 from __future__ import annotations
@@ -28,7 +32,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter, defaultdict
 from datetime import datetime
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 
 LYNX = "http://www.lynx.com/resource/"
 CRM = "http://www.cidoc-crm.org/cidoc-crm/"
@@ -37,7 +41,11 @@ GRAPH = "http://www.lynx.com/graph/matrix"
 X_STEP = 110          # distance between two US of a level
 Y_STEP = 80           # distance between two levels
 COMPONENT_GAP = 2     # empty columns between separate parts of a matrix
-SWEEPS = 8            # barycenter passes to reduce crossings
+SWEEPS = 12           # barycenter passes to reduce crossings
+TRACK_GAP = 8         # vertical distance between two bars of the same level that overlap
+BAND_MARGIN = 0.5     # a phase band reaches half a level above and below its US
+SHAPE_CIRCLE, SHAPE_SQUARE = "cerchio", "quadrato"
+STATUS_JUNCTION = "giunzione"
 STATUS_RECORD, STATUS_NO_RECORD, STATUS_CONFLICT = "scheda", "senza scheda", "in conflitto"
 
 
@@ -177,6 +185,43 @@ def levels(nodes: list[str], succ: dict[str, set[str]]) -> dict[str, int]:
     return level
 
 
+def phased_levels(nodes: list[str], succ: dict[str, set[str]], phase_of: dict[str, str]) -> tuple[dict[str, int], list[str]]:
+    """Longest-path levels where the US of each phase stay below the US of the phase above.
+
+    Phases are ordered by the mean level of their US (the most recent first). A US without a phase
+    is free. Returns the levels and the phases in order."""
+
+    level = levels(nodes, succ)
+    present = [p for p in dict.fromkeys(phase_of.get(n) for n in nodes) if p]
+    if not present:
+        return level, []
+    mean = {p: sum(level[n] for n in nodes if phase_of.get(n) == p) / sum(1 for n in nodes if phase_of.get(n) == p)
+            for p in present}
+    order = sorted(present, key=lambda p: (mean[p], p))
+    pred: dict[str, set[str]] = defaultdict(set)
+    for a, targets in succ.items():
+        for b in targets:
+            pred[b].add(a)
+    topological = sorted(nodes, key=lambda n: (level[n], sort_key(n)))
+    floor = {p: 0 for p in order}
+    for _ in range(len(order) + 2):
+        new: dict[str, int] = {}
+        for n in topological:
+            above = [new[m] + 1 for m in pred[n] if m in new]
+            new[n] = max([floor.get(phase_of.get(n), 0)] + above)
+        bottom = -1
+        changed = False
+        for p in order:
+            if floor[p] < bottom + 1:
+                floor[p] = bottom + 1
+                changed = True
+            bottom = max([bottom] + [new[n] for n in nodes if phase_of.get(n) == p])
+        level = new
+        if not changed:
+            break
+    return level, order
+
+
 def order_levels(level: dict[str, int], succ: dict[str, set[str]]) -> list[list[str]]:
     """Nodes of each level, ordered by the barycenter heuristic (fewer crossings)."""
 
@@ -197,11 +242,76 @@ def order_levels(level: dict[str, int], succ: dict[str, set[str]]) -> list[list[
         return sorted(row, key=lambda n: (barycenter(n), current[n]))
 
     for _ in range(SWEEPS):
-        for d in range(1, depth):
-            rows[d] = sweep(rows[d], pred, rows[d - 1])
+        for d in range(1, depth):                      # against the nearest level that is not empty
+            above = next((rows[k] for k in range(d - 1, -1, -1) if rows[k]), [])
+            rows[d] = sweep(rows[d], pred, above)
         for d in range(depth - 2, -1, -1):
-            rows[d] = sweep(rows[d], succ, rows[d + 1])
+            below = next((rows[k] for k in range(d + 1, depth) if rows[k]), [])
+            rows[d] = sweep(rows[d], succ, below)
     return rows
+
+
+def place_in_order(desired: list[float], weight: list[float], gap: list[float]) -> list[float]:
+    """Positions closest to the desired ones (weighted least squares) that keep the order and at
+    least gap[i] between item i-1 and item i (pool adjacent violators)."""
+
+    offset = [0.0]
+    for g in gap[1:]:
+        offset.append(offset[-1] + g)
+    blocks: list[list[float]] = []                     # [weighted sum, weight, first, last]
+    for i, (d, w) in enumerate(zip(desired, weight)):
+        blocks.append([(d - offset[i]) * w, w, i, i])
+        while len(blocks) > 1 and blocks[-2][0] / blocks[-2][1] > blocks[-1][0] / blocks[-1][1]:
+            last = blocks.pop()
+            blocks[-1] = [blocks[-1][0] + last[0], blocks[-1][1] + last[1], blocks[-1][2], last[3]]
+    result = [0.0] * len(desired)
+    for total, w, first, last in blocks:
+        for i in range(first, last + 1):
+            result[i] = total / w + offset[i]
+    return result
+
+
+def straighten(rows: list[list[str]], succ: dict[str, set[str]], virtual: set[str]) -> dict[str, float]:
+    """x of every node of the ordered rows: each node moves towards the median of its neighbours
+    above and below, keeping the order of its row; invisible points weigh more and take less room,
+    so long lines stay straight and thin."""
+
+    pred: dict[str, set[str]] = defaultdict(set)
+    for a, targets in succ.items():
+        for b in targets:
+            pred[b].add(a)
+    size = {n: (X_STEP * 0.35 if n in virtual else X_STEP) for row in rows for n in row}
+    x: dict[str, float] = {}
+    for row in rows:
+        start = -sum(size[n] for n in row) / 2
+        for n in row:
+            x[n] = start + size[n] / 2
+            start += size[n]
+
+    def settle(row: list[str], neighbours) -> None:
+        if not row:
+            return
+        desired = []
+        for n in row:
+            near = sorted(x[m] for m in neighbours(n) if m in x)
+            if near:
+                middle = len(near) // 2
+                desired.append(near[middle] if len(near) % 2 else (near[middle - 1] + near[middle]) / 2)
+            else:
+                desired.append(x[n])
+        weight = [8.0 if n in virtual else 1.0 for n in row]
+        gap = [0.0] + [(size[a] + size[b]) / 2 for a, b in zip(row, row[1:])]
+        for n, value in zip(row, place_in_order(desired, weight, gap)):
+            x[n] = value
+
+    for _ in range(SWEEPS):
+        for row in rows[1:]:
+            settle(row, lambda n: pred[n])
+        for row in reversed(rows[:-1]):
+            settle(row, lambda n: succ.get(n, ()))
+    for row in rows:
+        settle(row, lambda n: pred[n] | succ.get(n, set()))
+    return x
 
 
 def sort_key(uri: str) -> tuple:
@@ -221,8 +331,10 @@ def unit_id(uri: str) -> str:
 # --- the matrix of one site ------------------------------------------------------------------------
 
 class SiteMatrix:
-    def __init__(self, site: str, units: set[str], edges: set[tuple[str, str]]):
+    def __init__(self, site: str, units: set[str], edges: set[tuple[str, str]],
+                 phase_of: dict[str, str] | None = None):
         self.site = site
+        self.phase_of = {u: p for u, p in (phase_of or {}).items() if u in units and p}
         self.units = sorted(units, key=sort_key)
         self.edges = edges                                  # (later, earlier), both in units
         succ: dict[str, set[str]] = defaultdict(set)
@@ -244,7 +356,12 @@ class SiteMatrix:
             for v in lower:
                 above[v].add(u)
         self.related = {u: below[u] | above[u] for u in self.units}
+        self.phases: list[str] = []
         self.position = self._layout(dag)
+        self.junctions, self.segments = route(self.position, self.links, self.junction_iri)
+        for point in self.virtual:                              # invisible points are junctions too
+            self.junctions[point] = self.position.pop(point)
+        self.bands = self._bands()
 
     def _layout(self, dag: dict[str, set[str]]) -> dict[str, tuple[int, int]]:
         """x, y of every US: separate parts of the matrix side by side, the largest first."""
@@ -269,33 +386,139 @@ class SiteMatrix:
                     todo.append(k)
             parts.append(part)
         parts.sort(key=lambda p: (-len(p), sort_key(min(p, key=sort_key))))
+        level, self.phases = phased_levels(self.units, dag, self.phase_of)
+        # A relation that spans several levels gets an invisible point on every level in between:
+        # the points take part in the ordering, so the line has its own column and passes no US.
+        self.virtual: set[str] = set()
+        self.links: set[tuple[str, str]] = set()              # drawn relations, split level by level
+        layered = dict(level)
+        for a, b in sorted(self.drawn):
+            chain = [a]
+            for depth in range(level[a] + 1, level[b]):
+                point = f"{self.site}/matrix/point/{quote(unit_id(a), safe='')}-{quote(unit_id(b), safe='')}-{depth}"
+                layered[point] = depth
+                self.virtual.add(point)
+                chain.append(point)
+            chain.append(b)
+            self.links.update(zip(chain, chain[1:]))
+        owner = {}
+        for part_index, part in enumerate(parts):
+            for u in part:
+                owner[u] = part_index
+        for a, b in sorted(self.drawn):                        # points belong to the part of their US
+            for point in self.virtual:
+                if point.startswith(f"{self.site}/matrix/point/{quote(unit_id(a), safe='')}-{quote(unit_id(b), safe='')}-"):
+                    owner[point] = owner[a]
         position: dict[str, tuple[int, int]] = {}
         column = 0
-        for part in parts:
-            members = set(part)
-            sub = {a: {b for b in dag.get(a, ()) if b in members} for a in part}
-            rows = order_levels(levels(part, sub), sub)
-            width = max(len(row) for row in rows)
+        for part_index in range(len(parts)):
+            members = {n for n, i in owner.items() if i == part_index}
+            sub: dict[str, set[str]] = defaultdict(set)
+            for a, b in self.links:
+                if a in members:
+                    sub[a].add(b)
+            rows = order_levels({n: layered[n] for n in members}, sub)
+            xs = straighten(rows, sub, self.virtual)
+            chains: dict[str, list[str]] = defaultdict(list)   # the points of one relation: one column
+            for point in members & self.virtual:
+                chains[point.rsplit("-", 1)[0]].append(point)
+            for points in chains.values():
+                values = sorted(xs[p] for p in points)
+                for p in points:
+                    xs[p] = values[len(values) // 2]
+            shift = column * X_STEP - min(xs.values(), default=0)
             for depth, row in enumerate(rows):
-                start = column + (width - len(row)) / 2
-                for i, u in enumerate(row):
-                    position[u] = (round((start + i) * X_STEP), depth * Y_STEP)
-            column += width + COMPONENT_GAP
+                for u in row:
+                    position[u] = (round(xs[u] + shift), depth * Y_STEP)
+            column += (max(xs.values(), default=0) - min(xs.values(), default=0)) / X_STEP + 1 + COMPONENT_GAP
         return position
+
+    def junction_iri(self, parent: str, index: int) -> str:
+        return f"{self.site}/matrix/junction/{quote(unit_id(parent), safe='')}-{index}"
+
+    def _bands(self) -> list[dict]:
+        """One band per phase: from half a level above its first US to half a level below its last."""
+
+        if not self.phases:
+            return []
+        xs = [x for x, _ in self.position.values()]
+        left, right = min(xs) - X_STEP * 0.6, max(xs) + X_STEP * 0.6
+        bands = []
+        for i, phase in enumerate(self.phases):
+            ys = [self.position[u][1] for u in self.units if self.phase_of.get(u) == phase]
+            top, bottom = min(ys) - Y_STEP * BAND_MARGIN, max(ys) + Y_STEP * BAND_MARGIN
+            bands.append({"iri": f"{self.site}/matrix/phase/{i + 1}", "label": phase,
+                          "status": "fase-pari" if i % 2 else "fase-dispari",
+                          "x": round((left + right) / 2), "y": round((top + bottom) / 2),
+                          "width": round(right - left), "height": round(bottom - top)})
+        return bands
+
+
+def route(position: dict[str, tuple[int, int]], drawn: set[tuple[str, str]], junction_iri) -> tuple[dict[str, tuple[int, int]], set[tuple[str, str]]]:
+    """Orthogonal lines of a Harris Matrix: from every US a vertical line goes down to a bar, the bar
+    runs over all the US below it, and from the bar a vertical line goes down to each of them.
+
+    Bars of the same level that overlap get different heights (tracks), so they do not merge.
+    Returns the junction points and the segments between US and junction points."""
+
+    children: dict[str, list[str]] = defaultdict(list)
+    for a, b in drawn:
+        children[a].append(b)
+    by_level: dict[int, list[str]] = defaultdict(list)
+    for parent in children:
+        by_level[position[parent][1]].append(parent)
+    track: dict[str, int] = {}
+    tracks_of_level: dict[int, int] = {}
+    for y, parents in by_level.items():
+        span = {p: (min([position[p][0]] + [position[c][0] for c in children[p]]),
+                    max([position[p][0]] + [position[c][0] for c in children[p]])) for p in parents}
+        ends: list[float] = []                               # right end of the last bar of each track
+        for p in sorted(parents, key=lambda q: (span[q][0], span[q][1])):
+            for t, end in enumerate(ends):
+                if span[p][0] > end:
+                    ends[t] = span[p][1]
+                    track[p] = t
+                    break
+            else:
+                ends.append(span[p][1])
+                track[p] = len(ends) - 1
+        tracks_of_level[y] = len(ends)
+    junctions: dict[str, tuple[int, int]] = {}
+    segments: set[tuple[str, str]] = set()
+    for parent, kids in children.items():
+        x_parent, y_parent = position[parent]
+        count = tracks_of_level[y_parent]
+        offset = (track[parent] - (count - 1) / 2) * TRACK_GAP
+        offset = max(-Y_STEP / 4, min(Y_STEP / 4, offset))
+        y_bar = round(y_parent + Y_STEP / 2 + offset)
+        xs = sorted({x_parent} | {position[c][0] for c in kids})
+        point = {x: junction_iri(parent, i) for i, x in enumerate(xs)}
+        for x, iri in point.items():
+            junctions[iri] = (x, y_bar)
+        segments.add((parent, point[x_parent]))
+        for left, right in zip(xs, xs[1:]):
+            segments.add((point[left], point[right]))
+        for c in kids:
+            segments.add((point[position[c][0]], c))
+    return junctions, segments
 
 
 # --- reading and writing ----------------------------------------------------------------------------
 
-def read_units(graph) -> tuple[set[tuple[str, str]], dict[str, set[str]], set[str], dict[str, str]]:
-    """Sequence edges (later, earlier), sites of the US, US with a record, label of the US."""
+def read_units(graph) -> tuple[set[tuple[str, str]], dict[str, set[str]], set[str], dict[str, str], dict[str, str], set[str]]:
+    """Sequence edges (later, earlier), sites of the US, US with a record, label of the US, phase of
+    the US, negative US."""
 
     from rdflib import URIRef
-    from rdflib.namespace import RDFS
+    from rdflib.namespace import RDF, RDFS
 
     after, before = URIRef(CRM + "P120i_occurs_after"), URIRef(CRM + "P120_occurs_before")
     removed_by, took_place_at = URIRef(CRMARCHAEO + "AP5i_was_partially_or_totally_removed_by"), URIRef(CRM + "P7_took_place_at")
     identified_by, has_type = URIRef(CRM + "P1_is_identified_by"), URIRef(CRM + "P2_has_type")
     us_number = URIRef(LYNX + "us-number")
+    produced_by, part_of = URIRef(CRMARCHAEO + "AP7i_was_produced_by"), URIRef(CRM + "P9i_forms_part_of")
+    referred_by, definition = URIRef(CRM + "P67i_is_referred_to_by"), URIRef(LYNX + "definizione")
+    phase_class = URIRef(CRM + "E5_Event")
 
     edges: set[tuple[str, str]] = set()
     for later, earlier in graph.subject_objects(after):
@@ -307,8 +530,22 @@ def read_units(graph) -> tuple[set[tuple[str, str]], dict[str, set[str]], set[st
     sites: dict[str, set[str]] = defaultdict(set)
     recorded: set[str] = set()
     labels: dict[str, str] = {}
+    phases: dict[str, str] = {}
+    negative: set[str] = set()
     for u in units:
         node = URIRef(u)
+        # phase: genesis -P9i-> activity -P9i-> phase (E5), as in a8_a2.yaml
+        for genesis in graph.objects(node, produced_by):
+            for activity in graph.objects(genesis, part_of):
+                for phase in graph.objects(activity, part_of):
+                    if (phase, RDF.type, phase_class) in graph:
+                        name = str(graph.value(phase, RDFS.label) or "").strip()
+                        if name:
+                            phases[u] = name
+        texts = [str(graph.value(d, RDFS.label) or "") for d in graph.objects(node, referred_by)
+                 if (d, has_type, definition) in graph]
+        if unit_id(u).startswith("-") or any("negativ" in t.lower() for t in texts):
+            negative.add(u)
         for excavation in graph.objects(node, removed_by):
             recorded.add(u)
             for site in graph.objects(excavation, took_place_at):
@@ -318,7 +555,7 @@ def read_units(graph) -> tuple[set[tuple[str, str]], dict[str, set[str]], set[st
             if (identifier, has_type, us_number) in graph:
                 number = str(graph.value(identifier, RDFS.label) or "").strip()
         labels[u] = f"US {number or unit_id(u)}"
-    return edges, sites, recorded, labels
+    return edges, sites, recorded, labels, phases, negative
 
 
 def assign_sites(edges: set[tuple[str, str]], sites: dict[str, set[str]]) -> dict[str, str]:
@@ -344,7 +581,7 @@ def assign_sites(edges: set[tuple[str, str]], sites: dict[str, set[str]]) -> dic
 
 
 def build(graph) -> tuple[list[SiteMatrix], dict]:
-    edges, sites, recorded, labels = read_units(graph)
+    edges, sites, recorded, labels, phases, negative = read_units(graph)
     site_of = assign_sites(edges, sites)
     by_site: dict[str, set[tuple[str, str]]] = defaultdict(set)
     across, unplaced = [], set()
@@ -356,9 +593,9 @@ def build(graph) -> tuple[list[SiteMatrix], dict]:
             across.append((a, b))
         else:
             by_site[sa].add((a, b))
-    matrices = [SiteMatrix(site, {u for e in site_edges for u in e}, site_edges)
+    matrices = [SiteMatrix(site, {u for e in site_edges for u in e}, site_edges, phases)
                 for site, site_edges in sorted(by_site.items())]
-    info = {"recorded": recorded, "labels": labels, "across": across, "unplaced": unplaced,
+    info = {"recorded": recorded, "labels": labels, "negative": negative, "across": across, "unplaced": unplaced,
             "multi_site": {u: s for u, s in sites.items() if len(s) > 1}}
     return matrices, info
 
@@ -370,24 +607,41 @@ def to_graph(matrices: list[SiteMatrix], info: dict):
     g = Graph()
     g.bind("lynx", LYNX)
     p = {name: URIRef(LYNX + "matrix-" + name)
-         for name in ("site", "label", "status", "x", "y", "above", "conflict", "related")}
+         for name in ("site", "label", "short", "shape", "status", "x", "y", "width", "height",
+                      "above", "conflict", "related", "segment")}
+
+    def place(node, site: str, x: int, y: int, status: str) -> None:
+        g.add((node, p["site"], URIRef(site)))
+        g.add((node, p["status"], Literal(status)))
+        g.add((node, p["x"], Literal(x, datatype=XSD.integer)))
+        g.add((node, p["y"], Literal(y, datatype=XSD.integer)))
+
     conflict_members = {u for m in matrices for e in m.conflicts for u in e}
     for m in matrices:
         for u in m.units:
             node = URIRef(u)
-            x, y = m.position[u]
             status = STATUS_CONFLICT if u in conflict_members else STATUS_RECORD if u in info["recorded"] else STATUS_NO_RECORD
-            g.add((node, p["site"], URIRef(m.site)))
-            g.add((node, p["label"], Literal(info["labels"][u])))
-            g.add((node, p["status"], Literal(status)))
-            g.add((node, p["x"], Literal(x, datatype=XSD.integer)))
-            g.add((node, p["y"], Literal(y, datatype=XSD.integer)))
+            place(node, m.site, *m.position[u], status)
+            label = info["labels"][u]
+            g.add((node, p["label"], Literal(label)))
+            g.add((node, p["short"], Literal(label[3:] if label.startswith("US ") else label)))
+            g.add((node, p["shape"], Literal(SHAPE_SQUARE if u in info.get("negative", ()) else SHAPE_CIRCLE)))
             for other in m.related[u]:
                 g.add((node, p["related"], URIRef(other)))
         for a, b in m.drawn:
             g.add((URIRef(a), p["above"], URIRef(b)))
         for a, b in m.conflicts:
             g.add((URIRef(a), p["conflict"], URIRef(b)))
+        for iri, (x, y) in m.junctions.items():
+            place(URIRef(iri), m.site, x, y, STATUS_JUNCTION)
+        for a, b in m.segments:
+            g.add((URIRef(a), p["segment"], URIRef(b)))
+        for band in m.bands:
+            node = URIRef(band["iri"])
+            place(node, m.site, band["x"], band["y"], band["status"])
+            g.add((node, p["label"], Literal(band["label"])))
+            g.add((node, p["width"], Literal(band["width"], datatype=XSD.integer)))
+            g.add((node, p["height"], Literal(band["height"], datatype=XSD.integer)))
     return g
 
 
@@ -402,7 +656,8 @@ def report(matrices: list[SiteMatrix], info: dict, site_names: dict[str, str], r
                   f"- {len(m.units)} US ({len(no_record)} senza scheda), {len(m.edges)} relazioni: "
                   f"{len(m.drawn)} disegnate, {m.redundant} implicite in altre catene, {len(m.conflicts)} in conflitto; "
                   f"{depth} livelli",
-                  f"- sito: {m.site}"]
+                  f"- sito: {m.site}",
+                  f"- fasi: {', '.join(m.phases)}" if m.phases else "- fasi: nessuna nelle schede (campo Fase)"]
         if m.conflicts:
             many = len(m.conflicts) > 1
             lines.append(f"- **{len(m.conflicts)} {'relazioni' if many else 'relazione'} in conflitto** con il resto "

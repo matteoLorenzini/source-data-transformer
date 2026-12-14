@@ -107,6 +107,43 @@ class SiteMatrixTests(unittest.TestCase):
         [m], _ = build(g)
         self.assertEqual(len(set(m.position.values())), 4)
 
+    def test_drawing_is_orthogonal_and_lines_pass_no_unit(self):
+        # 1 above 2, 3, 4; 2 above 5; 1 above 5 through 2 is implied; 3 above 6 two levels down via 7
+        g = graph(after=[(1, 2), (1, 3), (1, 4), (2, 5), (1, 5), (3, 7), (7, 6), (4, 6)], recorded=range(1, 8))
+        [m], info = build(g)
+        position = dict(m.position)
+        position.update(m.junctions)
+        for a, b in m.segments:
+            (xa, ya), (xb, yb) = position[a], position[b]
+            self.assertTrue(xa == xb or ya == yb, (a, b))          # only vertical or horizontal
+            if xa == xb:                                            # a vertical line touches no other US
+                low, high = sorted((ya, yb))
+                for u, (x, y) in m.position.items():
+                    if u not in (a, b) and x == xa:
+                        self.assertFalse(low < y < high, (a, b, u))
+
+    def test_phases_keep_their_bands_in_order(self):
+        g = graph(after=[(1, 2), (2, 3), (1, 4)], recorded=[1, 2, 3, 4])
+        phases = {us(1): "Fase 3", us(4): "Fase 3", us(2): "Fase 2", us(3): "Fase 1"}
+        [m], _ = build(g)
+        from lynx.matrix import SiteMatrix
+        m = SiteMatrix(m.site, set(m.units), m.edges, phases)
+        self.assertEqual(m.phases, ["Fase 3", "Fase 2", "Fase 1"])
+        bands = {b["label"]: b for b in m.bands}
+        self.assertLess(bands["Fase 3"]["y"], bands["Fase 2"]["y"])
+        self.assertLess(bands["Fase 2"]["y"], bands["Fase 1"]["y"])
+        for u, phase in phases.items():
+            band = bands[phase]
+            self.assertLessEqual(abs(m.position[u][1] - band["y"]), band["height"] / 2)
+
+    def test_negative_units_are_squares(self):
+        g = graph(after=[(1, "-2")], recorded=[1, "-2"])
+        [m], info = build(g)
+        out = to_graph([m], info)
+        self.assertEqual(str(out.value(URIRef(us("-2")), LYNX["matrix-shape"])), "quadrato")
+        self.assertEqual(str(out.value(URIRef(us(1)), LYNX["matrix-shape"])), "cerchio")
+        self.assertEqual(str(out.value(URIRef(us(1)), LYNX["matrix-short"])), "1")
+
     def test_label_from_us_number_identifier(self):
         g = graph(after=[(1, 2)], recorded=[1, 2])
         identifier = URIRef(us(1) + "/us-number")

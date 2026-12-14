@@ -760,7 +760,8 @@ The command reads the sequence relations of the US (*posteriore a* → `crm:P120
 - US that appear only in a relation, without a record of their own, are kept (dashed in the Matrix) and take the site of the US they are related to;
 - relations that close a cycle (A after B … after A) contradict the rest of the sequence: the fewest relations that break all the cycles are set aside, drawn dashed in red and listed in `report.md` to be checked in the records;
 - relations implied by longer chains are omitted (transitive reduction), as in a Harris Matrix;
-- every US gets a level (the most recent at the top) and a position in its level that keeps crossings low.
+- every US gets a level (the most recent at the top) and a position in its level that keeps crossings low; with the phase of the records (field *Fase*), the US of each phase stay in its band, drawn on the right as in a printed Matrix;
+- the drawing follows the Harris convention: circles for positive US, squares for negative ones (a minus in the number, or "negativa" in the definition), orthogonal lines through a bar under every US, long lines in a column of their own.
 
 Results go to `output_data/matrix/latest/`: `matrix.rdf` and `report.md`. Load `matrix.rdf` into ResearchSpace by hand, in the graph `http://www.lynx.com/graph/matrix`, after `DROP SILENT GRAPH <http://www.lynx.com/graph/matrix>`. The page `lynx:matrix-scavo?site=<site>` draws the Matrix of an excavation, `lynx:matrix-scavo?us=<US>` the sequence of one US; the WebGIS page, the site page and the US record link to them. Run it again, and load it again, whenever the relations change.
 
