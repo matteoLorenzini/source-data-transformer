@@ -54,6 +54,27 @@ class PlacesTests(unittest.TestCase):
         self.assertEqual(by_name["Rome"].geonames_id, "2")
         self.assertEqual(by_name["Rome"].point, "POINT(12.51133 41.89193)")
         self.assertEqual(by_id["3"].point, "POINT(12.83 42.83)")
+        self.assertEqual(by_name["Italy"].geonames_id, "3")    # the country, not Italy, Texas
+
+    def test_geonames_prefers_the_city_to_its_province_and_comune(self):
+        rows = [
+            "20\tFlorence\tFlorence\tFirenze,Florenz\t43.77925\t11.24626\tP\tPPLA\tIT\t\t\t\t\t\t349296",
+            "21\tProvince of Florence\tProvince of Florence\tFirenze,Provincia di Firenze\t43.83333\t11.33333\tA\tADM2\tIT\t\t\t\t\t\t973145",
+            "22\tFirenze\tFirenze\t\t43.77\t11.25\tA\tADM3\tIT\t\t\t\t\t\t358079",
+            "23\tToscana\tToscana\t\t42.0\t12.0\tP\tPPL\tIT\t\t\t\t\t\t0",
+            "24\tTuscany\tTuscany\tToscana\t43.41667\t11.0\tA\tADM1\tIT\t\t\t\t\t\t3729641",
+            "25\tMadrid\tMadrid\t\t40.4165\t-3.70256\tP\tPPLC\tES\t\t\t\t\t\t3255944",
+            "26\tMadrid\tMadrid\t\t40.5\t-3.66667\tA\tADM1\tES\t\t\t\t\t\t6641649",
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "geonames.txt"
+            path.write_text("\n".join(rows) + "\n", encoding="utf-8")
+            by_name, _ = find_geonames(path, {"Firenze", "Florence", "Toscana", "Madrid"}, set(),
+                                       {"Firenze", "Toscana"})
+        self.assertEqual(by_name["Firenze"].geonames_id, "20")
+        self.assertEqual(by_name["Florence"].geonames_id, "20")
+        self.assertEqual(by_name["Toscana"].geonames_id, "24")
+        self.assertEqual(by_name["Madrid"].geonames_id, "25")
 
     def test_add_places_adds_new_place_and_is_idempotent(self):
         graph = Graph()

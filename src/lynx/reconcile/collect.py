@@ -14,6 +14,8 @@ LOGGER = logging.getLogger(__name__)
 CRM = Namespace("http://www.cidoc-crm.org/cidoc-crm/")
 GEO = Namespace("http://www.opengis.net/ont/geosparql#")
 LYNX = "http://www.lynx.com/resource/"
+PRIMARY_APPELLATION = URIRef("http://www.researchspace.org/resource/system/vocab/resource_type/primary_appellation")
+LANGUAGE_ORDER = ("it", "", "en")       # Italian, then no language, then English, then any other
 # Only RDF suffixes: the stage folders also hold plain XML exports (.xml), which are not RDF.
 RDF_SUFFIXES = {".rdf": "xml", ".owl": "xml", ".ttl": "turtle", ".nt": "nt", ".trig": "trig", ".nq": "nquads"}
 STAGES = ("3_rdf", "4_places")
@@ -83,6 +85,28 @@ class GraphReader:
                 continue
             names += self.texts(appellation, SKOS.prefLabel, RDFS.label, CRM.P190_has_symbolic_content)
         return list(dict.fromkeys(n for n in names if not n.isdigit()))
+
+    def display_name(self, node) -> str:
+        """The name to show: Italian first, then without language, then English, then any other."""
+
+        found: list[Literal] = []
+        for predicate in (RDFS.label, SKOS.prefLabel):
+            found += [o for o in self.g.objects(node, predicate) if isinstance(o, Literal)]
+        for appellation in self.g.objects(node, CRM.P1_is_identified_by):
+            if (appellation, RDF.type, CRM.E42_Identifier) in self.g:
+                continue
+            for predicate in (SKOS.prefLabel, RDFS.label, CRM.P190_has_symbolic_content):
+                found += [o for o in self.g.objects(appellation, predicate) if isinstance(o, Literal)]
+        found = [o for o in found if str(o).strip() and not str(o).strip().isdigit()]
+
+        def order(literal: Literal) -> int:
+            language = (literal.language or "").lower()
+            return LANGUAGE_ORDER.index(language) if language in LANGUAGE_ORDER else len(LANGUAGE_ORDER)
+        return str(min(found, key=order)).strip() if found else ""
+
+    def has_primary_appellation(self, node) -> bool:
+        return any((appellation, CRM.P2_has_type, PRIMARY_APPELLATION) in self.g
+                   for appellation in self.g.objects(node, CRM.P1_is_identified_by))
 
     def name(self, node) -> str:
         names = self.names(node)
@@ -162,7 +186,8 @@ def collect(files: list[tuple[str, Path]]) -> tuple[list[Entity], Graph]:
             if not isinstance(subject, URIRef) or authority_of(str(subject)):
                 continue                             # authority URIs typed by a mapping are not ours
             entity = Entity(str(subject), kind, names=reader.names(subject), linked=reader.linked(subject),
-                            datasets=found_in.get(str(subject), []))
+                            datasets=found_in.get(str(subject), []), label=reader.display_name(subject),
+                            has_primary=reader.has_primary_appellation(subject))
             (reader.person if kind == PERSON else reader.place)(subject, entity)
             entities.append(entity)
     return entities, union

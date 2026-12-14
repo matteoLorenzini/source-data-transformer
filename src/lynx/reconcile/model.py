@@ -95,6 +95,8 @@ class Entity:
     linked: dict[str, str] = field(default_factory=dict)   # authority ids already in the graph
     context: list[str] = field(default_factory=list)  # other labels around it (works, roles, ...)
     datasets: list[str] = field(default_factory=list)
+    label: str = ""                                   # name to show (Italian first), for the primary appellation
+    has_primary: bool = False                         # the graph already gives it a primary appellation
 
     @property
     def name(self) -> str:

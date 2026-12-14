@@ -9,6 +9,17 @@ For every approved entity of the graph and every authority id of its registry en
 
 the same pattern as the authority identifiers of e21_persons.yaml. Local URIs that share an
 approved Wikidata item (the same person in two datasets) are linked with owl:sameAs.
+
+Every person and place without one also gets its primary appellation, with the name to show
+(Italian first):
+
+    <entity> crm:P1_is_identified_by <entity>/appellation/primary .
+    <entity>/appellation/primary a crm:E41_Appellation ;
+             crm:P2_has_type rs:primary_appellation ; crm:P190_has_symbolic_content "<name>" .
+
+It is the first label rule of ResearchSpace (preferredLabels): without it the label service takes
+P1_is_identified_by/rdfs:label, which is also the value of the identifiers above, and shows
+"6542285" or "Q2044" instead of Firenze.
 """
 
 from __future__ import annotations
@@ -27,6 +38,7 @@ LYNX = Namespace("http://www.lynx.com/resource/")
 AUTHORITY_LABELS = {"wikidata": "Wikidata", "gnd": "GND", "viaf": "VIAF", "ulan": "ULAN (Getty)",
                     "tgn": "TGN (Getty)", "geonames": "GeoNames"}
 NO_AUTHORITY = LYNX["authority/none"]   # facet value of the entities without any link
+PRIMARY_APPELLATION = URIRef("http://www.researchspace.org/resource/system/vocab/resource_type/primary_appellation")
 
 
 def build(entities: list[Entity], registry: AuthorityFile) -> tuple[Graph, dict[str, list[str]]]:
@@ -43,6 +55,12 @@ def build(entities: list[Entity], registry: AuthorityFile) -> tuple[Graph, dict[
     graph.add((NO_AUTHORITY, RDFS.label, Literal("Nessuna authority", lang="it")))
     by_qid: dict[str, list[str]] = {}
     for entity in entities:
+        if entity.label and not entity.has_primary:
+            appellation = URIRef(f"{entity.uri}/appellation/primary")
+            graph.add((URIRef(entity.uri), CRM.P1_is_identified_by, appellation))
+            graph.add((appellation, RDF.type, CRM.E41_Appellation))
+            graph.add((appellation, CRM.P2_has_type, PRIMARY_APPELLATION))
+            graph.add((appellation, CRM.P190_has_symbolic_content, Literal(entity.label)))
         entry = registry.get(entity.uri)
         if not entry or entry.get("status") != "approved":
             continue

@@ -306,6 +306,7 @@ PREFIXES = """@prefix crm: <http://www.cidoc-crm.org/cidoc-crm/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix lynx: <http://www.lynx.com/resource/> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 """
 
 
@@ -320,6 +321,13 @@ lynx:b1 crm:P4_has_time-span lynx:t1 ; crm:P7_took_place_at lynx:place\\/7 .
 lynx:t1 rdfs:label "1825-09-06" .
 lynx:place\\/7 a crm:E53_Place ; rdfs:label "Livorno" ; crm:P168_place_is_defined_by "POINT(10.31 43.55)" ;
     owl:sameAs <http://www.wikidata.org/entity/Q6761> .
+lynx:place\\/11 a crm:E53_Place ; crm:P1_is_identified_by lynx:a1, lynx:a2, lynx:i1 .
+lynx:a1 a crm:E41_Appellation ; skos:prefLabel "Province of Florence"@en .
+lynx:a2 a crm:E41_Appellation ; skos:prefLabel "Firenze"@it .
+lynx:i1 a crm:E42_Identifier ; rdfs:label "6542285" .
+lynx:place\\/12 a crm:E53_Place ; crm:P1_is_identified_by lynx:a3 .
+lynx:a3 a crm:E41_Appellation ; crm:P190_has_symbolic_content "Graz" ;
+    crm:P2_has_type <http://www.researchspace.org/resource/system/vocab/resource_type/primary_appellation> .
 """)
     write_run(tmp_path, "artwork", "e22.ttl", PREFIXES + """
 lynx:work a crm:E22_Human-Made_Object ; rdfs:label "In vedetta" ; crm:P108i_was_produced_by lynx:prod .
@@ -339,6 +347,15 @@ lynx:prod crm:P14_carried_out_by lynx:person\\/1 .
     assert (fattori.uri + "/identifier/gnd", "http://www.w3.org/2000/01/rdf-schema#label".rsplit("#", 1)[-1],
             "118532308") in triples
     assert groups == {}
+    # name to show: Italian first; the primary appellation is the first label rule of ResearchSpace
+    primary = "http://www.researchspace.org/resource/system/vocab/resource_type/primary_appellation"
+    symbolic = "http://www.cidoc-crm.org/cidoc-crm/P190_has_symbolic_content"
+    florence, graz = by_uri["11"], by_uri["12"]
+    assert (florence.label, florence.has_primary, graz.has_primary) == ("Firenze", False, True)
+    assert (florence.uri + "/appellation/primary", symbolic, "Firenze") in triples
+    assert (florence.uri + "/appellation/primary", "http://www.cidoc-crm.org/cidoc-crm/P2_has_type", primary) in triples
+    assert (fattori.uri + "/appellation/primary", symbolic, "Giovanni Fattori") in triples
+    assert not any(s == graz.uri + "/appellation/primary" for s, _, _ in triples)   # it has one already
 
 
 def check_shapes(tmp_path: Path):

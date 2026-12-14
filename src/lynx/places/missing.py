@@ -128,13 +128,38 @@ def italian_name(translate: Callable[[str], str], name: str) -> str:
     return candidate
 
 
+CITY_CODES = {"PPLC", "PPLA", "PPLA2", "PPLA3", "PPLA4", "PPLA5", "PPLG"}
+
+
+def feature_rank(feature_class: str, code: str, population: int) -> int:
+    """Lower is better among GeoNames records with the same name.
+
+    A city beats the administrative division named after it: Firenze is the city (PPLA), not the
+    province (ADM2, more inhabitants, its point in the middle of the province) or the comune (ADM3).
+    A region (ADM1) beats a hamlet with its name (Toscana), but not a capital or a seat (Madrid).
+    """
+
+    if feature_class == "A" and code.startswith("PCL"):
+        return 0                                   # countries
+    if feature_class == "P" and code in CITY_CODES:
+        return 1                                   # capitals and seats of administrative divisions
+    if (feature_class == "A" and code == "ADM1") or (feature_class == "P" and population > 0):
+        return 2                                   # regions, inhabited places
+    if feature_class == "P":
+        return 3                                   # places without population data
+    if feature_class == "A":
+        return 4                                   # provinces, comuni and the other divisions
+    return 5                                       # mountains, rivers, sites ...
+
+
 def find_geonames(path: Path, names: set[str], geonames_ids: set[str],
                   italian: set[str] = frozenset()) -> tuple[dict[str, GeoMatch], dict[str, GeoMatch]]:
     """Stream GeoNames; return the best match per name and the match per requested id.
 
-    Primary names beat alternate names, then populated places and countries beat other
-    features, then larger population wins. For Italian names (``italian``) an alternate name of
-    a place in Italy counts as primary: "Roma" is Rome (alternate name), not Roma, Queensland.
+    Primary names beat alternate names, then the kind of feature (``feature_rank``), then larger
+    population wins. For Italian names (``italian``) an alternate name of a place in Italy counts as
+    primary: "Roma" is Rome (alternate name), not Roma, Queensland; so does every name of a country
+    ("Italy" is the Italian Republic, not Italy, Texas).
     """
     italian_keys = {normalize(name) for name in italian}
     wanted = {normalize(name): name for name in names}
@@ -154,11 +179,13 @@ def find_geonames(path: Path, names: set[str], geonames_ids: set[str],
                 by_id[cols[0]] = match
             primary = {normalize(cols[1]), normalize(cols[2])}
             alternates = {normalize(alt) for alt in cols[3].split(",")} if cols[3] else set()
-            feature_rank = 0 if cols[6] in {"P", "A"} else 1
+            rank_of_feature = feature_rank(cols[6], cols[7], int(cols[14] or 0))
             population = int(cols[14] or 0)
             for key in wanted.keys() & (primary | alternates):
-                tier = 0 if key in primary or (key in italian_keys and cols[8] == "IT") else 1
-                rank = (tier, feature_rank, -population)
+                # a country is known by its alternate names: Italy, not Italian Republic
+                is_country = cols[6] == "A" and cols[7].startswith("PCL")
+                tier = 0 if key in primary or is_country or (key in italian_keys and cols[8] == "IT") else 1
+                rank = (tier, rank_of_feature, -population)
                 if key not in best or rank < best[key][0]:
                     best[key] = (rank, match)
     return {wanted[key]: match for key, (_, match) in best.items()}, by_id

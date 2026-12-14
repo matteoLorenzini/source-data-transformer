@@ -515,7 +515,7 @@ Each place (from the texts or from a field such as `Birth_place`) is looked up, 
 4. in `registries/place_ids.yaml`, if it was already added in a previous run;
 5. if it is nowhere, it is added as a new `place/N`, with the number following the highest one used, and recorded in `place_ids.yaml`.
 
-This way a place keeps its URI even when new places appear before it in the texts. The name used is the text of the field without the part in parentheses ("Graz (Austria)" → "Graz"). For Italian names (`lang: it`) the GeoNames search prefers places in Italy ("Roma" is Rome, not Roma in Queensland) and the place gets the GeoNames name as its English label ("Firenze" → "Florence"). The final URI of every place, however it was found, is written in `4_places/places_and_sites/place_uris.yaml`, which `person` uses for the timeline (4.4).
+This way a place keeps its URI even when new places appear before it in the texts. The name used is the text of the field without the part in parentheses ("Graz (Austria)" → "Graz"). For Italian names (`lang: it`) the GeoNames search prefers places in Italy ("Roma" is Rome, not Roma in Queensland) and the place gets the GeoNames name as its English label ("Firenze" → "Florence"). Among records with the same name the city comes before the administrative divisions named after it: "Firenze" is the city (its point in the centre), not the province or the comune, which have more inhabitants; a region still comes before a hamlet with its name ("Toscana"), and a country is found by any of its names ("Italy"). The final URI of every place, however it was found, is written in `4_places/places_and_sites/place_uris.yaml`, which `person` uses for the timeline (4.4).
 
 ```yaml
 # place_reconciliation.yaml
@@ -725,7 +725,7 @@ Output in `output_data/reconcile/latest/`:
 
 | File | Content |
 |---|---|
-| `reconciliation.rdf` | `owl:sameAs` and E42 identifiers of the **approved** entries (same pattern as `e21_persons.yaml`), plus `owl:sameAs` between local URIs that share a Wikidata item. Load it into ResearchSpace like the other RDF files. |
+| `reconciliation.rdf` | `owl:sameAs` and E42 identifiers of the **approved** entries (same pattern as `e21_persons.yaml`), plus `owl:sameAs` between local URIs that share a Wikidata item. It also gives every person and place without one a **primary appellation** (E41 typed `primary_appellation`, `P190_has_symbolic_content` = the name, Italian first): it is the first label rule of ResearchSpace, so pages, searches and links show "Firenze" and not the value of an identifier ("6542285", "Q2044"). Load it into ResearchSpace like the other RDF files. |
 | `review.csv` | proposed and ambiguous entities, with the candidates and the reason |
 | `duplicates.csv` | same name, different URIs, no shared authority: possible duplicates between datasets |
 | `report.md` | counts, requests, model calls |
