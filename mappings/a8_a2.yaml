@@ -549,126 +549,6 @@ rules:
                 args:
                   type:
                     const: cultural-heritage-place
-      - predicate: crm:P89_falls_within
-        entity:
-          types:
-          - crm:E53_Place
-          uri:
-            generator: lynx-area-struttura
-            args:
-              US_ID: ../../US_ID/text()
-              area: ../Area_Struttura/text()
-          label: ../Area_Struttura/text()
-          additional:
-          - predicate: crm:P2_has_type
-            entity:
-              types:
-              - crm:E55_Type
-              uri:
-                generator: UriwithTye
-                args:
-                  type:
-                    const: area-struttura
-      - predicate: crm:P89_falls_within
-        entity:
-          types:
-          - crm:E53_Place
-          uri:
-            generator: lynx-saggio
-            args:
-              US_ID: ../../US_ID/text()
-              saggio: ../Saggio/text()
-          label: ../Saggio/text()
-          additional:
-          - predicate: crm:P2_has_type
-            entity:
-              types:
-              - crm:E55_Type
-              uri:
-                generator: UriwithTye
-                args:
-                  type:
-                    const: saggio
-      - predicate: crm:P89_falls_within
-        entity:
-          types:
-          - crm:E53_Place
-          uri:
-            generator: lynx-ambiente
-            args:
-              US_ID: ../../US_ID/text()
-              ambiente: ../Ambiente_UnitaFunzionale/text()
-          label: ../Ambiente_UnitaFunzionale/text()
-          additional:
-          - predicate: crm:P2_has_type
-            entity:
-              types:
-              - crm:E55_Type
-              uri:
-                generator: UriwithTye
-                args:
-                  type:
-                    const: ambiente-unita-funzionale
-      - predicate: crm:P89_falls_within
-        entity:
-          types:
-          - crm:E53_Place
-          uri:
-            generator: lynx-posizione
-            args:
-              US_ID: ../../US_ID/text()
-              posizione: ../Posizione/text()
-          label: ../Posizione/text()
-          additional:
-          - predicate: crm:P2_has_type
-            entity:
-              types:
-              - crm:E55_Type
-              uri:
-                generator: UriwithTye
-                args:
-                  type:
-                    const: posizione
-      - predicate: crm:P89_falls_within
-        entity:
-          types:
-          - crm:E53_Place
-          uri:
-            generator: lynx-settore
-            args:
-              US_ID: ../../US_ID/text()
-              settore: ../Settore/text()
-          label: ../Settore/text()
-          additional:
-          - predicate: crm:P2_has_type
-            entity:
-              types:
-              - crm:E55_Type
-              uri:
-                generator: UriwithTye
-                args:
-                  type:
-                    const: settore
-      - predicate: crm:P89_falls_within
-        entity:
-          types:
-          - crm:E53_Place
-          uri:
-            generator: lynx-quadrato
-            args:
-              US_ID: ../../US_ID/text()
-              quadrato: ../Quadrato/text()
-          label: ../Quadrato/text()
-          additional:
-          - predicate: crm:P2_has_type
-            entity:
-              types:
-              - crm:E55_Type
-              uri:
-                generator: UriwithTye
-                args:
-                  type:
-                    const: quadrato
       - predicate: crm:P2_has_type
         entity:
           types:
@@ -678,6 +558,182 @@ rules:
             args:
               type:
                 const: sito-archeologico
+  # places of this US (area, saggio, ambiente, ...): where its excavation took place, inside the site.
+  # Not on the site itself, which is shared by all the US.
+  - range: Area_Struttura
+    predicate: crm:P7_took_place_at
+    entity:
+      types:
+      - crm:E53_Place
+      uri:
+        generator: lynx-area-struttura
+        args:
+          US_ID: ../../US_ID/text()
+          area: text()
+      label: text()
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: UriwithTye
+            args:
+              type:
+                const: area-struttura
+      - predicate: crm:P89_falls_within
+        entity:
+          types:
+          - crm:E27_Site
+          uri:
+            generator: lynx_site
+            args:
+              site_id: ../site_name/text()
+  - range: Saggio
+    predicate: crm:P7_took_place_at
+    entity:
+      types:
+      - crm:E53_Place
+      uri:
+        generator: lynx-saggio
+        args:
+          US_ID: ../../US_ID/text()
+          saggio: text()
+      label: text()
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: UriwithTye
+            args:
+              type:
+                const: saggio
+      - predicate: crm:P89_falls_within
+        entity:
+          types:
+          - crm:E27_Site
+          uri:
+            generator: lynx_site
+            args:
+              site_id: ../site_name/text()
+  - range: Ambiente_UnitaFunzionale
+    predicate: crm:P7_took_place_at
+    entity:
+      types:
+      - crm:E53_Place
+      uri:
+        generator: lynx-ambiente
+        args:
+          US_ID: ../../US_ID/text()
+          ambiente: text()
+      label: text()
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: UriwithTye
+            args:
+              type:
+                const: ambiente-unita-funzionale
+      - predicate: crm:P89_falls_within
+        entity:
+          types:
+          - crm:E27_Site
+          uri:
+            generator: lynx_site
+            args:
+              site_id: ../site_name/text()
+  - range: Posizione
+    predicate: crm:P7_took_place_at
+    entity:
+      types:
+      - crm:E53_Place
+      uri:
+        generator: lynx-posizione
+        args:
+          US_ID: ../../US_ID/text()
+          posizione: text()
+      label: text()
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: UriwithTye
+            args:
+              type:
+                const: posizione
+      - predicate: crm:P89_falls_within
+        entity:
+          types:
+          - crm:E27_Site
+          uri:
+            generator: lynx_site
+            args:
+              site_id: ../site_name/text()
+  - range: Settore
+    predicate: crm:P7_took_place_at
+    entity:
+      types:
+      - crm:E53_Place
+      uri:
+        generator: lynx-settore
+        args:
+          US_ID: ../../US_ID/text()
+          settore: text()
+      label: text()
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: UriwithTye
+            args:
+              type:
+                const: settore
+      - predicate: crm:P89_falls_within
+        entity:
+          types:
+          - crm:E27_Site
+          uri:
+            generator: lynx_site
+            args:
+              site_id: ../site_name/text()
+  - range: Quadrato
+    predicate: crm:P7_took_place_at
+    entity:
+      types:
+      - crm:E53_Place
+      uri:
+        generator: lynx-quadrato
+        args:
+          US_ID: ../../US_ID/text()
+          quadrato: text()
+      label: text()
+      additional:
+      - predicate: crm:P2_has_type
+        entity:
+          types:
+          - crm:E55_Type
+          uri:
+            generator: UriwithTye
+            args:
+              type:
+                const: quadrato
+      - predicate: crm:P89_falls_within
+        entity:
+          types:
+          - crm:E27_Site
+          uri:
+            generator: lynx_site
+            args:
+              site_id: ../site_name/text()
   - range: Anno
     predicate: crm:P4_has_time-span
     entity:

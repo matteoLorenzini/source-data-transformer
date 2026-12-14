@@ -5,7 +5,7 @@ from __future__ import annotations
 import unittest
 
 from rdflib import Graph, Literal, Namespace, URIRef
-from rdflib.namespace import RDFS
+from rdflib.namespace import RDF, RDFS
 
 from lynx.matrix import (STATUS_CONFLICT, STATUS_NO_RECORD, STATUS_RECORD, Y_STEP, build, feedback_edges, levels,
                          strongly_connected, to_graph, transitive_reduction)
@@ -95,6 +95,17 @@ class SiteMatrixTests(unittest.TestCase):
         matrices, info = build(g)
         self.assertEqual(info["across"], [(us(2), us(3))])
         self.assertEqual({m.site for m in matrices}, {str(SITE)})
+
+    def test_places_of_the_excavation_are_not_sites(self):
+        g = graph(after=[(2, 1)], recorded=[1, 2])
+        for n in (1, 2):
+            excavation = LYNX[f"excavation/{n}"]
+            saggio = URIRef(us(n) + "/saggio/SAS%201")
+            g.add((excavation, CRM.P7_took_place_at, saggio))
+            g.add((saggio, RDF.type, CRM.E53_Place))
+        g.add((SITE, RDF.type, CRM.E27_Site))
+        matrices, _ = build(g)
+        self.assertEqual([m.site for m in matrices], [str(SITE)])
 
     def test_related_is_the_whole_sequence_of_a_unit(self):
         g = graph(after=[(1, 2), (2, 3), (4, 3)], recorded=[1, 2, 3, 4])

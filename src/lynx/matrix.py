@@ -519,6 +519,7 @@ def read_units(graph) -> tuple[set[tuple[str, str]], dict[str, set[str]], set[st
     produced_by, part_of = URIRef(CRMARCHAEO + "AP7i_was_produced_by"), URIRef(CRM + "P9i_forms_part_of")
     referred_by, definition = URIRef(CRM + "P67i_is_referred_to_by"), URIRef(LYNX + "definizione")
     phase_class = URIRef(CRM + "E5_Event")
+    site_class = URIRef(CRM + "E27_Site")
 
     edges: set[tuple[str, str]] = set()
     for later, earlier in graph.subject_objects(after):
@@ -548,7 +549,10 @@ def read_units(graph) -> tuple[set[tuple[str, str]], dict[str, set[str]], set[st
             negative.add(u)
         for excavation in graph.objects(node, removed_by):
             recorded.add(u)
-            for site in graph.objects(excavation, took_place_at):
+            places = list(graph.objects(excavation, took_place_at))
+            # the site (E27); the area, saggio ... of the US are places of the excavation too
+            site_places = [p for p in places if (p, RDF.type, site_class) in graph] or places
+            for site in site_places:
                 sites[u].add(str(site))
         number = ""
         for identifier in graph.objects(node, identified_by):
