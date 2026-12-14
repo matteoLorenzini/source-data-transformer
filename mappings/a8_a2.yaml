@@ -36,6 +36,13 @@ generators:
   lynx-us-number:
     pattern: stratigraphic-unit/{US_ID}/us-number
     prefix: lynx
+  lynx-us-appellation:
+    pattern: stratigraphic-unit/{US_ID}/appellation
+    prefix: lynx
+  Literal:
+    pattern: '{text}'
+  rs-primary-appellation:
+    pattern: http://www.researchspace.org/resource/system/vocab/resource_type/primary_appellation
   lynx-area-struttura:
     pattern: stratigraphic-unit/{US_ID}/area-struttura/{area}
     prefix: lynx
@@ -133,6 +140,30 @@ rules:
           args:
             type:
               const: stratigraphic-unit
+    - predicate: crm:P1_is_identified_by      # the name shown everywhere ("US 3008"): primary appellation
+      entity:
+        types:
+        - crm:E41_Appellation
+        uri:
+          generator: lynx-us-appellation
+          args:
+            US_ID: US_ID/text()
+        label: concat('US ', US_ID/text())
+        additional:
+        - predicate: crm:P190_has_symbolic_content
+          entity:
+            types:
+            - rdfs:Literal
+            uri:
+              generator: Literal
+              args:
+                text: concat('US ', US_ID/text())
+        - predicate: crm:P2_has_type
+          entity:
+            types:
+            - crm:E55_Type
+            uri:
+              generator: rs-primary-appellation
     - predicate: crm:P1_is_identified_by      # the US number, one identifier per US
       entity:
         types:

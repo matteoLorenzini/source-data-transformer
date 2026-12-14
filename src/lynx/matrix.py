@@ -645,9 +645,11 @@ def build(graph) -> tuple[list[SiteMatrix], dict]:
 
 
 def to_graph(matrices: list[SiteMatrix], info: dict):
-    from rdflib import Graph, Literal, URIRef
-    from rdflib.namespace import XSD
+    from rdflib import Graph, Literal, Namespace, URIRef
+    from rdflib.namespace import RDF, RDFS, XSD
 
+    PLATFORM = Namespace("http://www.researchspace.org/resource/system/")
+    LDP = Namespace("http://www.w3.org/ns/ldp#")
     g = Graph()
     g.bind("lynx", LYNX)
     p = {name: URIRef(LYNX + "matrix-" + name)
@@ -714,6 +716,17 @@ def to_graph(matrices: list[SiteMatrix], info: dict):
         g.add((matrix, p["in"], URIRef(m.site)))
         g.add((matrix, p["name"], Literal(m.name or "Scavo")))
         g.add((matrix, p["units"], Literal(len(m.units), datatype=XSD.integer)))
+        # the US of the trench as a ResearchSpace set: Thinking Frames opens it as a knowledge map
+        # (/resource/Default:ThinkingFrames?view=knowledge-map&resource=<matrix>/set)
+        units_set = URIRef(f"{m.base}/set")
+        g.add((units_set, RDF.type, PLATFORM.Set))
+        g.add((units_set, RDF.type, LDP.Container))
+        g.add((units_set, RDFS.label, Literal(f"US {m.name}" if m.name else "US dello scavo", lang="it")))
+        for i, u in enumerate(sorted(m.units, key=sort_key), 1):
+            item = URIRef(f"{m.base}/set/item/{i}")
+            g.add((units_set, LDP.contains, item))
+            g.add((item, PLATFORM.setItem, URIRef(u)))
+            g.add((item, PLATFORM.setItemIndex, Literal(i, datatype=XSD.integer)))
         for u in m.units:
             node = URIRef(u)
             status = STATUS_CONFLICT if u in conflict_members else STATUS_RECORD if u in info["recorded"] else STATUS_NO_RECORD

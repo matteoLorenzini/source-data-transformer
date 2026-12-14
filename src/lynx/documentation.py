@@ -21,7 +21,9 @@ Output: <output_dir>/documentation/<date_time>/ (and documentation/latest):
 - immagini/    reduced JPEG copies (--max-size, long side) with unique flat names, for digilib; made with
                vipsthumbnail, ImageMagick or Pillow, as images_to_rdf.py (HEIC: vips-heif or libheif);
 - documenti/   copies of the PDF/DOCX documents, to serve from ResearchSpace (runtime-data/images/documenti);
-- documentazione.rdf  E36_Visual_Item (P138_represents, pico:preview -> rs:EX_File, as the artwork images)
+- documentazione.rdf  E36_Visual_Item and rs:EX_Digital_Image (P138_represents, pico:preview -> rs:EX_File as
+               the artwork images, L60i/L11 to the file for the thumbnails; the photograph of the US, else
+               of the diary, is the rs:PX_has_main_representation of the US)
                and E31_Document (P70_documents, rs:PX_has_file_name), in the graph <GRAPH>;
 - manifest.csv every file with what it became; report.md what was skipped or not linked.
 
@@ -235,8 +237,9 @@ def to_graph(items: list[Item], site: str):
     crm = Namespace("http://www.cidoc-crm.org/cidoc-crm/")
     rs = Namespace("http://www.researchspace.org/ontology/")
     pico = Namespace("http://data.cochrane.org/ontologies/pico/")
+    crmdig = Namespace("http://www.ics.forth.gr/isl/CRMdig/")
     g = Graph()
-    for prefix, ns in (("lynx", LYNX), ("crm", crm), ("rs", rs), ("pico", pico), ("rsres", RSRES)):
+    for prefix, ns in (("lynx", LYNX), ("crm", crm), ("rs", rs), ("pico", pico), ("rsres", RSRES), ("crmdig", crmdig)):
         g.bind(prefix, ns)
     site_iri = URIRef(site if site.startswith("http") else LYNX + site)
 
@@ -245,6 +248,8 @@ def to_graph(items: list[Item], site: str):
         g.add((term, RDF.type, crm.E55_Type))
         g.add((term, RDFS.label, Literal(text, lang="it")))
 
+    order = {"foto-us": 0, "foto-diario": 1}
+    main: dict[URIRef, tuple] = {}                              # the image shown as thumbnail of a US or site
     for item in items:
         if item.kind not in ("image", "document"):
             continue
@@ -259,15 +264,26 @@ def to_graph(items: list[Item], site: str):
             g.add((node, pico.preview, file))
             g.add((file, RDF.type, rs.EX_File))
             g.add((file, rs.PX_has_file_name, Literal(item.file)))
+            # as ResearchSpace images, so thumbnails (knowledge maps, cards) and the image library find them
+            g.add((node, RDF.type, rs.EX_Digital_Image))
+            digitisation = URIRef(f"{node}/digitisation")
+            g.add((node, crmdig.L60i_is_documented_by, digitisation))
+            g.add((digitisation, RDF.type, crmdig.D2_Digitization_Process))
+            g.add((digitisation, crmdig.L11_had_output, file))
             for target in targets:
                 g.add((node, crm.P138_represents, target))
                 g.add((target, crm.P138i_has_representation, node))
+                key = (order.get(item.type, 2), item.file)
+                if target not in main or key < main[target][0]:
+                    main[target] = (key, node)
         else:
             g.add((node, RDF.type, crm.E31_Document))
             g.add((node, rs.PX_has_file_name, Literal(item.file)))
             for target in targets:
                 g.add((node, crm.P70_documents, target))
                 g.add((target, crm.P70i_is_documented_in, node))
+    for target, (_, node) in main.items():
+        g.add((target, rs.PX_has_main_representation, node))
     return g
 
 

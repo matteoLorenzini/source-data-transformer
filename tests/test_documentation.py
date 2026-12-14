@@ -102,6 +102,7 @@ class GraphTest(unittest.TestCase):
         self.assertIn((URIRef(US + "1041"), URIRef(CRM + "P138i_has_representation"), image), g)
         document = URIRef("http://www.lynx.com/resource/documentation/document/SAS_1_PDF_Diario_scavo_SAS1")
         self.assertIn((document, URIRef(CRM + "P70_documents"), URIRef("http://www.lynx.com/resource/site/2")), g)
+        self.assertEqual(g.value(URIRef(US + "1041"), URIRef("http://www.researchspace.org/ontology/PX_has_main_representation")), image)
 
 
 class RunTest(unittest.TestCase):

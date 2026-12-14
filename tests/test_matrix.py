@@ -181,6 +181,9 @@ class SiteMatrixTests(unittest.TestCase):
         self.assertEqual(out.value(URIRef(us(11)), LYNX["matrix-of"]), URIRef(matrices[0].base))
         self.assertEqual(str(out.value(URIRef(matrices[1].base), LYNX["matrix-name"])), "SAS 3")
         self.assertEqual(str(out.value(URIRef(us(11)), LYNX["matrix-css-shape"])), "ellipse")
+        items = set(out.objects(URIRef(matrices[0].base + "/set"), URIRef("http://www.w3.org/ns/ldp#contains")))
+        members = {out.value(i, URIRef("http://www.researchspace.org/resource/system/setItem")) for i in items}
+        self.assertEqual(members, {URIRef(us(n)) for n in (11, 12, 13)})
         self.assertEqual(str(out.value(URIRef(us(11)), LYNX["matrix-css-border"])), "solid")
 
     def test_sequence_of_a_unit(self):
