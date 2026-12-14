@@ -7,6 +7,7 @@
     lynx reconcile [datasets]       link every person (E21) and place (E53) to Wikidata, GND, VIAF, ULAN, GeoNames
     lynx validate [datasets]        check the RDF of the latest runs with the SHACL shapes of shapes/
     lynx matrix [datasets]          Harris Matrix of every excavation from the US sequence relations
+    lynx documentation <folders>    excavation photos and records -> web images, documents and RDF
 
 Single stages (lynx <stage> --help for their options):
 
@@ -16,6 +17,7 @@ Single stages (lynx <stage> --help for their options):
     lynx persons enrich ...         missing data from GND / Wikidata
     lynx map ...                    XML -> RDF with a YAML mapping        (lynx.rdf)
     lynx places ...                 missing places from GeoNames          (lynx.places)
+    lynx us-workbook ...            Excel of the Schede US -> US_data_<trench>.csv  (lynx.ingest)
 """
 
 from __future__ import annotations
@@ -45,6 +47,8 @@ STEPS: dict[str, Callable[[list[str]], int]] = {
     "export": _step("lynx.ingest.export"),
     "map": _step("lynx.rdf.mapper"),
     "places": _step("lynx.places.missing"),
+    "documentation": _step("lynx.documentation"),
+    "us-workbook": _step("lynx.ingest.us_workbook"),
 }
 PERSON_STEPS: dict[str, Callable[[list[str]], int]] = {
     "reconcile": _step("lynx.persons.reconciliation"),
@@ -93,6 +97,8 @@ def build_parser() -> argparse.ArgumentParser:
     for name, help_text in (("export", "Spreadsheet -> XML."),
                             ("map", "XML -> RDF with a YAML mapping."),
                             ("places", "Missing places from GeoNames."),
+                            ("documentation", "Excavation documentation -> images, documents, RDF."),
+                            ("us-workbook", "Excel of the Schede US -> CSV per trench."),
                             ("persons", "reconcile | merge | enrich.")):
         commands.add_parser(name, help=help_text, add_help=False)
     return parser

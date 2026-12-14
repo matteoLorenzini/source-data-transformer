@@ -12,7 +12,7 @@ Everything goes through a single command, `lynx`. The individual stages can also
 4. [The full path, step by step (`person` dataset)](#4-the-full-path-step-by-step-person-dataset)
 5. [Review: confirming candidates and making corrections](#5-review-confirming-candidates-and-making-corrections)
 6. [The other datasets](#6-the-other-datasets)
-7. [All together: `lynx run --all`](#7-all-together-lynx-run---all) — [7.1 Authorities and validation of the whole graph](#71-authorities-and-validation-of-the-whole-graph) — [7.2 Harris Matrix](#72-harris-matrix-of-the-excavations-lynx-matrix)
+7. [All together: `lynx run --all`](#7-all-together-lynx-run---all) — [7.1 Authorities and validation of the whole graph](#71-authorities-and-validation-of-the-whole-graph) — [7.2 Harris Matrix](#72-harris-matrix-of-the-excavations-lynx-matrix) — [7.3 Excavation documentation](#73-excavation-documentation-lynx-documentation)
 8. [Publishing a version in `processed_data`](#8-publishing-a-version-in-processed_data)
 9. [Adding a dataset or a mapping](#9-adding-a-dataset-or-a-mapping)
 10. [Running the stages by hand](#10-running-the-stages-by-hand)
@@ -567,6 +567,14 @@ uv run lynx run archival_unit
 
 The `artifacts` dataset was previously named `scheda_catalogo`. Its source paths and RDF URIs are unchanged; new runs are written under `<output_dir>/artifacts/`, while earlier runs remain under `<output_dir>/scheda_catalogo/`.
 
+The US records are kept in an Excel file with one sheet per trench (`US_data_SAS1`, `US_data_SAS3`, ...). `lynx us-workbook` writes the CSV files the dataset reads:
+
+```bash
+uv run lynx us-workbook ~/Scaricati/US_Digitale_Rilevamento.xlsx --out ../lynx_dataset/raw_data/Sabaudia_Project/csv/US
+```
+
+The `Unique_ID` of the US already in those CSV files is kept, new US get the next free numbers; "X" in *Naturale/Artificiale/Positiva/Negativa* becomes the word, as in the CSV; date cells that Excel read as month/day are written back as day/month (`--keep-dates` to keep them). Sheets whose name does not start with `US_` (e.g. `Valori_predefiniti`) are skipped.
+
 The `stratigraphic_unit` dataset was previously named `us_sabaudia`. Its source paths and RDF URIs are unchanged; new runs are written under `<output_dir>/stratigraphic_unit/`, while earlier runs remain under `<output_dir>/us_sabaudia/`.
 
 The `archival_unit` dataset was previously named `archival_magnani`. Its source paths and RDF URIs are unchanged; new runs are written under `<output_dir>/archival_unit/`, while earlier runs remain under `<output_dir>/archival_magnani/`. When multiple workbooks are combined, the combined XML is now named `archival_unit.xml`.
@@ -764,6 +772,24 @@ The command reads the sequence relations of the US (*posteriore a* → `crm:P120
 - the drawing follows the Harris convention: circles for positive US, squares for negative ones (a minus in the number, or "negativa" in the definition), orthogonal lines through a bar under every US, long lines in a column of their own.
 
 Results go to `output_data/matrix/latest/`: `matrix.rdf` and `report.md`. Load `matrix.rdf` into ResearchSpace by hand, in the graph `http://www.lynx.com/graph/matrix`, after `DROP SILENT GRAPH <http://www.lynx.com/graph/matrix>`. The page `lynx:matrix-scavo?site=<site>` draws the Matrix of an excavation, `lynx:matrix-scavo?us=<US>` the sequence of one US; the WebGIS page, the site page and the US record link to them. Run it again, and load it again, whenever the relations change.
+
+### 7.3 Excavation documentation: `lynx documentation`
+
+```bash
+uv run lynx documentation ~/Scavo/Documentazione_SDMZ_2026 "~/Scavo/Documentazione_SDMZ_2026 (1)" "~/Scavo/Documentazione_SDMZ_2026 (2)"
+uv run lynx documentation --list elenco_documentazione.txt   # classification only, nothing copied
+```
+
+The command reads the documentation folders (photographs, records, diaries, matrix, reports) and links every file to its US by the path: the US folder of a photograph (`Foto UUSS/1041/`, `1081-1082/`, `Intonaci_1041_1043_1044/`), the name of the diary photographs (`3008_25_09_2026.jpg`, which also gives the date) and of the records (`Scheda_US_1041.pdf`, `Scheda_USM_3001.docx`); the finds `Materiali/RPT/<n>/` go to the US whose *Riferimenti materiali* lists `RPT <n>`. What has no US (end of excavation, drone, diaries, US lists, matrix, report) goes to the site (`--site`, default `site/2`). Copies of the folder are merged; RAW files, `.hmcx`, `.xlsx` and a `.docx` with its PDF are skipped.
+
+Results go to `output_data/documentation/latest/`:
+
+- `immagini/`: reduced JPEG copies (2000 px, `--max-size`) with flat unique names, made with vipsthumbnail, ImageMagick or Pillow. Copy them next to the other images served by digilib;
+- `documenti/`: the PDF/DOCX documents. Copy them to `runtime-data/images/documenti/` of ResearchSpace, served at `/images/documenti/<file>`;
+- `documentazione.rdf`: load it by hand in the graph `http://www.lynx.com/graph/documentation`, after `DROP SILENT GRAPH <http://www.lynx.com/graph/documentation>`;
+- `manifest.csv` (every file and what it became) and `report.md` (counts, files not linked to a US, files skipped).
+
+The tab *Foto e documenti* of the US records and of the site pages shows them. The originals stay where they are; only the reduced copies go to the server.
 
 ---
 
@@ -969,6 +995,8 @@ uv run lynx run --all --output-dir ~/lynx_output   # results in another folder (
 uv run lynx run person --publish ../lynx_dataset/processed_data/Sperlonga_Project/E21/v1.2
 
 uv run lynx matrix                                 # Harris Matrix of the excavations (then load matrix.rdf)
+uv run lynx us-workbook US.xlsx --out ../lynx_dataset/raw_data/Sabaudia_Project/csv/US   # Schede US -> CSV
+uv run lynx documentation <folders>                # photos and records of the excavation (then load documentazione.rdf)
 
 uv run python -m unittest discover -s tests        # tests
 ```
