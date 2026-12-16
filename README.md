@@ -20,7 +20,15 @@ For machine-specific paths and dataset files without changing tracked configurat
 
 ## Commands
 
-Run commands from the repository root:
+Run commands from the repository root. Everyday work:
+
+```bash
+uv run lynx aggiorna                     # redo what changed (datasets, Matrix, documentation, reconciliation, SHACL)
+uv run lynx stato                        # what is up to date and what is not
+uv run lynx pubblica                     # files and instructions to load into ResearchSpace (output_data/pubblica)
+```
+
+Advanced:
 
 ```bash
 uv run lynx list                         # list datasets and stages

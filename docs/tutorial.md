@@ -2,10 +2,35 @@
 
 This guide explains how to run the whole Lynx pipeline: from the spreadsheet (Excel, CSV or Google Sheets) to the CIDOC-CRM RDF files, through entity extraction from the texts, reconciliation of persons and places, and enrichment from GND and Wikidata.
 
-Everything goes through a single command, `lynx`. The individual stages can also be run by hand (section 10), but for everyday work `lynx run` is all you need.
+Everything goes through a single command, `lynx`. For everyday work three subcommands are enough (section 0); the rest of this guide explains what they do inside and how to run the stages by hand.
+
+## 0. Everyday work: `lynx aggiorna`, `lynx stato`, `lynx pubblica`
+
+```bash
+uv run lynx aggiorna      # redo everything that changed, with what follows from it
+uv run lynx stato         # what is up to date, what is not, data warnings
+uv run lynx pubblica      # the files to load into ResearchSpace, with LEGGIMI.txt
+```
+
+`lynx aggiorna` looks at every dataset of `lynx.yaml`, in order, and runs it only if its inputs changed since the last time: its sources (Excel, CSV), stylesheet, mappings and configuration, and the datasets it uses (the places for the person timeline, the persons for the artwork authors). A change upstream re-runs what depends on it. Per dataset it also runs what the dataset configuration asks for:
+
+- `workbook:` the Excel of the Schede US (one sheet per trench), converted into the CSV of the dataset when it changes (Unique_ID kept, new ones generated);
+- `after.matrix:` the Harris Matrix after the RDF;
+- `after.documentation:` the excavation documentation (photos, records), also when only its folders changed: write the folders once in the dataset file.
+
+If anything ran, the reconciliation and the SHACL check follow, then a summary. `lynx aggiorna person` runs only those datasets, `--tutto` runs everything, `--offline` uses no web services. What ran is kept in `output_data/.lynx-stato.json`: the first time everything runs once.
+
+`lynx pubblica` puts in `output_data/pubblica/` the RDF of the latest runs (datasets, Matrix, documentation, reconciliation) with stable names, and three steps for ResearchSpace (the upload stays by hand), written in `LEGGIMI.txt`:
+
+1. `1-svuota.rq` in the SPARQL editor: removes what the previous upload of these files put there (the graphs `file://<name>.rdf-<date>` of the upload page);
+2. upload all the `.rdf` files;
+3. `3-dopo-il-caricamento.rq`: the sets of the knowledge maps.
+
+When the documentation changed, `LEGGIMI.txt` also gives the `rsync` commands for images and documents (server paths: `server:` in `lynx.yaml`).
 
 ## Contents
 
+0. [Everyday work: `lynx aggiorna`, `lynx stato`, `lynx pubblica`](#0-everyday-work-lynx-aggiorna-lynx-stato-lynx-pubblica)
 1. [How the pipeline is built](#1-how-the-pipeline-is-built)
 2. [Installation](#2-installation)
 3. [First check](#3-first-check)

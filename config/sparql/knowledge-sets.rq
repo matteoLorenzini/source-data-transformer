@@ -1,0 +1,71 @@
+# Set di Thinking Frames per le mappe della conoscenza (pulsante «Mappa della conoscenza» nelle ricerche
+# di persone, opere d'arte e materiali). lynx pubblica lo copia in pubblica/dopo-il-caricamento.rq:
+# eseguirlo nell'editor SPARQL di ResearchSpace dopo aver caricato i file. Rifà i set da zero.
+#
+# Una mappa disegna solo i collegamenti tra le risorse caricate: ogni set contiene quindi le risorse
+# (persone, opere, reperti) e il loro contesto, perché i collegamenti si vedano:
+# - le entità collegate direttamente (luoghi, persone, opere, gruppi, materiali, eventi);
+# - attraverso un evento (nascita, morte, produzione, attività ...) le persone, i luoghi e le opere
+#   all'altro capo: Giovanni Fattori -> nascita -> Livorno, opera -> produzione -> autore.
+# Tipi, identificatori, appellativi, date e note restano fuori (si espandono dalla mappa).
+PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX ldp: <http://www.w3.org/ns/ldp#>
+PREFIX Platform: <http://www.researchspace.org/resource/system/>
+
+DROP SILENT GRAPH <http://www.lynx.com/graph/knowledge-sets> ;
+
+INSERT {
+  GRAPH <http://www.lynx.com/graph/knowledge-sets> {
+    ?set a Platform:Set, ldp:Container ; rdfs:label ?label ; ldp:contains ?item .
+    ?item Platform:setItem ?member .
+  }
+} WHERE {
+  {
+    SELECT DISTINCT ?set ?label ?x WHERE {
+      {
+        ?x a crm:E21_Person .
+        FILTER(STRSTARTS(STR(?x), "http://www.lynx.com/resource/person/"))
+        BIND(<http://www.lynx.com/resource/knowledge-set/persone> AS ?set)
+        BIND("Persone"@it AS ?label)
+      } UNION {
+        ?x a crm:E22_Human-Made_Object .
+        FILTER(STRSTARTS(STR(?x), "http://www.lynx.com/resource/artwork/"))
+        BIND(<http://www.lynx.com/resource/knowledge-set/opere-d-arte> AS ?set)
+        BIND("Opere d'arte"@it AS ?label)
+      } UNION {
+        ?x a crm:E18_Physical_Thing .
+        FILTER(STRSTARTS(STR(?x), "http://www.lynx.com/resource/cultural-heritage-object/"))
+        BIND(<http://www.lynx.com/resource/knowledge-set/materiali-sperlonga> AS ?set)
+        BIND("Materiali di Sperlonga"@it AS ?label)
+      }
+    }
+  }
+  {
+    # la risorsa stessa
+    ?x a ?seedClass .
+    BIND(?x AS ?member)
+  } UNION {
+    # entità ed eventi collegati direttamente
+    { ?x ?p ?member } UNION { ?member ?p ?x }
+    ?member a ?c .
+    VALUES ?c { crm:E21_Person crm:E22_Human-Made_Object crm:E18_Physical_Thing crm:E53_Place crm:E27_Site
+                crm:E74_Group crm:E39_Actor crm:E57_Material
+                crm:E5_Event crm:E7_Activity crm:E8_Acquisition crm:E9_Move crm:E10_Transfer_of_Custody
+                crm:E11_Modification crm:E12_Production crm:E63_Beginning_of_Existence crm:E65_Creation
+                crm:E66_Formation crm:E67_Birth crm:E69_Death }
+  } UNION {
+    # persone, luoghi e opere all'altro capo di un evento
+    { ?x ?p1 ?event } UNION { ?event ?p1 ?x }
+    ?event a ?ec .
+    VALUES ?ec { crm:E5_Event crm:E7_Activity crm:E8_Acquisition crm:E9_Move crm:E10_Transfer_of_Custody
+                 crm:E11_Modification crm:E12_Production crm:E63_Beginning_of_Existence crm:E65_Creation
+                 crm:E66_Formation crm:E67_Birth crm:E69_Death }
+    { ?event ?p2 ?member } UNION { ?member ?p2 ?event }
+    FILTER(?member != ?x)
+    ?member a ?c2 .
+    VALUES ?c2 { crm:E21_Person crm:E22_Human-Made_Object crm:E18_Physical_Thing crm:E53_Place crm:E27_Site
+                 crm:E74_Group crm:E39_Actor }
+  }
+  BIND(IRI(CONCAT(STR(?set), "/item/", MD5(STR(?member)))) AS ?item)
+}

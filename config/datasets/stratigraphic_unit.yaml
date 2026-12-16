@@ -10,3 +10,15 @@ mappings:
 
 format: xml
 publish:     # e.g. ${lynx_dataset}/processed_data/Sabaudia_Project/A8_A2/v1.2
+
+# lynx aggiorna: the Excel of the Schede US (one sheet per trench) becomes the CSV of `sources`
+# when it changes (lynx.ingest.us_workbook); keep it with the data.
+workbook: ${lynx_dataset}/raw_data/Sabaudia_Project/xlsx/US_Digitale_Rilevamento.xlsx
+
+# lynx aggiorna: after the RDF, the Harris Matrix and the excavation documentation (when its folders
+# change). Write the documentation folders once here (copies of the same folder are merged).
+after:
+  matrix: true
+  documentation:
+    folders: []            # e.g. [~/Scavo/Documentazione_SDMZ_2026, "~/Scavo/Documentazione_SDMZ_2026 (1)"]
+    site: site/2

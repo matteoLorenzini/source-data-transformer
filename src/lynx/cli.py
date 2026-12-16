@@ -1,4 +1,15 @@
-"""lynx: one command for the whole data workflow.
+"""lynx: dai fogli di lavoro ai dati di ResearchSpace.
+
+Uso quotidiano:
+
+    lynx aggiorna                   rifà tutto quello che è cambiato (dataset, Matrix, documentazione,
+                                    riconciliazione, controllo SHACL)
+    lynx stato                      cosa è aggiornato e cosa no, avvisi sui dati
+    lynx pubblica                   i file da caricare in ResearchSpace, con le istruzioni (LEGGIMI.txt)
+
+Opzioni: lynx aggiorna <dataset> (solo quelli), --tutto (anche se non è cambiato niente), --offline.
+
+Comandi avanzati (per chi sviluppa la pipeline):
 
     lynx run person                 run a dataset end to end (config/datasets/person.yaml)
     lynx run --all                  every dataset of config/lynx.yaml, in order
@@ -61,6 +72,17 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="lynx", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--config", type=Path, default=PROJECT_FILE, help="Project file (default config/lynx.yaml).")
     commands = parser.add_subparsers(dest="command", metavar="command")
+
+    from lynx.update import build_parser as update_parser
+
+    update = commands.add_parser("aggiorna", help="Rifà tutto quello che è cambiato.",
+                                 description=update_parser().description,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    for action in update_parser()._actions:
+        if action.dest != "help":
+            update._add_action(action)
+    commands.add_parser("stato", help="Cosa è aggiornato e cosa no.")
+    commands.add_parser("pubblica", help="I file da caricare in ResearchSpace, con le istruzioni.")
 
     run = commands.add_parser("run", help="Run datasets end to end.")
     run.add_argument("datasets", nargs="*", help="Dataset names (files in config/datasets/).")
@@ -132,6 +154,28 @@ def command_run(args: argparse.Namespace) -> int:
         format=args.format or "", publish=args.publish.expanduser().resolve() if args.publish else None,
     )
     return run_datasets(project, names, options)
+
+
+def command_update(args: argparse.Namespace) -> int:
+    from lynx.update import run_update
+
+    project = load_project(args.config)
+    unknown = [n for n in args.datasets if n not in project.datasets]
+    if unknown:
+        raise ConfigError(f"dataset non in lynx.yaml: {', '.join(unknown)}; noti: {', '.join(project.datasets)}")
+    return run_update(project, args.datasets, everything=args.tutto, offline=args.offline)
+
+
+def command_status(args: argparse.Namespace) -> int:
+    from lynx.update import run_status
+
+    return run_status(load_project(args.config))
+
+
+def command_publish(args: argparse.Namespace) -> int:
+    from lynx.publish import run
+
+    return run(load_project(args.config))
 
 
 def command_list(args: argparse.Namespace) -> int:
@@ -244,7 +288,8 @@ def main(argv: list[str] | None = None) -> int:
         return _run_step(f"lynx persons {argv[1]}", PERSON_STEPS[argv[1]], argv[2:])
     parser = build_parser()
     args = parser.parse_args(argv)
-    commands = {"run": command_run, "list": command_list, "registries": command_registries,
+    commands = {"aggiorna": command_update, "stato": command_status, "pubblica": command_publish,
+                "run": command_run, "list": command_list, "registries": command_registries,
                 "reconcile": command_reconcile, "validate": command_validate,
                 "matrix": command_matrix}
     if args.command not in commands:

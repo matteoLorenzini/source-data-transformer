@@ -86,6 +86,7 @@ class Project:
     datasets: list[str]
     datasets_dir: Path = DATASETS_DIR
     reconcile: dict[str, Any] = field(default_factory=dict)   # lynx reconcile settings (lynx.reconcile.main)
+    server: dict[str, str] = field(default_factory=dict)      # lynx pubblica: where images and documents go
 
     def expand(self, value: str) -> str:
         def replace(match: re.Match) -> str:
@@ -142,7 +143,7 @@ def resolve_path(value: str) -> Path:
 def load_project(file: Path = PROJECT_FILE, output_dir: str | None = None) -> Project:
     document = load_yaml(file)
     check_keys(str(file), document, {"paths", "output_dir", "registries", "geonames", "wikidata_contact",
-                                     "datasets", "datasets_dir", "reconcile"})
+                                     "datasets", "datasets_dir", "reconcile", "server"})
     variables: dict[str, str] = {}
     project = Project(file, variables, ROOT, ROOT, None, "", [])
     for name, value in (document.get("paths") or {}).items():
@@ -155,6 +156,11 @@ def load_project(file: Path = PROJECT_FILE, output_dir: str | None = None) -> Pr
     project.geonames = project.path(document.get("geonames"))
     project.wikidata_contact = str(document.get("wikidata_contact") or "")
     project.datasets = [str(name) for name in document.get("datasets") or []]
+    server = document.get("server") or {}
+    if not isinstance(server, dict):
+        raise ConfigError(f"{file}: server must be a mapping (ssh, images, documents)")
+    check_keys(f"{file} server", server, {"ssh", "images", "documents"})
+    project.server = {k: str(v) for k, v in server.items() if v}
     reconcile = document.get("reconcile") or {}
     if not isinstance(reconcile, dict):
         raise ConfigError(f"{file}: reconcile must be a mapping")
@@ -240,6 +246,23 @@ class RecordIdsConfig:
 
 
 @dataclass
+class Documentation:
+    """Excavation documentation of a dataset (lynx.documentation), run by `lynx aggiorna`."""
+
+    folders: list[Path]
+    site: str = "site/2"
+    max_size: int = 2000
+
+
+@dataclass
+class After:
+    """Steps that `lynx aggiorna` runs after the RDF of a dataset."""
+
+    matrix: bool = False
+    documentation: Documentation | None = None
+
+
+@dataclass
 class Dataset:
     name: str
     file: Path
@@ -258,12 +281,15 @@ class Dataset:
     publish: Path | None
     description: str = ""
     combine: bool = False                    # one XML (and one RDF file per mapping) for all sources
+    workbook: Path | None = None             # Excel of the Schede US -> the CSV of `sources` (lynx aggiorna)
+    after: "After | None" = None             # steps after the RDF in `lynx aggiorna` (matrix, documentation)
     record_ids: RecordIdsConfig | None = None  # stable ids of the records (ids:)
     notes: list[str] = field(default_factory=list)
 
 
 DATASET_KEYS = {"description", "sources", "xml_sources", "stylesheet", "sheet", "entities", "persons",
-                "mappings", "places", "person_links", "dates", "images", "format", "publish", "combine", "ids"}
+                "mappings", "places", "person_links", "dates", "images", "format", "publish", "combine", "ids",
+                "workbook", "after"}
 
 
 def load_dataset(project: Project, name: str) -> Dataset:
@@ -373,6 +399,20 @@ def load_dataset(project: Project, name: str) -> Dataset:
         if not specs:
             raise ConfigError(f"{where}: ids needs records")
         record_ids = RecordIdsConfig(role, specs)
+    after = None
+    if document.get("after"):
+        section = document["after"]
+        if not isinstance(section, dict):
+            raise ConfigError(f"{where}: after must be a mapping (matrix, documentation)")
+        check_keys(f"{where} after", section, {"matrix", "documentation"})
+        documentation = None
+        if section.get("documentation"):
+            doc = section["documentation"]
+            check_keys(f"{where} after.documentation", doc, {"folders", "site", "max_size"})
+            documentation = Documentation(
+                folders=[p for p in (project.path(f) for f in (doc.get("folders") or [])) if p],
+                site=str(doc.get("site") or "site/2"), max_size=int(doc.get("max_size") or 2000))
+        after = After(matrix=bool(section.get("matrix")), documentation=documentation)
     rdf_format = str(document.get("format") or "xml")
     if rdf_format not in FORMATS:
         raise ConfigError(f"{where}: format must be one of {', '.join(FORMATS)}")
@@ -387,4 +427,5 @@ def load_dataset(project: Project, name: str) -> Dataset:
         format=rdf_format, publish=project.path(document.get("publish")),
         description=str(document.get("description") or ""),
         combine=bool(document.get("combine")), record_ids=record_ids,
+        workbook=project.path(document.get("workbook")), after=after,
     )

@@ -18,6 +18,13 @@ registries: ${lynx_dataset}/registries
 geonames: ~/.cache/geonames/allCountries.txt   # GeoNames dump for the places step
 wikidata_contact: ""                          # your email or a project URL for the Wikidata User-Agent
 
+# lynx pubblica: where the web images and the documents of the excavation documentation go
+# (the commands are written in pubblica/LEGGIMI.txt; nothing is copied by lynx itself).
+server:
+  ssh: matteo@5.189.167.101
+  images: /opt/researchspace/researchspace/runtime-data/images/file/
+  documents: /opt/researchspace/researchspace/runtime-data/images/documenti/
+
 # Datasets run by `lynx run --all`, in this order (files in config/datasets/).
 # Use datasets_dir in a separate --config file to select a different dataset directory.
 # places before person: person uses the URIs of the places of the texts in the timeline.
