@@ -1,14 +1,20 @@
-# Set di Thinking Frames per le mappe della conoscenza (pulsante «Mappa della conoscenza» nelle ricerche
-# di persone, opere d'arte e materiali). lynx pubblica lo copia in pubblica/dopo-il-caricamento.rq:
-# eseguirlo nell'editor SPARQL di ResearchSpace dopo aver caricato i file. Rifà i set da zero.
+# Set di Thinking Frames per le mappe della conoscenza. Eseguire nell'editor SPARQL di ResearchSpace dopo
+# aver caricato i dati (lynx pubblica lo copia in pubblica/3-dopo-il-caricamento.rq). Rifà i set da zero.
 #
-# Una mappa disegna solo i collegamenti tra le risorse caricate: ogni set contiene quindi le risorse
-# (persone, opere, reperti) e il loro contesto, perché i collegamenti si vedano:
-# - le entità collegate direttamente (luoghi, persone, opere, gruppi, materiali, eventi);
-# - attraverso un evento (nascita, morte, produzione, attività ...) le persone, i luoghi e le opere
-#   all'altro capo: Giovanni Fattori -> nascita -> Livorno, opera -> produzione -> autore.
-# Tipi, identificatori, appellativi, date e note restano fuori (si espandono dalla mappa).
+# Una mappa disegna solo i collegamenti tra le risorse caricate: ogni set contiene le risorse e il loro
+# contesto, perché la mappa si apra già con i collegamenti:
+# - le entità collegate direttamente (luoghi, persone, opere, reperti, US, gruppi, materiali, eventi);
+# - attraverso un evento (nascita, morte, produzione, scavo, attività ...) le entità all'altro capo:
+#   Giovanni Fattori -> nascita -> Livorno, opera -> produzione -> autore, US -> scavo -> saggio.
+# Tipi, identificatori, nomi, date, note e immagini restano fuori (si espandono dalla mappa).
+#
+# Due tipi di set:
+# - <risorsa>/knowledge-set: il contesto di ogni risorsa (persone, opere, reperti, luoghi, US, documenti,
+#   eventi ...), aperto dal pulsante «Mappa della conoscenza» nelle schede;
+# - knowledge-set/persone, opere-d-arte, materiali-sperlonga: le risorse di una ricerca con il loro
+#   contesto (pulsante nelle pagine di ricerca).
 PREFIX crm: <http://www.cidoc-crm.org/cidoc-crm/>
+PREFIX arch: <http://www.cidoc-crm.org/extensions/crmarchaeo/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX ldp: <http://www.w3.org/ns/ldp#>
 PREFIX Platform: <http://www.researchspace.org/resource/system/>
@@ -24,6 +30,17 @@ INSERT {
   {
     SELECT DISTINCT ?set ?label ?x WHERE {
       {
+        # ogni risorsa: il suo contesto
+        ?x a ?k .
+        VALUES ?k { crm:E21_Person crm:E22_Human-Made_Object crm:E18_Physical_Thing crm:E20_Biological_Object
+                    crm:E25_Man-Made_Feature crm:E53_Place crm:E27_Site crm:E74_Group crm:E78_Curated_Holding
+                    crm:E73_Information_Object crm:E31_Document arch:A8_Stratigraphic_Unit arch:A2_Stratigraphic_Volume_Unit
+                    crm:E5_Event crm:E7_Activity crm:E12_Production crm:E65_Creation crm:E67_Birth crm:E69_Death }
+        FILTER(STRSTARTS(STR(?x), "http://www.lynx.com/resource/"))
+        BIND(IRI(CONCAT(STR(?x), "/knowledge-set")) AS ?set)
+        OPTIONAL { ?x rdfs:label ?name }
+        BIND(STRLANG(CONCAT("Contesto di ", COALESCE(STR(?name), STRAFTER(STR(?x), "resource/"))), "it") AS ?label)
+      } UNION {
         ?x a crm:E21_Person .
         FILTER(STRSTARTS(STR(?x), "http://www.lynx.com/resource/person/"))
         BIND(<http://www.lynx.com/resource/knowledge-set/persone> AS ?set)
@@ -49,23 +66,25 @@ INSERT {
     # entità ed eventi collegati direttamente
     { ?x ?p ?member } UNION { ?member ?p ?x }
     ?member a ?c .
-    VALUES ?c { crm:E21_Person crm:E22_Human-Made_Object crm:E18_Physical_Thing crm:E53_Place crm:E27_Site
-                crm:E74_Group crm:E39_Actor crm:E57_Material
+    VALUES ?c { crm:E21_Person crm:E22_Human-Made_Object crm:E18_Physical_Thing crm:E20_Biological_Object
+                crm:E25_Man-Made_Feature crm:E53_Place crm:E27_Site crm:E74_Group crm:E73_Information_Object crm:E39_Actor crm:E57_Material crm:E78_Curated_Holding
+                arch:A8_Stratigraphic_Unit arch:A2_Stratigraphic_Volume_Unit
                 crm:E5_Event crm:E7_Activity crm:E8_Acquisition crm:E9_Move crm:E10_Transfer_of_Custody
                 crm:E11_Modification crm:E12_Production crm:E63_Beginning_of_Existence crm:E65_Creation
-                crm:E66_Formation crm:E67_Birth crm:E69_Death }
+                crm:E66_Formation crm:E67_Birth crm:E69_Death arch:A1_Excavation_Processing_Unit }
   } UNION {
-    # persone, luoghi e opere all'altro capo di un evento
+    # le entità all'altro capo di un evento
     { ?x ?p1 ?event } UNION { ?event ?p1 ?x }
     ?event a ?ec .
     VALUES ?ec { crm:E5_Event crm:E7_Activity crm:E8_Acquisition crm:E9_Move crm:E10_Transfer_of_Custody
                  crm:E11_Modification crm:E12_Production crm:E63_Beginning_of_Existence crm:E65_Creation
-                 crm:E66_Formation crm:E67_Birth crm:E69_Death }
+                 crm:E66_Formation crm:E67_Birth crm:E69_Death arch:A1_Excavation_Processing_Unit }
     { ?event ?p2 ?member } UNION { ?member ?p2 ?event }
     FILTER(?member != ?x)
     ?member a ?c2 .
-    VALUES ?c2 { crm:E21_Person crm:E22_Human-Made_Object crm:E18_Physical_Thing crm:E53_Place crm:E27_Site
-                 crm:E74_Group crm:E39_Actor }
+    VALUES ?c2 { crm:E21_Person crm:E22_Human-Made_Object crm:E18_Physical_Thing crm:E20_Biological_Object
+                 crm:E25_Man-Made_Feature crm:E53_Place crm:E27_Site crm:E74_Group crm:E73_Information_Object crm:E39_Actor crm:E78_Curated_Holding
+                 arch:A8_Stratigraphic_Unit arch:A2_Stratigraphic_Volume_Unit }
   }
   BIND(IRI(CONCAT(STR(?set), "/item/", MD5(STR(?member)))) AS ?item)
 }
