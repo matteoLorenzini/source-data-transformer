@@ -28,6 +28,8 @@ If anything ran, the reconciliation and the SHACL check follow, then a summary. 
 
 When the documentation changed, `LEGGIMI.txt` also gives the `rsync` commands for images and documents (server paths: `server:` in `lynx.yaml`).
 
+Where things are set: the raw data repository in `paths: lynx_dataset:` and the results folder in `output_dir:` of `config/lynx.yaml`; the sources of each dataset in `config/datasets/<dataset>.yaml`. If `config/local/lynx.yaml` exists (your own copy, see [local configuration](#local-configuration)) it is used without `--config`; `lynx stato` shows which file is in use.
+
 ## Contents
 
 0. [Everyday work: `lynx aggiorna`, `lynx stato`, `lynx pubblica`](#0-everyday-work-lynx-aggiorna-lynx-stato-lynx-pubblica)
@@ -148,15 +150,16 @@ datasets_dir: config/local/datasets
 
 Keep the remaining settings in the copied file. Edit the desired files in `config/local/datasets/` to change individual sources or define additional datasets; add their names to `datasets` in the local project file to include them in `--all`. Cross-dataset references use these local files too. The whole directory is ignored by Git; do not repeat the copy commands over edited files.
 
-Use the local configuration explicitly for every pipeline command:
+When `config/local/lynx.yaml` exists, every `lynx` command uses it without options (`lynx stato` shows the file in use); `--config` chooses another file:
 
 ```bash
-uv run lynx --config config/local/lynx.yaml list
-uv run lynx --config config/local/lynx.yaml run --all --dry-run
-uv run lynx --config config/local/lynx.yaml run person
+uv run lynx stato                                   # uses config/local/lynx.yaml if it exists
+uv run lynx --config config/lynx.yaml stato         # the shipped configuration
 ```
 
-Omitting `--config` still uses the shipped configuration. Relative paths in either configuration, including `datasets_dir`, are resolved from the repository root; `--source` paths are relative to the current directory. `lynx list` displays resolved absolute paths for the current machine. A missing `datasets_dir` is an error, not a fallback to the shipped files.
+Copy the new settings of `config/lynx.yaml` into your copy when they appear (e.g. `server:` for `lynx pubblica`).
+
+Relative paths in either configuration, including `datasets_dir`, are resolved from the repository root; `--source` paths are relative to the current directory. `lynx list` displays resolved absolute paths for the current machine. A missing `datasets_dir` is an error, not a fallback to the shipped files.
 
 On first use two models are downloaded from Hugging Face; they then stay in the cache:
 

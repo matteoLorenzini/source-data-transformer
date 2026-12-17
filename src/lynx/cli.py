@@ -70,7 +70,8 @@ PERSON_STEPS: dict[str, Callable[[list[str]], int]] = {
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="lynx", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--config", type=Path, default=PROJECT_FILE, help="Project file (default config/lynx.yaml).")
+    parser.add_argument("--config", type=Path, default=None,
+                        help="Project file (default: config/local/lynx.yaml if it exists, else config/lynx.yaml).")
     commands = parser.add_subparsers(dest="command", metavar="command")
 
     from lynx.update import build_parser as update_parser

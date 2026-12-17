@@ -291,7 +291,8 @@ def _warnings(project, name: str) -> str:
 
 def run_status(project) -> int:
     state = State(project)
-    print(f"Risultati: {project.output_dir}\n")
+    print(f"Configurazione: {project.file}\nDati: {project.variables.get('lynx_dataset', '-')}\n"
+          f"Risultati: {project.output_dir}\n")
     for step in plan(project, project.datasets, state):
         name, known = step["name"], state.get(step["name"])
         if step["skip"]:

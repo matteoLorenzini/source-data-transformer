@@ -30,6 +30,13 @@ from typing import Any
 from lynx.paths import CONFIG_DIR, MAPPINGS_DIR, ROOT
 
 PROJECT_FILE = CONFIG_DIR / "lynx.yaml"
+LOCAL_PROJECT_FILE = CONFIG_DIR / "local" / "lynx.yaml"     # your own copy (git-ignored): used when present
+
+
+def default_project_file() -> Path:
+    """config/local/lynx.yaml if you made one, else config/lynx.yaml."""
+
+    return LOCAL_PROJECT_FILE if LOCAL_PROJECT_FILE.is_file() else PROJECT_FILE
 DATASETS_DIR = CONFIG_DIR / "datasets"
 VARIABLE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
 
@@ -140,7 +147,8 @@ def resolve_path(value: str) -> Path:
     return Path(os.path.normpath(path))
 
 
-def load_project(file: Path = PROJECT_FILE, output_dir: str | None = None) -> Project:
+def load_project(file: Path | None = None, output_dir: str | None = None) -> Project:
+    file = file or default_project_file()
     document = load_yaml(file)
     check_keys(str(file), document, {"paths", "output_dir", "registries", "geonames", "wikidata_contact",
                                      "datasets", "datasets_dir", "reconcile", "server"})
