@@ -39,7 +39,7 @@ Where things are set: the raw data repository in `paths: lynx_dataset:` and the 
 4. [The full path, step by step (`person` dataset)](#4-the-full-path-step-by-step-person-dataset)
 5. [Review: confirming candidates and making corrections](#5-review-confirming-candidates-and-making-corrections)
 6. [The other datasets](#6-the-other-datasets)
-7. [All together: `lynx run --all`](#7-all-together-lynx-run---all) — [7.1 Authorities and validation of the whole graph](#71-authorities-and-validation-of-the-whole-graph) — [7.2 Harris Matrix](#72-harris-matrix-of-the-excavations-lynx-matrix) — [7.3 Excavation documentation](#73-excavation-documentation-lynx-documentation)
+7. [All together: `lynx run --all`](#7-all-together-lynx-run---all) — [7.1 Authorities and validation of the whole graph](#71-authorities-and-validation-of-the-whole-graph) — [7.2 Harris Matrix](#72-harris-matrix-of-the-excavations-lynx-matrix) — [7.3 Excavation documentation](#73-excavation-documentation-lynx-documentation) — [7.4 WebGIS layers](#74-webgis-layers-lynx-gis)
 8. [Publishing a version in `processed_data`](#8-publishing-a-version-in-processed_data)
 9. [Adding a dataset or a mapping](#9-adding-a-dataset-or-a-mapping)
 10. [Running the stages by hand](#10-running-the-stages-by-hand)
@@ -818,6 +818,39 @@ Results go to `output_data/documentation/latest/`:
 - `manifest.csv` (every file and what it became) and `report.md` (counts, files not linked to a US, files skipped).
 
 The tab *Foto e documenti* of the US records and of the site pages shows them. The originals stay where they are; only the reduced copies go to the server.
+
+### 7.4 WebGIS layers: `lynx gis`
+
+The WebGIS of an excavation (ResearchSpace page *WebGIS dello scavo*, app `assets/webgis` of lynx-app) draws the
+trenches, the US and the points from shapefiles, over the orthophotos. List the files once in the dataset file:
+
+```yaml
+after:
+  gis:
+    site: site/2
+    crs: EPSG:3004                 # Monte Mario / Italy zone 2
+    layers:
+      - name: Saggi
+        file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/saggi.shp
+        kind: saggi
+        field: SAGGIO              # name of the trench: SAS 1 ...
+      - name: Unità stratigrafiche
+        file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/us.shp
+        kind: us
+        field: US                  # number of the US, as in the Schede US
+      - name: Ortofoto
+        file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/ortofoto.tif
+        kind: raster               # GeoTIFF, or JPG/PNG with its world file
+```
+
+`lynx aggiorna` runs `lynx gis` when one of these files (or its .dbf, .prj, world file) changes and writes
+`output_data/gis/site-2/` (`layers.json` and one GeoJSON per vector layer). `lynx pubblica` prints the command that
+copies it to `runtime-data/assets/gis/site-2/` on the server. If `lynx gis` says a field is missing, it lists the
+fields of the shapefile: write the right one in `field:`.
+
+In the WebGIS a US polygon is linked to its record by the number; the US without geometry stay in the list on the
+left, the shapes without a record are drawn but not linked. A large orthophoto is better as a Cloud Optimized
+GeoTIFF (`gdal_translate -of COG ortofoto.tif ortofoto_cog.tif`): the browser reads only the visible part.
 
 ---
 

@@ -1,0 +1,143 @@
+"""lynx gis: shapefile reader and WebGIS layers."""
+
+import json
+import struct
+import zlib
+from pathlib import Path
+
+import pytest
+
+from lynx.gis import Gis, GisError, Layer, build, image_extent, read_shapefile
+
+
+def write_dbf(path: Path, fields: list[tuple[str, str, int]], rows: list[list]) -> None:
+    header_size = 32 + 32 * len(fields) + 1
+    record_size = 1 + sum(size for _, _, size in fields)
+    out = bytearray(struct.pack("<BBBBIHH20x", 3, 126, 1, 1, len(rows), header_size, record_size))
+    for name, kind, size in fields:
+        out += name.encode().ljust(11, b"\x00") + kind.encode() + b"\x00" * 4 + bytes([size, 0]) + b"\x00" * 14
+    out += b"\x0d"
+    for row in rows:
+        out += b" "
+        for (name, kind, size), value in zip(fields, row):
+            text = str(value).encode("utf-8")
+            out += text.rjust(size) if kind == "N" else text.ljust(size)
+    out += b"\x1a"
+    path.write_bytes(bytes(out))
+
+
+def write_shp(path: Path, shape_type: int, records: list[bytes]) -> None:
+    body = b""
+    for i, content in enumerate(records, 1):
+        body += struct.pack(">2i", i, len(content) // 2) + content
+    header = struct.pack(">7i", 9994, 0, 0, 0, 0, 0, (100 + len(body)) // 2)
+    header += struct.pack("<2i4d4d", 1000, shape_type, 0, 0, 0, 0, 0, 0, 0, 0)
+    path.write_bytes(header + body)
+
+
+def polygon(rings: list[list[tuple[float, float]]], shape_type: int = 5) -> bytes:
+    points = [p for ring in rings for p in ring]
+    parts, start = [], 0
+    for ring in rings:
+        parts.append(start)
+        start += len(ring)
+    content = struct.pack("<i4d2i", shape_type, 0, 0, 0, 0, len(rings), len(points))
+    content += struct.pack(f"<{len(parts)}i", *parts)
+    content += b"".join(struct.pack("<2d", *p) for p in points)
+    if shape_type == 15:
+        content += struct.pack("<2d", 0, 10) + b"".join(struct.pack("<d", 5.0) for _ in points)
+    return content
+
+
+def point(x: float, y: float) -> bytes:
+    return struct.pack("<i2d", 1, x, y)
+
+
+SQUARE = [(0, 0), (0, 10), (10, 10), (10, 0), (0, 0)]          # clockwise: outer ring
+HOLE = [(2, 2), (4, 2), (4, 4), (2, 4), (2, 2)]                 # counter-clockwise: hole
+OTHER = [(20, 0), (20, 5), (25, 5), (25, 0), (20, 0)]
+
+
+def test_polygons_holes_and_attributes(tmp_path):
+    shp = tmp_path / "us.shp"
+    write_shp(shp, 5, [polygon([SQUARE, HOLE]), polygon([SQUARE, OTHER])])
+    write_dbf(shp.with_suffix(".dbf"), [("US", "N", 6), ("DESCR", "C", 20)], [[1043, "Crollo"], [1044, "Città"]])
+    features = read_shapefile(shp)
+    assert [f["geometry"]["type"] for f in features] == ["Polygon", "MultiPolygon"]
+    assert len(features[0]["geometry"]["coordinates"]) == 2                  # outer ring and hole
+    assert features[0]["properties"] == {"US": 1043, "DESCR": "Crollo"}
+    assert features[1]["properties"]["DESCR"] == "Città"
+
+
+def test_polygon_z_and_latin1(tmp_path):
+    shp = tmp_path / "saggi.shp"
+    write_shp(shp, 15, [polygon([SQUARE], 15)])
+    dbf = shp.with_suffix(".dbf")
+    write_dbf(dbf, [("SAGGIO", "C", 10)], [["SAS 1"]])
+    data = dbf.read_bytes().replace(b"SAS 1", "SAS è".encode("latin-1") + b" ")
+    dbf.write_bytes(data)
+    feature = read_shapefile(shp)[0]
+    assert feature["geometry"]["coordinates"][0][0] == [0, 0, 5.0]
+    assert feature["properties"]["SAGGIO"] == "SAS è"
+
+
+def test_build_layers(tmp_path):
+    us = tmp_path / "us.shp"
+    write_shp(us, 5, [polygon([SQUARE])])
+    write_dbf(us.with_suffix(".dbf"), [("US", "N", 6)], [[1043]])
+    points = tmp_path / "punti.shp"
+    write_shp(points, 1, [point(30, 40)])
+    write_dbf(points.with_suffix(".dbf"), [("US", "C", 6)], [["1043 "]])
+    image = tmp_path / "orto.png"
+    image.write_bytes(b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sII", 13, b"IHDR", 200, 100) + b"\x08\x02\x00\x00\x00"
+                      + struct.pack(">I", zlib.crc32(b"IHDR")))
+    image.with_suffix(".pgw").write_text("0.5\n0\n0\n-0.5\n2520000.25\n4570000.25\n")
+    gis = Gis(site="site/2", layers=[Layer("Unità stratigrafiche", us, "us", "US"),
+                                     Layer("Punti", points, "punti", "US"),
+                                     Layer("Ortofoto", image, "raster")])
+    manifest = build(gis, tmp_path / "out")
+    assert manifest["site"] == "http://www.lynx.com/resource/site/2"
+    assert manifest["crs"] == "EPSG:3004" and "+proj=tmerc" in manifest["proj4"]
+    assert [l["id"] for l in manifest["layers"]] == ["unita-stratigrafiche", "punti", "ortofoto"]
+    collection = json.loads((tmp_path / "out" / "unita-stratigrafiche.geojson").read_text())
+    assert collection["features"][0]["properties"]["_us"] == "1043"
+    assert json.loads((tmp_path / "out" / "punti.geojson").read_text())["features"][0]["properties"]["_us"] == "1043"
+    raster = manifest["layers"][2]
+    assert raster["type"] == "image" and raster["extent"] == [2520000.0, 4569950.5, 2520100.0, 4570000.5]
+    assert (tmp_path / "out" / "ortofoto.png").is_file()
+    assert json.loads((tmp_path / "out" / "layers.json").read_text())["layers"][0]["count"] == 1
+
+
+def test_wrong_field_and_crs(tmp_path):
+    us = tmp_path / "us.shp"
+    write_shp(us, 5, [polygon([SQUARE])])
+    write_dbf(us.with_suffix(".dbf"), [("NUM", "N", 6)], [[1]])
+    with pytest.raises(GisError, match="campo US non trovato; campi: NUM"):
+        build(Gis(layers=[Layer("US", us, "us", "US")]), tmp_path / "a")
+    with pytest.raises(GisError, match="sconosciuto"):
+        build(Gis(crs="EPSG:9999", layers=[]), tmp_path / "b")
+
+
+def test_image_extent_rejects_rotation(tmp_path):
+    image = tmp_path / "a.png"
+    image.write_bytes(b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sII", 13, b"IHDR", 10, 10))
+    world = tmp_path / "a.pgw"
+    world.write_text("1\n0.1\n0\n-1\n0\n0\n")
+    with pytest.raises(GisError, match="ruotata"):
+        image_extent(image, world)
+
+
+def test_config(tmp_path, monkeypatch):
+    from lynx.pipeline.project import ConfigError, load_gis
+
+    class Project:
+        def path(self, value):
+            return tmp_path / value
+
+    gis = load_gis(Project(), "x", {"site": "site/2", "layers": [{"name": "Saggi", "file": "s.shp", "kind": "saggi",
+                                                                    "field": "SAGGIO"}]})
+    assert gis.crs == "EPSG:3004" and gis.layers[0].file == tmp_path / "s.shp"
+    with pytest.raises(ConfigError, match="kind"):
+        load_gis(Project(), "x", {"layers": [{"file": "a.shp", "kind": "poligoni"}]})
+    with pytest.raises(ConfigError, match="unknown key"):
+        load_gis(Project(), "x", {"layers": [{"file": "a.shp", "colore": "red"}]})

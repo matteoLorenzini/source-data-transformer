@@ -9,7 +9,7 @@ Writes <output_dir>/pubblica/ (emptied first):
 - 1-svuota.rq: removes from ResearchSpace what a previous upload of these files put there (the graphs
   file://<name>.rdf-<date> made by the upload page, and the graphs of Matrix and documentation);
 - 3-dopo-il-caricamento.rq: the sets of the knowledge maps (config/sparql/knowledge-sets.rq);
-- LEGGIMI.txt: the steps, and the commands to copy new images and documents to the server.
+- LEGGIMI.txt: the steps, and the commands to copy new images, documents and WebGIS layers to the server.
 
 Nothing is sent to ResearchSpace: the upload stays by hand.
 """
@@ -81,6 +81,15 @@ def instructions(project, files: list[tuple[str, Path, str]], out: Path) -> str:
                   f"     rsync -av --progress {documentation}/immagini/ {ssh}:{server.get('images', '<cartella delle immagini>')}",
                   f"     rsync -av --progress --mkpath {documentation}/documenti/ {ssh}:{server.get('documents', '<cartella dei documenti>')}",
                   ""]
+    gis_root = project.output_dir / "gis"
+    sites = sorted(p for p in gis_root.glob("*") if (p / "layers.json").is_file()) if gis_root.is_dir() else []
+    if sites:
+        ssh = server.get("ssh", "<utente>@<server>")
+        target = server.get("gis", "/opt/researchspace/researchspace/runtime-data/assets/gis/").rstrip("/")
+        lines += [f"{5 if documentation and (documentation / 'immagini').is_dir() else 4}. "
+                  "Strati del WebGIS (solo se sono cambiati: lynx stato):"]
+        lines += [f"     rsync -av --progress --delete --mkpath {site}/ {ssh}:{target}/{site.name}/" for site in sites]
+        lines += ["   (sul server: chown -R 100:0 della cartella, come per le immagini, se ResearchSpace non la legge)", ""]
     lines += ["Se un campo (field) o un template sembra vecchio: svuota la cache di ResearchSpace",
               "(System settings > Caches) e ricarica la pagina con Ctrl+Shift+R."]
     return "\n".join(lines) + "\n"

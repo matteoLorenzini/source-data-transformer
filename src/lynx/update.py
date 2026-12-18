@@ -12,7 +12,7 @@ For each dataset of lynx.yaml, in its order, `aggiorna`:
    sources, stylesheet, mappings and configuration, and the datasets it uses (places for the person
    timeline, person for the artwork authors): a change upstream re-runs what depends on it;
 3. runs the steps after the RDF of the dataset (``after:``): the Harris Matrix, the excavation
-   documentation (also when only its folders changed);
+   documentation (also when only its folders changed), the layers of the WebGIS (when their files changed);
 
 then, if anything ran, the reconciliation (``lynx reconcile``) and the SHACL check (``lynx validate``),
 and prints what changed. Next: ``lynx pubblica``.
@@ -105,6 +105,20 @@ def inputs(project, dataset) -> tuple[dict[str, str], list[str], list[str]]:
     return hashes, [u for u in uses if u in project.datasets and u != dataset.name], remote
 
 
+def gis_listing(gis) -> str:
+    """What the GIS layers depend on: settings and the files (with .dbf, .cpg, .prj, world files)."""
+
+    parts = [gis.site, gis.crs, gis.proj4 or ""]
+    for layer in gis.layers:
+        parts.append(f"{layer.name}|{layer.kind}|{layer.field}|{layer.visible}")
+        if layer.file.is_file():
+            for sidecar in sorted(layer.file.parent.glob(layer.file.stem + ".*")):
+                parts.append(f"{sidecar.name}:{file_hash(sidecar)}")
+        else:
+            parts.append(f"{layer.file}: mancante")
+    return hashlib.sha1("\n".join(parts).encode()).hexdigest()
+
+
 def fingerprint(hashes: dict[str, str], upstream: list[str]) -> str:
     digest = hashlib.sha1()
     for key in sorted(hashes):
@@ -175,8 +189,13 @@ def plan(project, names: list[str], state: State) -> list[dict]:
         if dataset.after and dataset.after.documentation and dataset.after.documentation.folders:
             listing = folder_listing(dataset.after.documentation.folders)
             documentation = (listing, listing != known.get("documentation"))
+        gis = None
+        if dataset.after and dataset.after.gis:
+            listing = gis_listing(dataset.after.gis)
+            gis = (listing, listing != known.get("gis"))
         steps.append({"name": name, "dataset": dataset, "fingerprint": value, "files": hashes,
                       "upstream": dict(zip(uses, upstream)), "reasons": reasons, "documentation": documentation,
+                      "gis": gis,
                       "skip": not dataset.sources and not dataset.xml_sources})
     return steps
 
@@ -249,6 +268,20 @@ def run_update(project, names: list[str], everything: bool = False, offline: boo
                 summary.append("  - documentazione rifatta: copia le immagini nuove sul server (lynx pubblica)")
                 ran.append(f"{name}:documentazione")
 
+        gis = step["gis"]
+        if gis and not failed and (everything or gis[1]):
+            from lynx.gis import GisError, run as gis_run
+
+            _section(f"{name}: strati del WebGIS")
+            try:
+                gis_run(project, [name])
+                state.set(name, gis=gis[0])
+                state.save()
+                summary.append("  - strati del WebGIS rifatti: copiali sul server (lynx pubblica)")
+                ran.append(f"{name}:gis")
+            except GisError as exc:
+                summary.append(f"  - strati del WebGIS NON rifatti: {exc}")
+
     if ran and not failed:
         from lynx.reconcile.main import run as reconcile_run
         from lynx.validate import run as validate_run
@@ -310,6 +343,8 @@ def run_status(project) -> int:
             print(f"{'':20} documentazione: {'DA AGGIORNARE' if documentation[1] else 'aggiornata'}")
         elif dataset.after and dataset.after.documentation:
             print(f"{'':20} documentazione: cartelle non indicate in {dataset.file.name} (after.documentation.folders)")
+        if step["gis"]:
+            print(f"{'':20} strati del WebGIS: {'DA AGGIORNARE' if step['gis'][1] else 'aggiornati'}")
     print("\nlynx aggiorna   rifà quello che è da aggiornare")
     return 0
 

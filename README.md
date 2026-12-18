@@ -24,8 +24,8 @@ uv run lynx stato         # what is up to date and what is not, data warnings
 uv run lynx pubblica      # files and instructions to load into ResearchSpace
 ```
 
-- `lynx aggiorna` runs, in the order of `lynx.yaml`, only the datasets whose sources, stylesheet, mappings or configuration changed, or whose upstream datasets changed (places -> person -> artwork). For each dataset it also does what its configuration asks: the Excel of the Schede US converted to CSV (`workbook:`), the Harris Matrix and the excavation documentation (`after:`). Then the reconciliation and the SHACL check, and a summary. `lynx aggiorna person` runs only that dataset, `--tutto` runs everything, `--offline` uses no web services. The first time everything runs once.
-- `lynx pubblica` writes `<output_dir>/pubblica/`: the RDF of the latest runs with stable names, `1-svuota.rq` (removes the previous upload of these files from ResearchSpace), `3-dopo-il-caricamento.rq` (the sets of the knowledge maps) and `LEGGIMI.txt` with the steps and, if the documentation changed, the `rsync` commands for images and documents. The upload into ResearchSpace stays by hand.
+- `lynx aggiorna` runs, in the order of `lynx.yaml`, only the datasets whose sources, stylesheet, mappings or configuration changed, or whose upstream datasets changed (places -> person -> artwork). For each dataset it also does what its configuration asks: the Excel of the Schede US converted to CSV (`workbook:`), the Harris Matrix, the excavation documentation and the layers of the WebGIS (`after:`). Then the reconciliation and the SHACL check, and a summary. `lynx aggiorna person` runs only that dataset, `--tutto` runs everything, `--offline` uses no web services. The first time everything runs once.
+- `lynx pubblica` writes `<output_dir>/pubblica/`: the RDF of the latest runs with stable names, `1-svuota.rq` (removes the previous upload of these files from ResearchSpace), `3-dopo-il-caricamento.rq` (the sets of the knowledge maps) and `LEGGIMI.txt` with the steps and the `rsync` commands for images, documents and WebGIS layers. The upload into ResearchSpace stays by hand.
 
 ## Where things are configured
 
@@ -36,13 +36,14 @@ Everything is in `config/`. If `config/local/lynx.yaml` exists (your own copy, i
 | raw data (the data repository) | `paths: lynx_dataset:` in `lynx.yaml` (default `../lynx_dataset`), used as `${lynx_dataset}` |
 | results | `output_dir:` in `lynx.yaml` (default `output_data`, relative to this repository; absolute and `~/...` paths work) |
 | registries (ids, reconciliation decisions) | `registries:` in `lynx.yaml` (default `${lynx_dataset}/registries`) |
-| server paths for images and documents (`lynx pubblica`) | `server:` in `lynx.yaml` |
+| server paths for images, documents and WebGIS layers (`lynx pubblica`) | `server:` in `lynx.yaml` |
 | datasets and their order | `datasets:` in `lynx.yaml` |
 | sources of a dataset | `sources:` in `config/datasets/<dataset>.yaml` |
 | Excel of the Schede US | `workbook:` in `config/datasets/stratigraphic_unit.yaml` |
 | folders of the excavation documentation | `after: documentation: folders:` in `config/datasets/stratigraphic_unit.yaml` |
+| shapefiles and orthophotos of the WebGIS | `after: gis:` in `config/datasets/stratigraphic_unit.yaml` (commented example there) |
 
-The results are in `<output_dir>/<dataset>/<date_time>/` (`latest` is the last run), `<output_dir>/matrix`, `documentation`, `reconcile`, and `<output_dir>/pubblica`. Changing `output_dir` makes the next `lynx aggiorna` run everything once.
+The results are in `<output_dir>/<dataset>/<date_time>/` (`latest` is the last run), `<output_dir>/matrix`, `documentation`, `reconcile`, `gis/<site>`, and `<output_dir>/pubblica`. Changing `output_dir` makes the next `lynx aggiorna` run everything once.
 
 To make your own copy:
 
@@ -51,6 +52,26 @@ mkdir -p config/local
 cp config/lynx.yaml config/local/lynx.yaml
 cp -R config/datasets config/local/datasets     # only if you change dataset files; then add datasets_dir: config/local/datasets
 ```
+
+## WebGIS layers
+
+The WebGIS of an excavation (lynx-app, `assets/webgis`) shows the US of a site from ResearchSpace together with
+layers made by `lynx gis` from the files listed in `after: gis:` of the dataset:
+
+| `kind` | file | `field` |
+|---|---|---|
+| `saggi` | polygons of the trenches (shapefile or GeoJSON) | the name of the trench (`SAS 1`) |
+| `us` | polygons of the US | the number of the US, as in the Schede US (`1043`, `-1045`) |
+| `punti` | points (elevations, finds) | the number of their US |
+| `altro` | any other vector layer | - |
+| `raster` | GeoTIFF (better Cloud Optimized), or JPG/PNG with its world file | - |
+
+`crs:` is the reference system of the files (default `EPSG:3004`, Monte Mario / Italy zone 2; known: 3003, 3004,
+32632, 32633, 25833, 6708, 7792, 4326; any other with `proj4:`). The coordinates are kept as they are, the WebGIS
+reprojects them. The shapefile reader is built in: no GIS library is needed. The output is
+`<output_dir>/gis/<site>/` (`layers.json` and the files); `lynx pubblica` prints the `rsync` command that copies it
+to `server: gis:` (`runtime-data/assets/gis/`), where the WebGIS reads it. A US of the shapefile without a record
+in ResearchSpace is drawn, but not linked; a US without geometry stays in the list of the WebGIS.
 
 ## Advanced commands
 
@@ -64,6 +85,7 @@ uv run lynx reconcile                    # link all persons and places to Wikida
 uv run lynx validate                     # SHACL checks of the latest runs (shapes/)
 uv run lynx matrix                       # Harris Matrix of every excavation
 uv run lynx documentation <folders>      # excavation documentation -> web images, documents, RDF
+uv run lynx gis                          # shapefiles and orthophotos -> layers of the WebGIS (after.gis)
 uv run lynx --config other.yaml stato    # another project file
 uv run lynx --help                       # all commands
 ```

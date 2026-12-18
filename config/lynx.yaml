@@ -24,6 +24,7 @@ server:
   ssh: matteo@5.189.167.101
   images: /opt/researchspace/researchspace/runtime-data/images/file/
   documents: /opt/researchspace/researchspace/runtime-data/images/documenti/
+  gis: /opt/researchspace/researchspace/runtime-data/assets/gis/      # strati del WebGIS (lynx gis)
 
 # Datasets run by `lynx run --all`, in this order (files in config/datasets/).
 # Use datasets_dir in a separate --config file to select a different dataset directory.

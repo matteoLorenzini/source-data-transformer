@@ -93,7 +93,7 @@ class Project:
     datasets: list[str]
     datasets_dir: Path = DATASETS_DIR
     reconcile: dict[str, Any] = field(default_factory=dict)   # lynx reconcile settings (lynx.reconcile.main)
-    server: dict[str, str] = field(default_factory=dict)      # lynx pubblica: where images and documents go
+    server: dict[str, str] = field(default_factory=dict)      # lynx pubblica: where images, documents and GIS layers go
 
     def expand(self, value: str) -> str:
         def replace(match: re.Match) -> str:
@@ -167,7 +167,7 @@ def load_project(file: Path | None = None, output_dir: str | None = None) -> Pro
     server = document.get("server") or {}
     if not isinstance(server, dict):
         raise ConfigError(f"{file}: server must be a mapping (ssh, images, documents)")
-    check_keys(f"{file} server", server, {"ssh", "images", "documents"})
+    check_keys(f"{file} server", server, {"ssh", "images", "documents", "gis"})
     project.server = {k: str(v) for k, v in server.items() if v}
     reconcile = document.get("reconcile") or {}
     if not isinstance(reconcile, dict):
@@ -262,12 +262,41 @@ class Documentation:
     max_size: int = 2000
 
 
+def load_gis(project, where: str, section):
+    """after.gis of a dataset (see lynx.gis)."""
+
+    if not section:
+        return None
+    from lynx.gis import KINDS, Gis, Layer
+
+    if not isinstance(section, dict):
+        raise ConfigError(f"{where}: after.gis must be a mapping (site, crs, layers)")
+    check_keys(f"{where} after.gis", section, {"site", "crs", "proj4", "layers"})
+    layers = []
+    for i, item in enumerate(section.get("layers") or []):
+        if not isinstance(item, dict):
+            raise ConfigError(f"{where}: after.gis.layers[{i}] must be a mapping (name, file, kind, field)")
+        check_keys(f"{where} after.gis.layers[{i}]", item, {"name", "file", "kind", "field", "visible"})
+        if not item.get("file"):
+            raise ConfigError(f"{where}: after.gis.layers[{i}] needs file")
+        kind = str(item.get("kind") or "altro")
+        if kind not in KINDS:
+            raise ConfigError(f"{where}: after.gis.layers[{i}].kind must be one of {', '.join(KINDS)}")
+        file = project.path(item["file"])
+        layers.append(Layer(name=str(item.get("name") or file.stem), file=file, kind=kind,
+                            field=str(item["field"]) if item.get("field") else None,
+                            visible=bool(item.get("visible", True))))
+    return Gis(site=str(section.get("site") or "site/2"), crs=str(section.get("crs") or "EPSG:3004"),
+               proj4=str(section["proj4"]) if section.get("proj4") else None, layers=layers)
+
+
 @dataclass
 class After:
     """Steps that `lynx aggiorna` runs after the RDF of a dataset."""
 
     matrix: bool = False
     documentation: Documentation | None = None
+    gis: "object | None" = None             # lynx.gis.Gis: layers of the WebGIS (lynx gis)
 
 
 @dataclass
@@ -411,8 +440,8 @@ def load_dataset(project: Project, name: str) -> Dataset:
     if document.get("after"):
         section = document["after"]
         if not isinstance(section, dict):
-            raise ConfigError(f"{where}: after must be a mapping (matrix, documentation)")
-        check_keys(f"{where} after", section, {"matrix", "documentation"})
+            raise ConfigError(f"{where}: after must be a mapping (matrix, documentation, gis)")
+        check_keys(f"{where} after", section, {"matrix", "documentation", "gis"})
         documentation = None
         if section.get("documentation"):
             doc = section["documentation"]
@@ -420,7 +449,8 @@ def load_dataset(project: Project, name: str) -> Dataset:
             documentation = Documentation(
                 folders=[p for p in (project.path(f) for f in (doc.get("folders") or [])) if p],
                 site=str(doc.get("site") or "site/2"), max_size=int(doc.get("max_size") or 2000))
-        after = After(matrix=bool(section.get("matrix")), documentation=documentation)
+        after = After(matrix=bool(section.get("matrix")), documentation=documentation,
+                      gis=load_gis(project, where, section.get("gis")))
     rdf_format = str(document.get("format") or "xml")
     if rdf_format not in FORMATS:
         raise ConfigError(f"{where}: format must be one of {', '.join(FORMATS)}")

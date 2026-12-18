@@ -19,6 +19,7 @@ Comandi avanzati (per chi sviluppa la pipeline):
     lynx validate [datasets]        check the RDF of the latest runs with the SHACL shapes of shapes/
     lynx matrix [datasets]          Harris Matrix of every excavation from the US sequence relations
     lynx documentation <folders>    excavation photos and records -> web images, documents and RDF
+    lynx gis [datasets]             shapefiles and georeferenced images -> layers of the WebGIS (after.gis)
 
 Single stages (lynx <stage> --help for their options):
 
@@ -108,8 +109,10 @@ def build_parser() -> argparse.ArgumentParser:
     from lynx.reconcile.main import build_parser as reconcile_parser
     from lynx.matrix import build_parser as matrix_parser
     from lynx.validate import build_parser as validate_parser
+    from lynx.gis import build_parser as gis_parser
 
-    for name, make in (("reconcile", reconcile_parser), ("validate", validate_parser), ("matrix", matrix_parser)):
+    for name, make in (("reconcile", reconcile_parser), ("validate", validate_parser), ("matrix", matrix_parser),
+                       ("gis", gis_parser)):
         template = make()
         sub = commands.add_parser(name, help=template.description.splitlines()[0].split(": ", 1)[-1],
                                   description=template.description, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -258,6 +261,19 @@ def command_matrix(args: argparse.Namespace) -> int:
     return run(project, args.datasets or project.datasets, args.format)
 
 
+def command_gis(args: argparse.Namespace) -> int:
+    from lynx.gis import GisError, run
+
+    project = load_project(args.config)
+    names = args.datasets or [n for n in project.datasets
+                              if (d := load_dataset(project, n)).after and d.after.gis]
+    try:
+        return run(project, names)
+    except GisError as exc:
+        print(f"ERRORE: {exc}", file=sys.stderr)
+        return 1
+
+
 def command_validate(args: argparse.Namespace) -> int:
     from lynx.validate import run
 
@@ -292,7 +308,7 @@ def main(argv: list[str] | None = None) -> int:
     commands = {"aggiorna": command_update, "stato": command_status, "pubblica": command_publish,
                 "run": command_run, "list": command_list, "registries": command_registries,
                 "reconcile": command_reconcile, "validate": command_validate,
-                "matrix": command_matrix}
+                "matrix": command_matrix, "gis": command_gis}
     if args.command not in commands:
         parser.print_help()
         return 0 if args.command is None else 2

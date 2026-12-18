@@ -22,3 +22,24 @@ after:
   documentation:
     folders: []            # e.g. [~/Scavo/Documentazione_SDMZ_2026, "~/Scavo/Documentazione_SDMZ_2026 (1)"]
     site: site/2
+  # Strati del WebGIS dello scavo (lynx gis, rifatti da lynx aggiorna quando i file cambiano).
+  # Togli il # dalle righe qui sotto e scrivi i nomi dei tuoi file:
+  # gis:
+  #   site: site/2
+  #   crs: EPSG:3004                 # Monte Mario / Italy zone 2
+  #   layers:
+  #     - name: Saggi
+  #       file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/saggi.shp
+  #       kind: saggi
+  #       field: SAGGIO              # campo con il nome del saggio (SAS 1 ...)
+  #     - name: Unità stratigrafiche
+  #       file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/us.shp
+  #       kind: us
+  #       field: US                  # campo con il numero della US
+  #     - name: Punti quotati
+  #       file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/punti.shp
+  #       kind: punti
+  #       field: US
+  #     - name: Ortofoto
+  #       file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/ortofoto.tif
+  #       kind: raster
