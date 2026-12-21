@@ -258,3 +258,72 @@ def test_prefix(tmp_path):
     build(Gis(layers=[Layer("Saggi", path, "saggi", "SAGGIO", layer="saggi", prefix="Saggio ")]), tmp_path / "out")
     feature = json.loads((tmp_path / "out" / "saggi.geojson").read_text())["features"][0]
     assert feature["properties"]["_saggio"] == "Saggio SAS 1"
+
+
+# --- raster inspection ---------------------------------------------------------------------------------
+
+def write_tiff(path: Path, width=1000, height=500, bands=3, bits=8, sample_format=1, tiled=False, overviews=0,
+               epsg=3004, georef=True, compression=1) -> None:
+    """A little-endian TIFF with the tags read by read_tiff (no real pixel data)."""
+
+    def ifd(tags, next_offset, start):
+        entries, extra = b"", b""
+        data_start = start + 2 + 12 * len(tags) + 4
+        for tag, kind, values in sorted(tags):
+            fmt = {3: "H", 4: "I", 12: "d"}[kind]
+            data = struct.pack("<" + fmt * len(values), *values)
+            if len(data) <= 4:
+                field = data.ljust(4, b"\0")
+            else:
+                field = struct.pack("<I", data_start + len(extra))
+                extra += data
+            entries += struct.pack("<HHI", tag, kind, len(values)) + field
+        return struct.pack("<H", len(tags)) + entries + struct.pack("<I", next_offset) + extra
+
+    def tags(w, h):
+        t = [(256, 4, [w]), (257, 4, [h]), (258, 3, [bits] * bands), (259, 3, [compression]), (277, 3, [bands]),
+             (339, 3, [sample_format] * bands)]
+        t += [(322, 3, [256]), (323, 3, [256])] if tiled else [(273, 4, [0]), (278, 4, [h])]
+        return t
+
+    main = tags(width, height)
+    if georef:
+        main += [(33550, 12, [0.05, 0.05, 0.0]), (33922, 12, [0, 0, 0, 2536000.0, 4570100.0, 0]),
+                 (34735, 3, [1, 1, 0, 2, 1024, 0, 1, 1, 3072, 0, 1, epsg])]
+    out = bytearray(b"II*\0" + struct.pack("<I", 8))
+    levels = [main] + [tags(width >> (i + 1), height >> (i + 1)) for i in range(overviews)]
+    blocks, position = [], 8
+    for i, level in enumerate(levels):
+        size = len(ifd(level, 0, position))
+        blocks.append((level, position))
+        position += size
+    for i, (level, start) in enumerate(blocks):
+        next_offset = blocks[i + 1][1] if i + 1 < len(blocks) else 0
+        out += ifd(level, next_offset, start)
+    path.write_bytes(bytes(out))
+
+
+def test_read_tiff_cog(tmp_path):
+    from lynx.gis import describe, read_tiff
+
+    path = tmp_path / "orto_cog.tif"
+    write_tiff(path, tiled=True, overviews=3, compression=7)
+    info = read_tiff(path)
+    assert info["width"] == 1000 and info["bands"] == 3 and info["tiled"] and info["overviews"] == 3
+    assert info["crs"] == "EPSG:3004" and info["compression"] == "JPEG"
+    assert info["extent"] == pytest.approx([2536000.0, 4570075.0, 2536050.0, 4570100.0])
+    text = describe(path)
+    assert "pronto per il web (COG)" in text and "si può usare così" in text
+
+
+def test_describe_dem_and_plain_tiff(tmp_path):
+    from lynx.gis import describe_folder
+
+    write_tiff(tmp_path / "02_250925_s1_dem.tif", bands=1, bits=32, sample_format=3)
+    write_tiff(tmp_path / "02_250925_s1_plan.tif")
+    write_tiff(tmp_path / "vecchio.tif", georef=False)
+    (tmp_path / "note.txt").write_text("x")
+    text = describe_folder(tmp_path)
+    assert "DEM / dati" in text and "hillshade" in text
+    assert text.count("gdal_translate -of COG") == 3
+    assert "georeferenziazione: ASSENTE" in text and "note.txt" not in text

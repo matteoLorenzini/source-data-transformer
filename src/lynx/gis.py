@@ -575,6 +575,175 @@ def run(project, names: list[str]) -> int:
     return 0 if done or not names else 1
 
 
+# --- raster inspection (lynx gis --mostra) ------------------------------------------------------------
+
+TIFF_TYPES = {1: ("B", 1), 2: ("s", 1), 3: ("H", 2), 4: ("I", 4), 5: ("II", 8), 6: ("b", 1), 7: ("B", 1),
+              8: ("h", 2), 9: ("i", 4), 10: ("ii", 8), 11: ("f", 4), 12: ("d", 8), 16: ("Q", 8), 17: ("q", 8)}
+COMPRESSION = {1: "nessuna", 5: "LZW", 6: "JPEG (vecchio)", 7: "JPEG", 8: "Deflate", 32773: "PackBits",
+               32946: "Deflate", 34887: "LERC", 50000: "ZSTD", 50001: "WebP"}
+RASTER_SUFFIXES = {".tif", ".tiff", ".jpg", ".jpeg", ".png", ".gpkg", ".ecw", ".jp2", ".vrt", ".asc", ".img"}
+
+
+def read_tiff(path: Path) -> dict:
+    """Main facts of a (Big)TIFF / GeoTIFF from its header: size, bands, tiles, overviews, georeferencing."""
+
+    with path.open("rb") as f:
+        head = f.read(16)
+        order = {b"II": "<", b"MM": ">"}.get(head[:2])
+        if not order:
+            raise GisError(f"{path.name} non è un TIFF")
+        (magic,) = struct.unpack(order + "H", head[2:4])
+        big = magic == 43
+        if magic not in (42, 43):
+            raise GisError(f"{path.name} non è un TIFF")
+        offset = struct.unpack(order + "Q", head[8:16])[0] if big else struct.unpack(order + "I", head[4:8])[0]
+
+        def ifd(at: int) -> tuple[dict, int]:
+            f.seek(at)
+            count = struct.unpack(order + ("Q" if big else "H"), f.read(8 if big else 2))[0]
+            size = 20 if big else 12
+            raw = f.read(count * size)
+            (next_at,) = struct.unpack(order + ("Q" if big else "I"), f.read(8 if big else 4))
+            tags = {}
+            for i in range(count):
+                entry = raw[i * size:(i + 1) * size]
+                tag, kind = struct.unpack(order + "HH", entry[:4])
+                n = struct.unpack(order + ("Q" if big else "I"), entry[4:12 if big else 8])[0]
+                fmt, width = TIFF_TYPES.get(kind, ("B", 1))
+                length = n * width
+                inline = entry[12:] if big else entry[8:]
+                if length <= len(inline):
+                    data = inline[:length]
+                else:
+                    pointer = struct.unpack(order + ("Q" if big else "I"), inline[:8 if big else 4])[0]
+                    if tag not in (256, 257, 258, 259, 262, 277, 322, 323, 339, 33550, 33922, 34264,
+                                   34735, 34736, 34737, 42113):
+                        continue
+                    here = f.tell()
+                    f.seek(pointer)
+                    data = f.read(length)
+                    f.seek(here)
+                if kind == 2:
+                    tags[tag] = data.rstrip(b"\x00").decode("latin-1")
+                elif kind in (5, 10):
+                    values = struct.unpack(order + fmt[0] * (2 * n), data)
+                    tags[tag] = [a / b if b else 0 for a, b in zip(values[::2], values[1::2])]
+                else:
+                    tags[tag] = list(struct.unpack(order + fmt * n, data))
+            return tags, next_at
+
+        first, next_at = ifd(offset)
+        overviews = 0
+        while next_at and overviews < 64:
+            _, next_at = ifd(next_at)
+            overviews += 1
+
+    info = {"width": first.get(256, [0])[0], "height": first.get(257, [0])[0],
+            "bands": first.get(277, [1])[0], "bits": first.get(258, [8])[0],
+            "compression": COMPRESSION.get(first.get(259, [1])[0], str(first.get(259, ["?"])[0])),
+            "tiled": 322 in first, "overviews": overviews, "bigtiff": big,
+            "nodata": first.get(42113), "sample_format": first.get(339, [1])[0]}
+    if 33550 in first and 33922 in first:
+        sx, sy = first[33550][:2]
+        _, _, _, x, y, _ = first[33922][:6]
+        info["pixel"] = (sx, sy)
+        info["extent"] = [x, y - sy * info["height"], x + sx * info["width"], y]
+    elif 34264 in first:
+        matrix = first[34264]
+        info["pixel"] = (matrix[0], -matrix[5])
+        info["extent"] = [matrix[3], matrix[7] + matrix[5] * info["height"], matrix[3] + matrix[0] * info["width"], matrix[7]]
+    keys = first.get(34735)
+    if keys:
+        for i in range(4, len(keys), 4):
+            key, location, _, value = keys[i:i + 4]
+            if location == 0 and key in (3072, 2048) and value not in (0, 32767):
+                info["crs"] = f"EPSG:{value}"
+                break
+            if location == 0 and key in (3072, 2048) and value == 32767:
+                info["crs"] = "definito dall'utente (non EPSG)"
+    return info
+
+
+def _size(path: Path) -> str:
+    size = path.stat().st_size
+    for unit in ("B", "KB", "MB", "GB"):
+        if size < 1024 or unit == "GB":
+            return f"{size:.0f} {unit}" if unit == "B" else f"{size:.1f} {unit}"
+        size /= 1024
+    return str(size)
+
+
+def describe_raster(path: Path) -> list[str]:
+    """A raster file and what to do with it for the WebGIS."""
+
+    suffix = path.suffix.lower()
+    lines = [f"  raster, {_size(path)}"]
+    advice: list[str] = []
+    if suffix in (".tif", ".tiff"):
+        info = read_tiff(path)
+        kind = "DEM / dati (1 banda, valori)" if info["bands"] == 1 and (info["sample_format"] == 3 or info["bits"] > 16) \
+            else f"immagine ({info['bands']} bande, {info['bits']} bit)"
+        lines.append(f"    {info['width']} x {info['height']} px, {kind}, compressione {info['compression']}"
+                     f"{', BigTIFF' if info['bigtiff'] else ''}")
+        if "pixel" in info:
+            lines.append(f"    pixel {info['pixel'][0]:.4g} x {info['pixel'][1]:.4g}, sistema {info.get('crs', 'non indicato')}")
+            e = info["extent"]
+            lines.append(f"    estensione E {e[0]:.2f}–{e[2]:.2f}  N {e[1]:.2f}–{e[3]:.2f}")
+        else:
+            world = world_file(path)
+            lines.append(f"    georeferenziazione: {'world file ' + world.name if world else 'ASSENTE'}")
+            if not world:
+                advice.append("non georeferenziato: esportalo da QGIS come GeoTIFF")
+        cog = info["tiled"] and info["overviews"] > 0
+        lines.append(f"    a tile: {'sì' if info['tiled'] else 'no'}, overview: {info['overviews']}"
+                     f"{'  -> pronto per il web (COG)' if cog else ''}")
+        if kind.startswith("DEM"):
+            advice.append("è un DEM: nel WebGIS serve come immagine; esporta da QGIS un hillshade o una "
+                          "rappresentazione a colori (GeoTIFF RGB), oppure lascialo fuori")
+        if not cog:
+            advice.append("convertilo in Cloud Optimized GeoTIFF, il browser leggerà solo la parte visibile: "
+                          f"gdal_translate -of COG -co COMPRESS=JPEG -co QUALITY=85 \"{path.name}\" \"{path.stem}_cog.tif\"")
+        elif info["compression"] in ("nessuna", "LZW", "Deflate") and info["bands"] >= 3 and info["bits"] == 8:
+            advice.append(f"compressione {info['compression']}: con -co COMPRESS=JPEG il file diventa molto più piccolo")
+        if info.get("crs", "").startswith("EPSG:") and info["crs"] not in PROJ4:
+            advice.append(f"sistema {info['crs']} non tra quelli noti: riproiettalo in EPSG:3004 (gdalwarp -t_srs EPSG:3004)")
+        if path.stat().st_size > 1024 ** 3:
+            advice.append("oltre 1 GB: valuta una risoluzione minore per il web (gdal_translate -tr 0.02 0.02 ...)")
+    elif suffix in (".jpg", ".jpeg", ".png"):
+        world = world_file(path)
+        width, height = image_size(path)
+        lines.append(f"    {width} x {height} px, world file: {world.name if world else 'ASSENTE'}")
+        if world:
+            e = image_extent(path, world)
+            lines.append(f"    estensione E {e[0]:.2f}–{e[2]:.2f}  N {e[1]:.2f}–{e[3]:.2f} (sistema: quello di crs:)")
+            if width * height > 40_000_000:
+                advice.append("immagine molto grande, il browser la carica intera: meglio un COG")
+        else:
+            advice.append("senza world file non si può posizionare")
+    elif suffix == ".gpkg":
+        lines.append("    GeoPackage: vedi i layer sopra")
+    else:
+        advice.append(f"formato {suffix} non letto: esportalo da QGIS come GeoTIFF (gdal_translate -of COG ...)")
+    lines += [f"    -> {a}" for a in advice] or ["    -> si può usare così"]
+    return lines
+
+
+def describe_folder(folder: Path) -> str:
+    """lynx gis --mostra on a folder: every GIS file inside it."""
+
+    files = sorted(p for p in folder.rglob("*") if p.is_file()
+                   and p.suffix.lower() in RASTER_SUFFIXES | {".shp", ".geojson"})
+    if not files:
+        return f"{folder}: nessun file GIS (.tif, .gpkg, .shp, .jpg/.png con world file ...)"
+    out = []
+    for path in files:
+        try:
+            out.append(describe(path))
+        except (GisError, OSError, struct.error, sqlite3.DatabaseError) as exc:
+            out.append(f"{path}\n  ERRORE: {exc}")
+    return "\n".join(out)
+
+
 def describe(path: Path) -> str:
     """What a GIS file contains: layers, reference system, fields with an example value (lynx gis --mostra)."""
 
@@ -610,7 +779,9 @@ def describe(path: Path) -> str:
         fields(read_shapefile(path))
     elif suffix in (".geojson", ".json"):
         fields(json.loads(path.read_text(encoding="utf-8")).get("features", []))
-    else:
+    if suffix in RASTER_SUFFIXES and suffix != ".gpkg":
+        lines += describe_raster(path)
+    elif suffix not in (".gpkg", ".shp", ".geojson", ".json"):
         lines.append("  formato non letto da lynx gis (usa .shp, .gpkg, .geojson, .tif, .jpg/.png con world file)")
     return "\n".join(lines)
 
@@ -620,5 +791,6 @@ def build_parser() -> argparse.ArgumentParser:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("datasets", nargs="*", help="dataset con after.gis (default: tutti quelli che lo hanno)")
     parser.add_argument("--mostra", nargs="+", metavar="FILE", type=Path,
-                        help="mostra layer e campi di uno o più file (.gpkg, .shp, .geojson) e non fa altro")
+                        help="mostra layer, campi e raster di file o cartelle (.gpkg, .shp, .tif, .jpg ...) "
+                             "e cosa conviene fare per il WebGIS; non scrive nulla")
     return parser

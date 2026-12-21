@@ -262,12 +262,13 @@ def command_matrix(args: argparse.Namespace) -> int:
 
 
 def command_gis(args: argparse.Namespace) -> int:
-    from lynx.gis import GisError, describe, run
+    from lynx.gis import GisError, describe, describe_folder, run
 
     if args.mostra:
         try:
             for path in args.mostra:
-                print(describe(path.expanduser()))
+                path = path.expanduser()
+                print(describe_folder(path) if path.is_dir() else describe(path))
             return 0
         except (GisError, OSError) as exc:
             print(f"ERRORE: {exc}", file=sys.stderr)
@@ -276,6 +277,10 @@ def command_gis(args: argparse.Namespace) -> int:
     project = load_project(args.config)
     names = args.datasets or [n for n in project.datasets
                               if (d := load_dataset(project, n)).after and d.after.gis]
+    if not names:
+        print("Nessun dataset con strati del WebGIS: aggiungi after: gis: in config/datasets/<dataset>.yaml "
+              "(esempio commentato in stratigraphic_unit.yaml)", file=sys.stderr)
+        return 1
     try:
         return run(project, names)
     except GisError as exc:

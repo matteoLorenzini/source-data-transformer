@@ -92,6 +92,7 @@ uv run lynx matrix                       # Harris Matrix of every excavation
 uv run lynx documentation <folders>      # excavation documentation -> web images, documents, RDF
 uv run lynx gis                          # shapefiles, GeoPackages, orthophotos -> layers of the WebGIS (after.gis)
 uv run lynx gis --mostra scavo.gpkg      # layers, reference system and fields of a GIS file
+uv run lynx gis --mostra <folder>        # every GIS file of a folder, rasters too, with what to do for the WebGIS
 uv run lynx --config other.yaml stato    # another project file
 uv run lynx --help                       # all commands
 ```
