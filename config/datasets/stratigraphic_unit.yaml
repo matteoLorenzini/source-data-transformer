@@ -23,24 +23,29 @@ after:
     folders: []            # e.g. [~/Scavo/Documentazione_SDMZ_2026, "~/Scavo/Documentazione_SDMZ_2026 (1)"]
     site: site/2
   # Strati del WebGIS dello scavo (lynx gis, rifatti da lynx aggiorna quando i file cambiano).
-  # Togli il # dalle righe qui sotto e scrivi i nomi dei tuoi file:
-  # gis:
-  #   site: site/2
-  #   crs: EPSG:3004                 # Monte Mario / Italy zone 2
-  #   layers:
-  #     - name: Saggi
-  #       file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/saggi.shp
-  #       kind: saggi
-  #       field: SAGGIO              # campo con il nome del saggio (SAS 1 ...)
-  #     - name: Unità stratigrafiche
-  #       file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/scavo.gpkg   # .shp, .gpkg o .geojson
-  #       layer: us                  # solo GeoPackage con più layer: il nome del layer (come in QGIS)
-  #       kind: us
-  #       field: US                  # campo con il numero della US
-  #     - name: Punti quotati
-  #       file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/punti.shp
-  #       kind: punti
-  #       field: US
-  #     - name: Ortofoto
-  #       file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/ortofoto.gpkg   # GeoPackage raster, .tif, o .jpg/.png con world file
-  #       kind: raster
+  # Layer e campi di un file: uv run lynx gis --mostra <file.gpkg>
+  gis:
+    site: site/2
+    crs: EPSG:3004                     # Monte Mario / Italy zone 2 (il GeoPackage lo indica già)
+    layers:
+      - name: Limiti dei saggi
+        file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/unità_stratigrafiche.gpkg
+        layer: Limite Saggio
+        kind: saggi
+        field: SAS                     # 1, 3, 4 ...
+        prefix: "SAS "                 # -> SAS 1, come nelle schede US
+      - name: Unità stratigrafiche
+        file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/unità_stratigrafiche.gpkg
+        layer: Limite UUSS
+        kind: us
+        field: US
+      - name: Quote
+        file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/unità_stratigrafiche.gpkg
+        layer: Quote UUSS
+        kind: punti
+        field: US
+        visible: false                 # 426 punti: si accendono dal pannello Strati
+      # Ortofoto: un GeoPackage raster, un GeoTIFF o un JPG/PNG con world file, per esempio
+      # - name: Ortofoto 25/09/2025
+      #   file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/02_250925_s1_plan.tif
+      #   kind: raster

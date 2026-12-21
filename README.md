@@ -68,6 +68,8 @@ layers made by `lynx gis` from the files listed in `after: gis:` of the dataset:
 
 A GeoPackage with more than one layer needs `layer:` (the name of the layer, as in QGIS); `lynx gis` lists them
 if it is missing. A GeoPackage carries its own reference system, which wins over `crs:`.
+`prefix:` is put before the value of `field` (a field `SAS` = `1` with `prefix: "SAS "` gives `SAS 1`, as in the
+Schede US); `visible: false` keeps a layer off until it is switched on in the WebGIS.
 
 `crs:` is the reference system of the files (default `EPSG:3004`, Monte Mario / Italy zone 2; known: 3003, 3004,
 32632, 32633, 25833, 6708, 7792, 4326; any other with `proj4:`). The coordinates are kept as they are, the WebGIS

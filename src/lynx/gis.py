@@ -13,6 +13,7 @@ The layers are listed in the dataset file::
             file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/saggi.shp
             kind: saggi                  # saggi | us | punti | altro | raster
             field: SAGGIO                # saggi: the field with the name of the saggio (SAS 1 ...)
+            prefix: "SAS "               # put before the value of field (a field SAS = 1 becomes SAS 1)
           - name: Unità stratigrafiche
             file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/scavo.gpkg
             layer: us                    # GeoPackage: the layer (table) to read; not needed if it has only one
@@ -424,6 +425,7 @@ class Layer:
     field: str | None = None
     visible: bool = True
     layer: str | None = None                       # GeoPackage: the layer (table) to read
+    prefix: str = ""                               # put before the value of field (SAS 1 from 1)
 
 
 @dataclass
@@ -534,7 +536,7 @@ def build(gis: Gis, out: Path) -> dict:
                     if isinstance(value, float) and value.is_integer():
                         value = int(value)
                     key = {"us": "us", "punti": "us", "saggi": "saggio"}.get(layer.kind, "nome")
-                    feature["properties"]["_" + key] = None if value in (None, "") else str(value).strip()
+                    feature["properties"]["_" + key] = None if value in (None, "") else layer.prefix + str(value).strip()
             (out / f"{name}.geojson").write_text(
                 json.dumps({"type": "FeatureCollection", "features": features}, ensure_ascii=False),
                 encoding="utf-8")

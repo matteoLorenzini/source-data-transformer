@@ -250,3 +250,11 @@ def test_describe(tmp_path):
     text = describe(path)
     assert "layer: us   (vettoriale, EPSG:3004)" in text and "campo US" in text and "1043" in text
     assert "layer: ortofoto   (raster a tile, EPSG:3004)" in text
+
+
+def test_prefix(tmp_path):
+    path = tmp_path / "scavo.gpkg"
+    make_gpkg(path)
+    build(Gis(layers=[Layer("Saggi", path, "saggi", "SAGGIO", layer="saggi", prefix="Saggio ")]), tmp_path / "out")
+    feature = json.loads((tmp_path / "out" / "saggi.geojson").read_text())["features"][0]
+    assert feature["properties"]["_saggio"] == "Saggio SAS 1"

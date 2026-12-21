@@ -110,7 +110,7 @@ def gis_listing(gis) -> str:
 
     parts = [gis.site, gis.crs, gis.proj4 or ""]
     for layer in gis.layers:
-        parts.append(f"{layer.name}|{layer.file}|{layer.layer}|{layer.kind}|{layer.field}|{layer.visible}")
+        parts.append(f"{layer.name}|{layer.file}|{layer.layer}|{layer.kind}|{layer.field}|{layer.prefix}|{layer.visible}")
         if layer.file.is_file():
             for sidecar in sorted(layer.file.parent.glob(layer.file.stem + ".*")):
                 parts.append(f"{sidecar.name}:{file_hash(sidecar)}")
