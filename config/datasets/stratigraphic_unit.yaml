@@ -45,7 +45,31 @@ after:
         kind: punti
         field: US
         visible: false                 # 426 punti: si accendono dal pannello Strati
-      # Ortofoto: un GeoPackage raster, un GeoTIFF o un JPG/PNG con world file, per esempio
-      # - name: Ortofoto 25/09/2025
-      #   file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/02_250925_s1_plan.tif
+      # Raster: GeoTIFF già convertiti in COG (lynx gis --mostra dice se lo sono), in gis/raster/
+      - name: Piano dei saggi 2025
+        file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/raster/piano_saggi_2025.tif
+        kind: raster
+      - name: Carta di Jacopi 1934
+        file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/raster/jacopi_1934.tif
+        kind: raster
+        visible: false
+      - name: DTM - ombreggiatura
+        file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/raster/dtm_hillshade_3004.tif
+        kind: raster
+        visible: false
+      - name: LiDAR - Sky-View Factor
+        file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/raster/SKVW_C_3004_web.tif
+        kind: raster
+        visible: false
+      - name: LiDAR - Local Dominance
+        file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/raster/LD_C_3004_web.tif
+        kind: raster
+        visible: false
+      - name: LiDAR - BLD
+        file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/raster/BLD_3004_web.tif
+        kind: raster
+        visible: false
+      # Ortofoto: un GeoTIFF (COG) o un JPG/PNG con world file, per esempio
+      # - name: Ortofoto 24/09/2025 saggio 1
+      #   file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/raster/01_250924_s1_plan.tif
       #   kind: raster
