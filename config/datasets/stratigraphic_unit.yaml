@@ -69,7 +69,17 @@ after:
         file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/raster/BLD_3004_web.tif
         kind: raster
         visible: false
-      # Ortofoto: un GeoTIFF (COG) o un JPG/PNG con world file, per esempio
-      # - name: Ortofoto 24/09/2025 saggio 1
-      #   file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/raster/01_250924_s1_plan.tif
-      #   kind: raster
+      # Ortofotopiani georeferenziati (JPG + .jgw convertiti in COG a 5 mm/pixel)
+      - name: Ortofoto 24/09/2025 saggio 1
+        file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/raster/ortofoto_250924_s1.tif
+        kind: raster
+        visible: false
+      - name: Ortofoto 03/10/2025 saggio 1, US 1019
+        file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/raster/ortofoto_251003_s1_1019.tif
+        kind: raster
+        visible: false
+      - name: Ortofoto 16/09/2026 stilobate
+        file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/raster/ortofoto_260916_stilobate.tif
+        kind: raster
+        visible: false
+      # Altri ortofotopiani: servono le coordinate (GeoTIFF o JPG con .jgw), poi stesso comando
