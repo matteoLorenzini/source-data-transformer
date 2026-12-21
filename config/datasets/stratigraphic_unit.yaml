@@ -87,3 +87,10 @@ after:
         file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/raster/ortofoto_agea_2008.tif
         kind: raster
         visible: false
+      - name: Drone 01/10/2025 (volo A)
+        file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/raster/drone_251001_a.tif
+        kind: raster
+      - name: Drone 01/10/2025 (volo B, con coperture)
+        file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/raster/drone_251001_b.tif
+        kind: raster
+        visible: false
