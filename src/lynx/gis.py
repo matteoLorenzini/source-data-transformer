@@ -14,21 +14,25 @@ The layers are listed in the dataset file::
             kind: saggi                  # saggi | us | punti | altro | raster
             field: SAGGIO                # saggi: the field with the name of the saggio (SAS 1 ...)
           - name: Unità stratigrafiche
-            file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/us.shp
+            file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/scavo.gpkg
+            layer: us                    # GeoPackage: the layer (table) to read; not needed if it has only one
             kind: us
             field: US                    # us, punti: the field with the number of the US
           - name: Ortofoto 2026
-            file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/ortofoto.tif
-            kind: raster                 # a GeoTIFF (better a Cloud Optimized GeoTIFF), or a JPG/PNG with
-                                         # its world file (.jgw/.pgw/.wld) in the same crs
+            file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/ortofoto.gpkg
+            kind: raster                 # a GeoPackage with tiles, a GeoTIFF (better Cloud Optimized), or a
+                                         # JPG/PNG with its world file (.jgw/.pgw/.wld) in the same crs
+
+Vector layers: shapefile (.shp), GeoPackage (.gpkg) or GeoJSON. A GeoPackage gives its own reference system;
+`crs:` is used for the others (and for a GeoPackage layer without one).
 
 Writes <output_dir>/gis/<site>/ (site/2 -> site-2): one GeoJSON per vector layer (coordinates left in the
-crs of the files: the WebGIS reprojects them), the images, and layers.json, read by the WebGIS
+crs of the files: the WebGIS reprojects them), the images or tiles, and layers.json, read by the WebGIS
 (lynx-app assets/webgis). `lynx aggiorna` runs it when a file changes; `lynx pubblica` prints the command
 that copies the folder to the server.
 
-The shapefile reader is built in (points, lines, polygons, also with Z and M; attributes from the .dbf,
-encoding from the .cpg, else UTF-8 or Latin-1), so no GIS library is needed.
+The shapefile and GeoPackage readers are built in (points, lines, polygons, multi-, also with Z and M; tiles of a
+raster GeoPackage), so no GIS library is needed.
 """
 
 from __future__ import annotations
@@ -36,6 +40,7 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
+import sqlite3
 import struct
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -198,6 +203,179 @@ def read_shapefile(path: Path) -> list[dict]:
     return features
 
 
+# --- GeoPackage ---------------------------------------------------------------------------------------
+
+def _wkb(data: bytes, offset: int = 0) -> tuple[dict, int]:
+    """One WKB geometry (ISO or EWKB, 2D/Z/M/ZM) -> (GeoJSON geometry, offset after it)."""
+
+    order = "<" if data[offset] == 1 else ">"
+    (code,) = struct.unpack(order + "I", data[offset + 1:offset + 5])
+    offset += 5
+    has_z = bool(code & 0x80000000)
+    has_m = bool(code & 0x40000000)
+    if code & 0x20000000:                          # EWKB with SRID
+        offset += 4
+    code &= 0x0FFFFFFF
+    if code >= 1000:
+        dims = code // 1000
+        has_z, has_m = has_z or dims in (1, 3), has_m or dims in (2, 3)
+        code %= 1000
+    width = 2 + has_z + has_m
+
+    def point(at: int) -> tuple[list[float], int]:
+        values = list(struct.unpack(order + "d" * width, data[at:at + 8 * width]))
+        return values[:3] if has_z else values[:2], at + 8 * width
+
+    def points(at: int) -> tuple[list[list[float]], int]:
+        (count,) = struct.unpack(order + "I", data[at:at + 4])
+        at += 4
+        result = []
+        for _ in range(count):
+            p, at = point(at)
+            result.append(p)
+        return result, at
+
+    def rings(at: int) -> tuple[list, int]:
+        (count,) = struct.unpack(order + "I", data[at:at + 4])
+        at += 4
+        result = []
+        for _ in range(count):
+            ring, at = points(at)
+            result.append(ring)
+        return result, at
+
+    if code == 1:
+        coords, offset = point(offset)
+        return {"type": "Point", "coordinates": coords}, offset
+    if code == 2:
+        coords, offset = points(offset)
+        return {"type": "LineString", "coordinates": coords}, offset
+    if code == 3:
+        coords, offset = rings(offset)
+        return {"type": "Polygon", "coordinates": coords}, offset
+    if code in (4, 5, 6, 7):
+        (count,) = struct.unpack(order + "I", data[offset:offset + 4])
+        offset += 4
+        parts = []
+        for _ in range(count):
+            part, offset = _wkb(data, offset)
+            parts.append(part)
+        if code == 7:
+            return {"type": "GeometryCollection", "geometries": parts}, offset
+        kind = {4: "MultiPoint", 5: "MultiLineString", 6: "MultiPolygon"}[code]
+        return {"type": kind, "coordinates": [p["coordinates"] for p in parts]}, offset
+    raise GisError(f"tipo di geometria non supportato nel GeoPackage: {code}")
+
+
+def _gpkg_geometry(blob: bytes) -> dict | None:
+    if not blob:
+        return None
+    if blob[:2] != b"GP":                          # plain WKB (not standard, but found)
+        return _wkb(blob)[0]
+    flags = blob[3]
+    if flags & 0b10000:                            # empty geometry
+        return None
+    envelope = {0: 0, 1: 32, 2: 48, 3: 48, 4: 64}.get((flags >> 1) & 0b111, 0)
+    return _wkb(blob, 8 + envelope)[0]
+
+
+def _gpkg_crs(db: sqlite3.Connection, srs_id) -> str | None:
+    row = db.execute("SELECT organization, organization_coordsys_id FROM gpkg_spatial_ref_sys WHERE srs_id = ?",
+                     (srs_id,)).fetchone()
+    if row and row[0] and str(row[0]).upper() == "EPSG" and row[1] and int(row[1]) > 0:
+        return f"EPSG:{int(row[1])}"
+    return None
+
+
+def gpkg_layers(path: Path) -> list[tuple[str, str]]:
+    """(table, data_type) of the layers of a GeoPackage: data_type is features or tiles."""
+
+    with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as db:
+        return [(r[0], r[1]) for r in db.execute(
+            "SELECT table_name, data_type FROM gpkg_contents WHERE data_type IN ('features', 'tiles') ORDER BY table_name")]
+
+
+def _gpkg_table(path: Path, layer: str | None, data_type: str, name: str) -> str:
+    try:
+        tables = [t for t, kind in gpkg_layers(path) if kind == data_type]
+    except sqlite3.DatabaseError as exc:
+        raise GisError(f"strato {name}: {path.name} non è un GeoPackage ({exc})") from exc
+    if layer:
+        if layer not in tables:
+            raise GisError(f"strato {name}: layer {layer} non trovato in {path.name}; "
+                           f"{'layer: ' + ', '.join(tables) if tables else 'nessun layer di questo tipo'}")
+        return layer
+    if len(tables) != 1:
+        what = "vettoriali" if data_type == "features" else "raster"
+        raise GisError(f"strato {name}: {path.name} ha {len(tables)} layer {what}"
+                       f"{' (' + ', '.join(tables) + ')' if tables else ''}: scegli con layer:")
+    return tables[0]
+
+
+def read_geopackage(path: Path, layer: str | None = None, name: str = "") -> tuple[list[dict], str | None]:
+    """GeoJSON features of a vector layer of a GeoPackage, and its reference system (EPSG:n or None)."""
+
+    table = _gpkg_table(path, layer, "features", name or path.name)
+    with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as db:
+        column, srs_id = db.execute("SELECT column_name, srs_id FROM gpkg_geometry_columns WHERE table_name = ?",
+                                    (table,)).fetchone()
+        crs = _gpkg_crs(db, srs_id)
+        cursor = db.execute(f'SELECT * FROM "{table}"')
+        names = [d[0] for d in cursor.description]
+        pk = {r[1] for r in db.execute(f'PRAGMA table_info("{table}")') if r[5]}
+        features = []
+        for row in cursor:
+            properties, geometry = {}, None
+            for key, value in zip(names, row):
+                if key == column:
+                    geometry = _gpkg_geometry(value)
+                elif key in pk or isinstance(value, (bytes, memoryview)):
+                    continue
+                else:
+                    properties[key] = value
+            if geometry is not None:
+                features.append({"type": "Feature", "geometry": geometry, "properties": properties})
+    return features, crs
+
+
+def export_gpkg_tiles(path: Path, layer: str | None, out: Path, name: str) -> dict:
+    """Writes the tiles of a raster GeoPackage to out/<z>/<x>/<y>.<ext>; returns the tile grid for the WebGIS."""
+
+    table = _gpkg_table(path, layer, "tiles", name)
+    with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as db:
+        min_x, min_y, max_x, max_y, srs_id = db.execute(
+            "SELECT min_x, min_y, max_x, max_y, srs_id FROM gpkg_tile_matrix_set WHERE table_name = ?",
+            (table,)).fetchone()
+        crs = _gpkg_crs(db, srs_id)
+        levels = db.execute("SELECT zoom_level, tile_width, tile_height, pixel_x_size FROM gpkg_tile_matrix "
+                            f"WHERE table_name = ? AND zoom_level IN (SELECT DISTINCT zoom_level FROM \"{table}\") "
+                            "ORDER BY zoom_level", (table,)).fetchall()
+        if not levels:
+            raise GisError(f"strato {name}: il GeoPackage non contiene tile")
+        index = {level[0]: i for i, level in enumerate(levels)}
+        formats: set[str] = set()
+        count = 0
+        for zoom, column, row, data in db.execute(f'SELECT zoom_level, tile_column, tile_row, tile_data FROM "{table}"'):
+            if zoom not in index or not data:
+                continue
+            ext = "png" if bytes(data[:4]) == b"\x89PNG" else "jpg" if bytes(data[:2]) == b"\xff\xd8" \
+                else "webp" if bytes(data[8:12]) == b"WEBP" else "png"
+            formats.add(ext)
+            target = out / str(index[zoom]) / str(column) / f"{row}.{ext}"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(bytes(data))
+            count += 1
+    ext = formats.pop() if len(formats) == 1 else None
+    if ext is None and formats:
+        # mixed formats: browsers recognise the image by its content, one name for all keeps the URLs simple
+        for tile in out.rglob("*.*"):
+            tile.rename(tile.with_suffix(".png"))
+        ext = "png"
+    return {"crs": crs, "extent": [min_x, min_y, max_x, max_y], "origin": [min_x, max_y],
+            "resolutions": [level[3] for level in levels], "tile_size": [levels[0][1], levels[0][2]],
+            "format": ext or "png", "tiles": count}
+
+
 # --- images -------------------------------------------------------------------------------------------
 
 def world_file(image: Path) -> Path | None:
@@ -245,6 +423,7 @@ class Layer:
     kind: str = "altro"
     field: str | None = None
     visible: bool = True
+    layer: str | None = None                       # GeoPackage: the layer (table) to read
 
 
 @dataclass
@@ -292,7 +471,21 @@ def build(gis: Gis, out: Path) -> dict:
         raise GisError(f"sistema di riferimento {gis.crs} sconosciuto: aggiungi proj4: con la sua definizione")
     out.mkdir(parents=True, exist_ok=True)
     site = gis.site if gis.site.startswith("http") else LYNX + gis.site
-    manifest = {"site": site, "crs": gis.crs, "proj4": gis.proj4 or PROJ4[gis.crs], "extent": None, "layers": []}
+    manifest = {"site": site, "crs": gis.crs, "proj4": gis.proj4 or PROJ4[gis.crs], "extent": None, "layers": [],
+                "proj4_defs": {}}
+
+    def use_crs(entry: dict, crs: str | None) -> None:
+        """A layer in another reference system than crs: (from its GeoPackage) carries its own."""
+        if crs and crs != gis.crs:
+            if crs not in PROJ4:
+                raise GisError(f"strato {entry['name']}: sistema {crs} del GeoPackage sconosciuto; "
+                               f"riproietta il layer in {gis.crs} in QGIS")
+            entry["crs"] = crs
+            manifest["proj4_defs"][crs] = PROJ4[crs]
+
+    def add_extent(entry: dict, extent) -> None:
+        if extent and "crs" not in entry:
+            manifest["extent"] = _merge(manifest["extent"], extent)
     used: set[str] = set()
     for layer in gis.layers:
         if layer.kind not in KINDS:
@@ -305,7 +498,12 @@ def build(gis: Gis, out: Path) -> dict:
         used.add(name)
         entry = {"id": name, "name": layer.name, "kind": layer.kind, "visible": layer.visible}
         suffix = layer.file.suffix.lower()
-        if layer.kind == "raster":
+        if layer.kind == "raster" and suffix == ".gpkg":
+            grid = export_gpkg_tiles(layer.file, layer.layer, out / name, layer.name)
+            use_crs(entry, grid.pop("crs"))
+            entry.update(type="tiles", url=f"{name}/{{z}}/{{x}}/{{y}}.{grid['format']}", **grid)
+            add_extent(entry, entry["extent"])
+        elif layer.kind == "raster":
             target = out / (name + suffix)
             shutil.copy2(layer.file, target)
             world = world_file(layer.file)
@@ -315,14 +513,17 @@ def build(gis: Gis, out: Path) -> dict:
                 if not world:
                     raise GisError(f"strato {layer.name}: manca il world file (.jgw/.pgw/.wld) di {layer.file.name}")
                 entry.update(type="image", url=target.name, extent=image_extent(layer.file, world))
-                manifest["extent"] = _merge(manifest["extent"], entry["extent"])
+                add_extent(entry, entry["extent"])
         else:
             if suffix == ".shp":
                 features = read_shapefile(layer.file)
+            elif suffix == ".gpkg":
+                features, crs = read_geopackage(layer.file, layer.layer, layer.name)
+                use_crs(entry, crs)
             elif suffix in (".geojson", ".json"):
                 features = json.loads(layer.file.read_text(encoding="utf-8")).get("features", [])
             else:
-                raise GisError(f"strato {layer.name}: usa uno shapefile (.shp) o un GeoJSON")
+                raise GisError(f"strato {layer.name}: usa uno shapefile (.shp), un GeoPackage (.gpkg) o un GeoJSON")
             if layer.field:
                 missing = [f for f in features if layer.field not in f["properties"]]
                 if features and len(missing) == len(features):
@@ -337,10 +538,11 @@ def build(gis: Gis, out: Path) -> dict:
             (out / f"{name}.geojson").write_text(
                 json.dumps({"type": "FeatureCollection", "features": features}, ensure_ascii=False),
                 encoding="utf-8")
-            bounds = _bounds(features)
-            manifest["extent"] = _merge(manifest["extent"], bounds)
+            add_extent(entry, _bounds(features))
             entry.update(type="vector", url=f"{name}.geojson", count=len(features), field=layer.field)
         manifest["layers"].append(entry)
+    if not manifest["proj4_defs"]:
+        del manifest["proj4_defs"]
     (out / "layers.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     return manifest
 
@@ -371,8 +573,50 @@ def run(project, names: list[str]) -> int:
     return 0 if done or not names else 1
 
 
+def describe(path: Path) -> str:
+    """What a GIS file contains: layers, reference system, fields with an example value (lynx gis --mostra)."""
+
+    lines = [str(path)]
+
+    def fields(features: list[dict]) -> None:
+        names: dict[str, object] = {}
+        for feature in features:
+            for key, value in feature["properties"].items():
+                if names.get(key) in (None, "") and value not in (None, ""):
+                    names[key] = value
+                names.setdefault(key, value)
+        kinds = sorted({f["geometry"]["type"] for f in features})
+        lines.append(f"    {len(features)} elementi ({', '.join(kinds) or '-'})")
+        for key, value in names.items():
+            lines.append(f"    campo {key:20} es. {value!r}")
+
+    suffix = path.suffix.lower()
+    if suffix == ".gpkg":
+        for table, kind in gpkg_layers(path):
+            if kind == "features":
+                features, crs = read_geopackage(path, table)
+                lines.append(f"  layer: {table}   (vettoriale, {crs or 'sistema non indicato'})")
+                fields(features)
+            else:
+                with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as db:
+                    (srs,) = db.execute("SELECT srs_id FROM gpkg_tile_matrix_set WHERE table_name = ?", (table,)).fetchone()
+                    crs = _gpkg_crs(db, srs)
+                lines.append(f"  layer: {table}   (raster a tile, {crs or 'sistema non indicato'})")
+    elif suffix == ".shp":
+        prj = path.with_suffix(".prj")
+        lines.append(f"  shapefile{' (con .prj)' if prj.is_file() else ' (senza .prj: indica crs:)'}")
+        fields(read_shapefile(path))
+    elif suffix in (".geojson", ".json"):
+        fields(json.loads(path.read_text(encoding="utf-8")).get("features", []))
+    else:
+        lines.append("  formato non letto da lynx gis (usa .shp, .gpkg, .geojson, .tif, .jpg/.png con world file)")
+    return "\n".join(lines)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="lynx gis", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("datasets", nargs="*", help="dataset con after.gis (default: tutti quelli che lo hanno)")
+    parser.add_argument("--mostra", nargs="+", metavar="FILE", type=Path,
+                        help="mostra layer e campi di uno o più file (.gpkg, .shp, .geojson) e non fa altro")
     return parser

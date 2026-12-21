@@ -262,7 +262,16 @@ def command_matrix(args: argparse.Namespace) -> int:
 
 
 def command_gis(args: argparse.Namespace) -> int:
-    from lynx.gis import GisError, run
+    from lynx.gis import GisError, describe, run
+
+    if args.mostra:
+        try:
+            for path in args.mostra:
+                print(describe(path.expanduser()))
+            return 0
+        except (GisError, OSError) as exc:
+            print(f"ERRORE: {exc}", file=sys.stderr)
+            return 1
 
     project = load_project(args.config)
     names = args.datasets or [n for n in project.datasets

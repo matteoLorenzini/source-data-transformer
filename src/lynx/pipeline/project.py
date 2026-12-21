@@ -276,7 +276,7 @@ def load_gis(project, where: str, section):
     for i, item in enumerate(section.get("layers") or []):
         if not isinstance(item, dict):
             raise ConfigError(f"{where}: after.gis.layers[{i}] must be a mapping (name, file, kind, field)")
-        check_keys(f"{where} after.gis.layers[{i}]", item, {"name", "file", "kind", "field", "visible"})
+        check_keys(f"{where} after.gis.layers[{i}]", item, {"name", "file", "layer", "kind", "field", "visible"})
         if not item.get("file"):
             raise ConfigError(f"{where}: after.gis.layers[{i}] needs file")
         kind = str(item.get("kind") or "altro")
@@ -285,7 +285,8 @@ def load_gis(project, where: str, section):
         file = project.path(item["file"])
         layers.append(Layer(name=str(item.get("name") or file.stem), file=file, kind=kind,
                             field=str(item["field"]) if item.get("field") else None,
-                            visible=bool(item.get("visible", True))))
+                            visible=bool(item.get("visible", True)),
+                            layer=str(item["layer"]) if item.get("layer") else None))
     return Gis(site=str(section.get("site") or "site/2"), crs=str(section.get("crs") or "EPSG:3004"),
                proj4=str(section["proj4"]) if section.get("proj4") else None, layers=layers)
 

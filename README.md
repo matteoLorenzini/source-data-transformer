@@ -60,15 +60,18 @@ layers made by `lynx gis` from the files listed in `after: gis:` of the dataset:
 
 | `kind` | file | `field` |
 |---|---|---|
-| `saggi` | polygons of the trenches (shapefile or GeoJSON) | the name of the trench (`SAS 1`) |
+| `saggi` | polygons of the trenches (shapefile, GeoPackage or GeoJSON) | the name of the trench (`SAS 1`) |
 | `us` | polygons of the US | the number of the US, as in the Schede US (`1043`, `-1045`) |
 | `punti` | points (elevations, finds) | the number of their US |
 | `altro` | any other vector layer | - |
-| `raster` | GeoTIFF (better Cloud Optimized), or JPG/PNG with its world file | - |
+| `raster` | GeoPackage with tiles, GeoTIFF (better Cloud Optimized), or JPG/PNG with its world file | - |
+
+A GeoPackage with more than one layer needs `layer:` (the name of the layer, as in QGIS); `lynx gis` lists them
+if it is missing. A GeoPackage carries its own reference system, which wins over `crs:`.
 
 `crs:` is the reference system of the files (default `EPSG:3004`, Monte Mario / Italy zone 2; known: 3003, 3004,
 32632, 32633, 25833, 6708, 7792, 4326; any other with `proj4:`). The coordinates are kept as they are, the WebGIS
-reprojects them. The shapefile reader is built in: no GIS library is needed. The output is
+reprojects them. The shapefile and GeoPackage readers are built in: no GIS library is needed. The output is
 `<output_dir>/gis/<site>/` (`layers.json` and the files); `lynx pubblica` prints the `rsync` command that copies it
 to `server: gis:` (`runtime-data/assets/gis/`), where the WebGIS reads it. A US of the shapefile without a record
 in ResearchSpace is drawn, but not linked; a US without geometry stays in the list of the WebGIS.
@@ -85,7 +88,8 @@ uv run lynx reconcile                    # link all persons and places to Wikida
 uv run lynx validate                     # SHACL checks of the latest runs (shapes/)
 uv run lynx matrix                       # Harris Matrix of every excavation
 uv run lynx documentation <folders>      # excavation documentation -> web images, documents, RDF
-uv run lynx gis                          # shapefiles and orthophotos -> layers of the WebGIS (after.gis)
+uv run lynx gis                          # shapefiles, GeoPackages, orthophotos -> layers of the WebGIS (after.gis)
+uv run lynx gis --mostra scavo.gpkg      # layers, reference system and fields of a GIS file
 uv run lynx --config other.yaml stato    # another project file
 uv run lynx --help                       # all commands
 ```

@@ -835,18 +835,23 @@ after:
         kind: saggi
         field: SAGGIO              # name of the trench: SAS 1 ...
       - name: Unità stratigrafiche
-        file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/us.shp
+        file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/scavo.gpkg
+        layer: us                  # GeoPackage with more layers: which one (lynx gis lists them)
         kind: us
         field: US                  # number of the US, as in the Schede US
       - name: Ortofoto
-        file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/ortofoto.tif
-        kind: raster               # GeoTIFF, or JPG/PNG with its world file
+        file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/ortofoto.gpkg
+        kind: raster               # GeoPackage with tiles, GeoTIFF, or JPG/PNG with its world file
 ```
+
+To know the names of the layers and of the fields, `lynx gis --mostra scavo.gpkg` lists them with an example
+value and the reference system.
 
 `lynx aggiorna` runs `lynx gis` when one of these files (or its .dbf, .prj, world file) changes and writes
 `output_data/gis/site-2/` (`layers.json` and one GeoJSON per vector layer). `lynx pubblica` prints the command that
 copies it to `runtime-data/assets/gis/site-2/` on the server. If `lynx gis` says a field is missing, it lists the
-fields of the shapefile: write the right one in `field:`.
+fields of the layer: write the right one in `field:`. Shapefiles and GeoPackages (`.gpkg`, vector layers and
+raster tiles) are both read; a GeoPackage carries its own reference system.
 
 In the WebGIS a US polygon is linked to its record by the number; the US without geometry stay in the list on the
 left, the shapes without a record are drawn but not linked. A large orthophoto is better as a Cloud Optimized

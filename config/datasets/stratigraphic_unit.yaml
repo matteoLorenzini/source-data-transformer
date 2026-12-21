@@ -33,7 +33,8 @@ after:
   #       kind: saggi
   #       field: SAGGIO              # campo con il nome del saggio (SAS 1 ...)
   #     - name: Unità stratigrafiche
-  #       file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/us.shp
+  #       file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/scavo.gpkg   # .shp, .gpkg o .geojson
+  #       layer: us                  # solo GeoPackage con più layer: il nome del layer (come in QGIS)
   #       kind: us
   #       field: US                  # campo con il numero della US
   #     - name: Punti quotati
@@ -41,5 +42,5 @@ after:
   #       kind: punti
   #       field: US
   #     - name: Ortofoto
-  #       file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/ortofoto.tif
+  #       file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/ortofoto.gpkg   # GeoPackage raster, .tif, o .jpg/.png con world file
   #       kind: raster

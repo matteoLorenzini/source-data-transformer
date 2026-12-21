@@ -141,3 +141,112 @@ def test_config(tmp_path, monkeypatch):
         load_gis(Project(), "x", {"layers": [{"file": "a.shp", "kind": "poligoni"}]})
     with pytest.raises(ConfigError, match="unknown key"):
         load_gis(Project(), "x", {"layers": [{"file": "a.shp", "colore": "red"}]})
+
+
+# --- GeoPackage ---------------------------------------------------------------------------------------
+
+import sqlite3  # noqa: E402
+
+from lynx.gis import read_geopackage  # noqa: E402
+
+
+def gpkg_blob(wkb: bytes, srs: int = 3004) -> bytes:
+    return b"GP" + bytes([0, 0b00000011]) + struct.pack("<i", srs) + struct.pack("<4d", 0, 10, 0, 10) + wkb
+
+
+def wkb_polygon(rings, z=False) -> bytes:
+    out = struct.pack("<BI", 1, 1003 if z else 3) + struct.pack("<I", len(rings))
+    for ring in rings:
+        out += struct.pack("<I", len(ring)) + b"".join(struct.pack("<3d" if z else "<2d", *p, *((1.5,) if z else ()))
+                                                       for p in ring)
+    return out
+
+
+def wkb_multipoint(points) -> bytes:
+    return struct.pack("<BI", 1, 4) + struct.pack("<I", len(points)) + b"".join(
+        struct.pack("<BI2d", 1, 1, *p) for p in points)
+
+
+def make_gpkg(path: Path, srs: int = 3004) -> None:
+    db = sqlite3.connect(path)
+    db.executescript(f"""
+        CREATE TABLE gpkg_spatial_ref_sys (srs_name TEXT, srs_id INTEGER PRIMARY KEY, organization TEXT,
+            organization_coordsys_id INTEGER, definition TEXT, description TEXT);
+        INSERT INTO gpkg_spatial_ref_sys VALUES ('Monte Mario', {srs}, 'EPSG', {srs}, '', '');
+        CREATE TABLE gpkg_contents (table_name TEXT PRIMARY KEY, data_type TEXT, identifier TEXT, description TEXT,
+            last_change TEXT, min_x REAL, min_y REAL, max_x REAL, max_y REAL, srs_id INTEGER);
+        CREATE TABLE gpkg_geometry_columns (table_name TEXT, column_name TEXT, geometry_type_name TEXT,
+            srs_id INTEGER, z INTEGER, m INTEGER);
+        CREATE TABLE us (fid INTEGER PRIMARY KEY AUTOINCREMENT, geom BLOB, US INTEGER, DESCR TEXT);
+        CREATE TABLE saggi (fid INTEGER PRIMARY KEY AUTOINCREMENT, geom BLOB, SAGGIO TEXT);
+        INSERT INTO gpkg_contents (table_name, data_type) VALUES ('us', 'features'), ('saggi', 'features'),
+            ('ortofoto', 'tiles');
+        INSERT INTO gpkg_geometry_columns VALUES ('us', 'geom', 'POLYGON', {srs}, 1, 0),
+            ('saggi', 'geom', 'MULTIPOINT', {srs}, 0, 0);
+        CREATE TABLE gpkg_tile_matrix_set (table_name TEXT, srs_id INTEGER, min_x REAL, min_y REAL, max_x REAL, max_y REAL);
+        CREATE TABLE gpkg_tile_matrix (table_name TEXT, zoom_level INTEGER, matrix_width INTEGER, matrix_height INTEGER,
+            tile_width INTEGER, tile_height INTEGER, pixel_x_size REAL, pixel_y_size REAL);
+        CREATE TABLE ortofoto (id INTEGER PRIMARY KEY, zoom_level INTEGER, tile_column INTEGER, tile_row INTEGER, tile_data BLOB);
+        INSERT INTO gpkg_tile_matrix_set VALUES ('ortofoto', {srs}, 0, 0, 512, 512);
+        INSERT INTO gpkg_tile_matrix VALUES ('ortofoto', 3, 1, 1, 256, 256, 2.0, 2.0),
+            ('ortofoto', 4, 2, 2, 256, 256, 1.0, 1.0), ('ortofoto', 9, 4, 4, 256, 256, 0.5, 0.5);
+    """)
+    db.execute("INSERT INTO us (geom, US, DESCR) VALUES (?, 1043, 'Crollo')", (gpkg_blob(wkb_polygon([SQUARE], z=True)),))
+    db.execute("INSERT INTO us (geom, US, DESCR) VALUES (NULL, 1044, 'senza geometria')")
+    db.execute("INSERT INTO saggi (geom, SAGGIO) VALUES (?, 'SAS 1')", (gpkg_blob(wkb_multipoint([(1, 2), (3, 4)])),))
+    png = b"\x89PNG\r\n\x1a\n" + b"x" * 20
+    for zoom, col, row in ((3, 0, 0), (4, 0, 0), (4, 1, 1)):
+        db.execute("INSERT INTO ortofoto (zoom_level, tile_column, tile_row, tile_data) VALUES (?, ?, ?, ?)",
+                   (zoom, col, row, png))
+    db.commit()
+    db.close()
+
+
+def test_geopackage_vector(tmp_path):
+    path = tmp_path / "scavo.gpkg"
+    make_gpkg(path)
+    features, crs = read_geopackage(path, "us")
+    assert crs == "EPSG:3004"
+    assert len(features) == 1 and features[0]["properties"] == {"US": 1043, "DESCR": "Crollo"}
+    assert features[0]["geometry"]["type"] == "Polygon"
+    assert features[0]["geometry"]["coordinates"][0][0] == [0, 0, 1.5]
+    multipoint, _ = read_geopackage(path, "saggi")
+    assert multipoint[0]["geometry"] == {"type": "MultiPoint", "coordinates": [[1, 2], [3, 4]]}
+    with pytest.raises(GisError, match="2 layer vettoriali .*saggi, us.*layer:"):
+        read_geopackage(path)
+    with pytest.raises(GisError, match="layer strade non trovato"):
+        read_geopackage(path, "strade")
+
+
+def test_geopackage_in_build_with_tiles_and_other_crs(tmp_path):
+    path = tmp_path / "scavo.gpkg"
+    make_gpkg(path, srs=32633)
+    gis = Gis(layers=[Layer("US", path, "us", "US", layer="us"), Layer("Ortofoto", path, "raster")])
+    manifest = build(gis, tmp_path / "out")
+    us, orto = manifest["layers"]
+    assert us["crs"] == "EPSG:32633" and "EPSG:32633" in manifest["proj4_defs"]
+    assert us["count"] == 1
+    feature = json.loads((tmp_path / "out" / "us.geojson").read_text())["features"][0]
+    assert feature["properties"]["_us"] == "1043"
+    assert orto["type"] == "tiles" and orto["url"] == "ortofoto/{z}/{x}/{y}.png"
+    assert orto["resolutions"] == [2.0, 1.0]           # only the levels with tiles; level 9 is empty
+    assert orto["origin"] == [0, 512] and orto["tile_size"] == [256, 256] and orto["tiles"] == 3
+    assert (tmp_path / "out" / "ortofoto" / "1" / "1" / "1.png").is_file()
+    assert manifest["extent"] is None                    # all layers in another crs than crs:
+
+
+def test_not_a_geopackage(tmp_path):
+    path = tmp_path / "x.gpkg"
+    path.write_bytes(b"not sqlite at all" * 10)
+    with pytest.raises(GisError, match="non è un GeoPackage"):
+        read_geopackage(path)
+
+
+def test_describe(tmp_path):
+    from lynx.gis import describe
+
+    path = tmp_path / "scavo.gpkg"
+    make_gpkg(path)
+    text = describe(path)
+    assert "layer: us   (vettoriale, EPSG:3004)" in text and "campo US" in text and "1043" in text
+    assert "layer: ortofoto   (raster a tile, EPSG:3004)" in text
