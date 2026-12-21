@@ -83,3 +83,7 @@ after:
         kind: raster
         visible: false
       # Altri ortofotopiani: servono le coordinate (GeoTIFF o JPG con .jgw), poi stesso comando
+      - name: Ortofoto AGEA 2008
+        file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/raster/ortofoto_agea_2008.tif
+        kind: raster
+        visible: false
