@@ -856,6 +856,9 @@ raster tiles) are both read; a GeoPackage carries its own reference system.
 In the WebGIS a US polygon is linked to its record by the number; the US without geometry stay in the list on the
 left, the shapes without a record are drawn but not linked. A large orthophoto is better as a Cloud Optimized
 GeoTIFF (`gdal_translate -of COG ortofoto.tif ortofoto_cog.tif`): the browser reads only the visible part.
+If a raster has a white background around the image (drone mosaics, scanned drawings), add
+`transparent_white: 240` to its layer: the pixels with red, green and blue all at 240 or more are not drawn.
+For a drawing a lower value (e.g. 205) also hides the grey of the paper and leaves only the lines.
 
 ---
 

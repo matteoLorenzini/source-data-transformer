@@ -69,7 +69,9 @@ layers made by `lynx gis` from the files listed in `after: gis:` of the dataset:
 A GeoPackage with more than one layer needs `layer:` (the name of the layer, as in QGIS); `lynx gis` lists them
 if it is missing. A GeoPackage carries its own reference system, which wins over `crs:`.
 `prefix:` is put before the value of `field` (a field `SAS` = `1` with `prefix: "SAS "` gives `SAS 1`, as in the
-Schede US); `visible: false` keeps a layer off until it is switched on in the WebGIS.
+Schede US); `visible: false` keeps a layer off until it is switched on in the WebGIS. On a raster,
+`transparent_white: 240` hides the pixels whose red, green and blue are all 240 or more: the white background
+of a drone mosaic or of a scanned drawing (lower it for a drawing, e.g. 205, to hide the grey of the paper too).
 
 `crs:` is the reference system of the files (default `EPSG:3004`, Monte Mario / Italy zone 2; known: 3003, 3004,
 32632, 32633, 25833, 6708, 7792, 4326; any other with `proj4:`). The coordinates are kept as they are, the WebGIS

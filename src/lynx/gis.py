@@ -426,6 +426,7 @@ class Layer:
     visible: bool = True
     layer: str | None = None                       # GeoPackage: the layer (table) to read
     prefix: str = ""                               # put before the value of field (SAS 1 from 1)
+    transparent_white: int | None = None           # raster: pixels with red, green and blue all >= this are hidden
 
 
 @dataclass
@@ -499,6 +500,8 @@ def build(gis: Gis, out: Path) -> dict:
             name += "-1"
         used.add(name)
         entry = {"id": name, "name": layer.name, "kind": layer.kind, "visible": layer.visible}
+        if layer.transparent_white is not None:
+            entry["transparent_white"] = layer.transparent_white
         suffix = layer.file.suffix.lower()
         if layer.kind == "raster" and suffix == ".gpkg":
             grid = export_gpkg_tiles(layer.file, layer.layer, out / name, layer.name)

@@ -49,6 +49,7 @@ after:
       - name: Piano dei saggi 2025
         file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/raster/piano_saggi_2025.tif
         kind: raster
+        transparent_white: 205         # solo le linee del disegno, senza il bianco del foglio
       - name: Carta di Jacopi 1934
         file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/raster/jacopi_1934.tif
         kind: raster
@@ -90,7 +91,9 @@ after:
       - name: Drone 01/10/2025 (volo A)
         file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/raster/drone_251001_a.tif
         kind: raster
+        transparent_white: 240         # niente bordo bianco intorno al mosaico
       - name: Drone 01/10/2025 (volo B, con coperture)
         file: ${lynx_dataset}/raw_data/Sabaudia_Project/gis/raster/drone_251001_b.tif
         kind: raster
+        transparent_white: 240         # niente bordo bianco intorno al mosaico
         visible: false

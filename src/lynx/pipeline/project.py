@@ -276,18 +276,21 @@ def load_gis(project, where: str, section):
     for i, item in enumerate(section.get("layers") or []):
         if not isinstance(item, dict):
             raise ConfigError(f"{where}: after.gis.layers[{i}] must be a mapping (name, file, kind, field)")
-        check_keys(f"{where} after.gis.layers[{i}]", item, {"name", "file", "layer", "kind", "field", "prefix", "visible"})
+        check_keys(f"{where} after.gis.layers[{i}]", item, {"name", "file", "layer", "kind", "field", "prefix", "visible", "transparent_white"})
         if not item.get("file"):
             raise ConfigError(f"{where}: after.gis.layers[{i}] needs file")
         kind = str(item.get("kind") or "altro")
         if kind not in KINDS:
             raise ConfigError(f"{where}: after.gis.layers[{i}].kind must be one of {', '.join(KINDS)}")
         file = project.path(item["file"])
+        white = item.get("transparent_white")
+        if white is not None and (isinstance(white, bool) or not isinstance(white, int) or not 0 <= white <= 255):
+            raise ConfigError(f"{where}: after.gis.layers[{i}].transparent_white must be a number from 0 to 255")
         layers.append(Layer(name=str(item.get("name") or file.stem), file=file, kind=kind,
                             field=str(item["field"]) if item.get("field") else None,
                             visible=bool(item.get("visible", True)),
                             layer=str(item["layer"]) if item.get("layer") else None,
-                            prefix=str(item.get("prefix") or "")))
+                            prefix=str(item.get("prefix") or ""), transparent_white=white))
     return Gis(site=str(section.get("site") or "site/2"), crs=str(section.get("crs") or "EPSG:3004"),
                proj4=str(section["proj4"]) if section.get("proj4") else None, layers=layers)
 

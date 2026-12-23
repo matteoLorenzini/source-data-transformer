@@ -221,9 +221,11 @@ def test_geopackage_vector(tmp_path):
 def test_geopackage_in_build_with_tiles_and_other_crs(tmp_path):
     path = tmp_path / "scavo.gpkg"
     make_gpkg(path, srs=32633)
-    gis = Gis(layers=[Layer("US", path, "us", "US", layer="us"), Layer("Ortofoto", path, "raster")])
+    gis = Gis(layers=[Layer("US", path, "us", "US", layer="us"),
+                      Layer("Ortofoto", path, "raster", transparent_white=240)])
     manifest = build(gis, tmp_path / "out")
     us, orto = manifest["layers"]
+    assert orto["transparent_white"] == 240 and "transparent_white" not in us
     assert us["crs"] == "EPSG:32633" and "EPSG:32633" in manifest["proj4_defs"]
     assert us["count"] == 1
     feature = json.loads((tmp_path / "out" / "us.geojson").read_text())["features"][0]
